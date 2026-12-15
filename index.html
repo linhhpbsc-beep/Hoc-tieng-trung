@@ -6508,7 +6508,7 @@
       return new Blob([bytes], { type: mimeType || "application/octet-stream" });
     }
 
-    async function uploadHomeworkToCloud(rec) {
+    async function uploadHomeworkToCloud(rec, silent = true) {
       const url = getSyncUrl();
       if (!url || !rec || !rec.blob || rec.driveId) return false;
       try {
@@ -6549,11 +6549,30 @@
               });
             }
           } catch (_) {}
+          if ((state.wsSubTab || "textbook") === "teacher") renderWorksheet();
           flashAutoSavePill("☁️ Đã đẩy bài tập");
+          if (!silent) showToast(`☁️ Đã đẩy "${rec.name}" lên Google Drive!`);
           return true;
         }
-      } catch (e) { console.warn("Homework cloud upload error:", e); }
+        if (!silent) {
+          showToast("⚠️ Apps Script chưa trả về driveId. Hãy cập nhật mã Apps Script & Deploy phiên bản mới.");
+        }
+      } catch (e) {
+        console.warn("Homework cloud upload error:", e);
+        if (!silent) showToast("⚠️ Không đẩy được file lên Drive (kiểm tra mạng hoặc Deploy Apps Script).");
+      }
       return false;
+    }
+
+    async function retryUploadHomework(hwId) {
+      const hw = homeworkFiles.find((h) => h.id === hwId);
+      if (!hw) return;
+      if (!getSyncUrl()) {
+        showToast("Chưa có link Google Apps Script.");
+        return;
+      }
+      showToast(`⏳ Đang đẩy "${hw.name}" lên Google Drive...`);
+      await uploadHomeworkToCloud(hw, false);
     }
 
     async function deleteHomeworkFromCloud(hwId, driveId) {
@@ -6640,16 +6659,24 @@
         });
         const json = await res.json();
         if (json && json.ok) {
+          let hwUploaded = 0;
+          let hwFailed = 0;
           for (const hw of homeworkFiles) {
             if (!hw.driveId && hw.blob) {
-              await uploadHomeworkToCloud(hw);
+              const okHw = await uploadHomeworkToCloud(hw, true);
+              if (okHw) hwUploaded++; else hwFailed++;
             }
           }
           state.lastSyncedAt = json.updatedAt || nowIso;
           saveState(true);
           flashAutoSavePill("☁️ Đã đồng bộ");
-          updateSyncStatusUI(`✓ Đã đẩy lên Google Sheets lúc ${new Date(state.lastSyncedAt).toLocaleTimeString("vi-VN")}`);
-          if (!silent) showToast("☁️ Đã đẩy dữ liệu học tập lên Google Sheets!");
+          const hwNote = hwUploaded > 0 ? ` (+ ${hwUploaded} file bài tập lên Drive)` : "";
+          const hwWarn = hwFailed > 0 ? ` — ⚠️ ${hwFailed} file chưa lên được Drive (cần cập nhật Apps Script)` : "";
+          updateSyncStatusUI(`✓ Đã đẩy lên Google Sheets lúc ${new Date(state.lastSyncedAt).toLocaleTimeString("vi-VN")}${hwNote}${hwWarn}`);
+          if (!silent) {
+            if (hwFailed > 0) showToast(`⚠️ Đã đẩy tiến độ nhưng ${hwFailed} file bài tập chưa lên được Drive. Kiểm tra lại Apps Script!`);
+            else showToast(`☁️ Đã đẩy dữ liệu học tập${hwNote} lên Google Sheets!`);
+          }
           return true;
         }
         throw new Error("Sync failed");
@@ -6674,16 +6701,21 @@
         const res = await fetch(url, { method: "GET" });
         const json = await res.json();
         if (!json || !json.ok) throw new Error("Invalid response");
-        if (!json.data) {
-          if (!silent) {
-            updateSyncStatusUI("ℹ️ Google Sheet hiện đang trống. Hãy bấm Đẩy lên Sheet trước.");
-            showToast("Sheet đang trống, chưa có dữ liệu để tải.");
-          }
-          return false;
-        }
         let hwDownloaded = 0;
         if (Array.isArray(json.homeworks) && json.homeworks.length) {
           hwDownloaded = await syncMissingHomeworksDown(json.homeworks);
+        }
+        if (!json.data) {
+          if (!silent) {
+            if (hwDownloaded > 0) {
+              updateSyncStatusUI(`✓ Đã tải ${hwDownloaded} file bài tập cô giao từ Drive.`);
+              showToast(`☁️ Đã tải ${hwDownloaded} file bài tập cô giao!`);
+            } else {
+              updateSyncStatusUI("ℹ️ Google Sheet hiện đang trống. Hãy bấm Đẩy lên Sheet trước.");
+              showToast("Sheet đang trống, chưa có dữ liệu để tải.");
+            }
+          }
+          return hwDownloaded > 0;
         }
         const remoteTs = json.updatedAt ? Date.parse(json.updatedAt) : 0;
         const localTs = state.localUpdatedAt ? Date.parse(state.localUpdatedAt) : 0;
@@ -6700,8 +6732,10 @@
         syncHeaderControlsUI();
         renderAll();
         flashAutoSavePill("☁️ Đã tải");
-        updateSyncStatusUI(`✓ Đã tải từ Google Sheets lúc ${new Date(state.lastSyncedAt).toLocaleTimeString("vi-VN")}`);
-        showToast("☁️ Đã đồng bộ dữ liệu mới nhất từ Google Sheets!");
+        const missingDriveSupport = (json.homeworks === undefined);
+        const hwMsg = hwDownloaded > 0 ? ` (+ ${hwDownloaded} file bài tập từ Drive)` : (missingDriveSupport ? " — ⚠️ Apps Script chưa hỗ trợ Drive bài tập" : "");
+        updateSyncStatusUI(`✓ Đã tải từ Google Sheets lúc ${new Date(state.lastSyncedAt).toLocaleTimeString("vi-VN")}${hwMsg}`);
+        showToast(`☁️ Đã đồng bộ dữ liệu mới nhất từ Google Sheets${hwDownloaded > 0 ? ` và ${hwDownloaded} file bài tập` : ""}!`);
         return true;
       } catch (e) {
         console.warn("Cloud pull error:", e);
@@ -10219,6 +10253,9 @@ ${lessonHomeworks.length === 0 ? `
                         </div>
                         <div class="flex flex-wrap items-center gap-1.5 shrink-0">
                           <span class="px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">💾 Đã tự lưu</span>
+                          ${hw.driveId
+                            ? `<span class="px-2 py-0.5 rounded-lg bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 text-[11px] font-bold">☁️ Đã lên Drive</span>`
+                            : `<button type="button" onclick="retryUploadHomework('${hw.id}')" class="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[11px] font-bold hover:bg-amber-200 transition" title="Bấm để đẩy file này lên Google Drive">⏳ Chưa lên Drive (Đẩy ngay)</button>`}
                           <a href="${hw.previewUrl}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-stone-200 transition">↗ Mở tab mới</a>
                           <a href="${hw.previewUrl}" download="${escapeHtml(hw.name)}" class="px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-stone-200 transition">⬇️ Tải về</a>
                           <button type="button" onclick="deleteHomeworkFile('${hw.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300 text-xs font-bold">Xóa</button>
