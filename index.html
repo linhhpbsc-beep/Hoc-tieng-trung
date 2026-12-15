@@ -5692,6 +5692,8 @@
             name: r.name,
             fileKind: r.fileKind || "image",
             mimeType: r.mimeType || "",
+            driveId: r.driveId || null,
+            blob: r.blob,
             previewUrl: URL.createObjectURL(r.blob),
             createdAt: r.createdAt || Date.now()
           }));
@@ -5738,6 +5740,9 @@
             });
           }
         } catch (e) { console.warn("HomeworkDB save error:", e); }
+        if (state.autoSync !== false && getSyncUrl()) {
+          uploadHomeworkToCloud(rec);
+        }
       }
       event.target.value = "";
       renderWorksheet();
@@ -5761,6 +5766,9 @@
           });
         }
       } catch (e) { console.warn(e); }
+      if (removed.driveId && state.autoSync !== false && getSyncUrl()) {
+        deleteHomeworkFromCloud(removed.id, removed.driveId);
+      }
       renderWorksheet();
       showToast(`Đã xóa "${removed.name}".`);
     }
@@ -6479,6 +6487,142 @@
       if (modal) modal.classList.add("hidden");
     }
 
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const res = String(reader.result || "");
+          const idx = res.indexOf(",");
+          resolve(idx >= 0 ? res.slice(idx + 1) : res);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function base64ToBlob(b64, mimeType) {
+      const bin = atob(b64);
+      const len = bin.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+      return new Blob([bytes], { type: mimeType || "application/octet-stream" });
+    }
+
+    async function uploadHomeworkToCloud(rec) {
+      const url = getSyncUrl();
+      if (!url || !rec || !rec.blob || rec.driveId) return false;
+      try {
+        const base64 = await blobToBase64(rec.blob);
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "uploadHomework",
+            id: rec.id,
+            lessonId: rec.lessonId,
+            name: rec.name,
+            fileKind: rec.fileKind,
+            mimeType: rec.mimeType || rec.blob.type || "application/octet-stream",
+            createdAt: rec.createdAt || Date.now(),
+            base64
+          })
+        });
+        const json = await res.json();
+        if (json && json.ok && json.driveId) {
+          rec.driveId = json.driveId;
+          const hwItem = homeworkFiles.find((h) => h.id === rec.id);
+          if (hwItem) hwItem.driveId = json.driveId;
+          try {
+            const db = hwDb || await openHomeworkDB();
+            if (db) {
+              await new Promise((resolve) => {
+                const tx = db.transaction("homeworks", "readwrite");
+                const store = tx.objectStore("homeworks");
+                const getReq = store.get(rec.id);
+                getReq.onsuccess = () => {
+                  const row = getReq.result || rec;
+                  row.driveId = json.driveId;
+                  store.put(row);
+                  resolve();
+                };
+                getReq.onerror = resolve;
+              });
+            }
+          } catch (_) {}
+          flashAutoSavePill("☁️ Đã đẩy bài tập");
+          return true;
+        }
+      } catch (e) { console.warn("Homework cloud upload error:", e); }
+      return false;
+    }
+
+    async function deleteHomeworkFromCloud(hwId, driveId) {
+      const url = getSyncUrl();
+      if (!url) return;
+      try {
+        await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "deleteHomework", id: hwId, driveId })
+        });
+      } catch (e) { console.warn("Homework cloud delete error:", e); }
+    }
+
+    async function syncMissingHomeworksDown(remoteHomeworks) {
+      const url = getSyncUrl();
+      if (!url || !Array.isArray(remoteHomeworks) || !remoteHomeworks.length) return 0;
+      let downloaded = 0;
+      for (const rh of remoteHomeworks) {
+        if (!rh || !rh.driveId) continue;
+        const exists = homeworkFiles.some((h) => h.id === rh.id || h.driveId === rh.driveId);
+        if (exists) continue;
+        try {
+          const sep = url.includes("?") ? "&" : "?";
+          const res = await fetch(`${url}${sep}action=getFile&driveId=${encodeURIComponent(rh.driveId)}`, { method: "GET" });
+          const fjson = await res.json();
+          if (!fjson || !fjson.ok || !fjson.base64) continue;
+          const mime = fjson.mimeType || rh.mimeType || "application/octet-stream";
+          const blob = base64ToBlob(fjson.base64, mime);
+          const rec = {
+            id: rh.id || `hw_drv_${rh.driveId}`,
+            lessonId: Number(rh.lessonId) || 1,
+            name: rh.name || fjson.name || "homework",
+            fileKind: rh.fileKind || "image",
+            mimeType: mime,
+            driveId: rh.driveId,
+            blob,
+            createdAt: Number(rh.createdAt) || Date.now()
+          };
+          homeworkFiles.unshift({ ...rec, previewUrl: URL.createObjectURL(blob) });
+          try {
+            const db = hwDb || await openHomeworkDB();
+            if (db) {
+              await new Promise((resolve) => {
+                const tx = db.transaction("homeworks", "readwrite");
+                tx.objectStore("homeworks").put(rec);
+                tx.oncomplete = resolve;
+                tx.onerror = resolve;
+              });
+            }
+          } catch (_) {}
+          downloaded++;
+        } catch (e) { console.warn("Homework download error:", e); }
+      }
+      if (downloaded > 0) {
+        renderWorksheet();
+      }
+      return downloaded;
+    }
+
+    function syncHeaderControlsUI() {
+      const rateSel = document.getElementById("speech-rate-select");
+      if (rateSel) rateSel.value = String(state.speechRate || 0.92);
+      const pyBtn = document.getElementById("toggle-pinyin-btn");
+      if (pyBtn) pyBtn.textContent = state.showPinyin ? "Pinyin: BẬT" : "Pinyin: TẮT";
+      const viBtn = document.getElementById("toggle-vi-btn");
+      if (viBtn) viBtn.textContent = state.showTranslation ? "Dịch: BẬT" : "Dịch: TẮT";
+    }
+
     async function pushSyncToSheets(silent = false) {
       const url = getSyncUrl();
       if (!url) {
@@ -6496,6 +6640,11 @@
         });
         const json = await res.json();
         if (json && json.ok) {
+          for (const hw of homeworkFiles) {
+            if (!hw.driveId && hw.blob) {
+              await uploadHomeworkToCloud(hw);
+            }
+          }
           state.lastSyncedAt = json.updatedAt || nowIso;
           saveState(true);
           flashAutoSavePill("☁️ Đã đồng bộ");
@@ -6532,10 +6681,15 @@
           }
           return false;
         }
+        let hwDownloaded = 0;
+        if (Array.isArray(json.homeworks) && json.homeworks.length) {
+          hwDownloaded = await syncMissingHomeworksDown(json.homeworks);
+        }
         const remoteTs = json.updatedAt ? Date.parse(json.updatedAt) : 0;
         const localTs = state.localUpdatedAt ? Date.parse(state.localUpdatedAt) : 0;
         if (onlyIfNewer && remoteTs <= localTs) {
-          return false;
+          if (hwDownloaded > 0) showToast(`☁️ Đã tải ${hwDownloaded} file bài tập cô giao từ Google Drive!`);
+          return hwDownloaded > 0;
         }
         const keepUrl = getSyncUrl();
         const keepAuto = state.autoSync !== false;
@@ -6543,6 +6697,7 @@
         saveState(true);
         document.documentElement.classList.toggle("dark", !!state.darkMode);
         if (typeof applyFontScale === "function") applyFontScale();
+        syncHeaderControlsUI();
         renderAll();
         flashAutoSavePill("☁️ Đã tải");
         updateSyncStatusUI(`✓ Đã tải từ Google Sheets lúc ${new Date(state.lastSyncedAt).toLocaleTimeString("vi-VN")}`);
