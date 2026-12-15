@@ -532,7 +532,7 @@
   <div id="manual-vocab-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-slate-700 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="font-extrabold text-sm text-slate-900 dark:text-white">➕ Thêm từ mới vào Mục 3</h3>
+        <h3 id="manual-modal-title" class="font-extrabold text-sm text-slate-900 dark:text-white">➕ Thêm từ mới vào bảng từ</h3>
         <button id="close-manual-btn" type="button" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold">✕</button>
       </div>
       <div class="space-y-3">
@@ -553,8 +553,18 @@
           <input id="manual-ex" type="text" placeholder="Ví dụ: 这是我的拿手菜。" class="w-full px-3.5 py-2.5 rounded-xl text-base sm:text-sm font-cn bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-red-600" />
         </div>
       </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 -mt-1">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Cụm từ & Cấu trúc</label>
+          <input id="manual-colloc" type="text" placeholder="Ví dụ: 拿手菜 / 很地道" class="w-full px-3.5 py-2 rounded-xl text-sm font-cn bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-red-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Nghĩa ví dụ</label>
+          <input id="manual-ex-vi" type="text" placeholder="Nghĩa tiếng Việt của câu ví dụ" class="w-full px-3.5 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-red-600" />
+        </div>
+      </div>
       <button id="save-manual-vocab-btn" type="button" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow">
-        💾 Lưu vào Mục 3 bài hiện tại
+        💾 Lưu vào bảng từ bài hiện tại
       </button>
     </div>
   </div>
@@ -2090,6 +2100,27 @@
       }
     }
 
+    let editingCustomCn = null;
+
+    function openEditCustomVocabModal(cn) {
+      const lesson = getCurrentLesson();
+      const list = state.customVocab[lesson.id] || [];
+      const item = list.find((w) => w.cn === cn);
+      if (!item) return;
+      editingCustomCn = cn;
+      const titleEl = document.getElementById("manual-modal-title");
+      if (titleEl) titleEl.textContent = `✏️ Sửa từ vựng: ${cn}`;
+      document.getElementById("manual-cn").value = item.cn || "";
+      document.getElementById("manual-py").value = item.py || "";
+      document.getElementById("manual-vi").value = item.vi || "";
+      document.getElementById("manual-ex").value = item.ex || "";
+      const collocEl = document.getElementById("manual-colloc");
+      const exViEl = document.getElementById("manual-ex-vi");
+      if (collocEl) collocEl.value = item.colloc || "";
+      if (exViEl) exViEl.value = item.exVi || "";
+      document.getElementById("manual-vocab-modal")?.classList.remove("hidden");
+    }
+
     function removeCustomVocabByCn(cn) {
       const lesson = getCurrentLesson();
       if (!state.customVocab[lesson.id]) return;
@@ -2249,7 +2280,7 @@
             <td class="px-4 py-3 align-top text-xs font-semibold text-slate-700 dark:text-slate-200">
               <div class="flex items-start justify-between gap-2">
                 <span>${escapeHtml(w.vi || "")}</span>
-                ${(isCustom || w._isCustom) ? `<button type="button" onclick="removeCustomVocabByCn('${escapeHtml(w.cn).replace(/'/g, "\\'")}')" class="px-2 py-0.5 rounded bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-300 text-[11px] font-bold shrink-0" title="Xóa từ này">✕</button>` : ""}
+                ${(isCustom || w._isCustom) ? `<div class="flex items-center gap-1 shrink-0"><button type="button" onclick="openEditCustomVocabModal('${escapeHtml(w.cn).replace(/'/g, "\\'")}')" class="px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-[11px] font-bold" title="Sửa từ này">✏️ Sửa</button><button type="button" onclick="removeCustomVocabByCn('${escapeHtml(w.cn).replace(/'/g, "\\'")}')" class="px-2 py-0.5 rounded bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-300 text-[11px] font-bold" title="Xóa từ này">✕</button></div>` : ""}
               </div>
             </td>
             <td class="px-4 py-3 align-top">${renderVocabPatternsHtml(w)}</td>
@@ -2294,7 +2325,7 @@
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 <button type="button" onclick="speakChinese('${escapeHtml(w.cn).replace(/'/g, "\\'")}')" class="w-8 h-8 rounded-full bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-amber-300 flex items-center justify-center text-xs">🔊</button>
-                ${(isCustom || w._isCustom) ? `<button type="button" onclick="removeCustomVocabByCn('${escapeHtml(w.cn).replace(/'/g, "\\'")}')" class="w-8 h-8 rounded-full bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-300 flex items-center justify-center text-xs font-bold">✕</button>` : ""}
+                ${(isCustom || w._isCustom) ? `<button type="button" onclick="openEditCustomVocabModal('${escapeHtml(w.cn).replace(/'/g, "\\'")}')" class="w-8 h-8 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 flex items-center justify-center text-xs font-bold" title="Sửa từ này">✏️</button><button type="button" onclick="removeCustomVocabByCn('${escapeHtml(w.cn).replace(/'/g, "\\'")}')" class="w-8 h-8 rounded-full bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-300 flex items-center justify-center text-xs font-bold" title="Xóa từ này">✕</button>` : ""}
               </div>
             </div>
             <div class="text-sm font-bold text-slate-800 dark:text-slate-100">${escapeHtml(w.vi || "")}</div>
@@ -4706,7 +4737,21 @@ ${lessonHomeworks.length === 0 ? `
 
       // Manual Add Vocab Modal
       const manualModal = document.getElementById("manual-vocab-modal");
-      document.getElementById("open-manual-add-btn")?.addEventListener("click", () => manualModal?.classList.remove("hidden"));
+      document.getElementById("open-manual-add-btn")?.addEventListener("click", () => {
+        editingCustomCn = null;
+        const titleEl = document.getElementById("manual-modal-title");
+        if (titleEl) titleEl.textContent = "➕ Thêm từ mới vào bảng từ";
+        const d = state.manualWordDraft || {};
+        document.getElementById("manual-cn").value = d["manual-cn"] || "";
+        document.getElementById("manual-py").value = d["manual-py"] || "";
+        document.getElementById("manual-vi").value = d["manual-vi"] || "";
+        document.getElementById("manual-ex").value = d["manual-ex"] || "";
+        const collocEl = document.getElementById("manual-colloc");
+        const exViEl = document.getElementById("manual-ex-vi");
+        if (collocEl) collocEl.value = d["manual-colloc"] || "";
+        if (exViEl) exViEl.value = d["manual-ex-vi"] || "";
+        manualModal?.classList.remove("hidden");
+      });
       document.getElementById("close-manual-btn")?.addEventListener("click", () => manualModal?.classList.add("hidden"));
       manualModal?.addEventListener("click", (e) => { if (e.target === manualModal) manualModal.classList.add("hidden"); });
       document.getElementById("save-manual-vocab-btn")?.addEventListener("click", () => {
@@ -4714,15 +4759,40 @@ ${lessonHomeworks.length === 0 ? `
         const py = document.getElementById("manual-py").value.trim();
         const vi = document.getElementById("manual-vi").value.trim();
         const ex = document.getElementById("manual-ex").value.trim();
+        const colloc = (document.getElementById("manual-colloc")?.value || "").trim();
+        const exVi = (document.getElementById("manual-ex-vi")?.value || "").trim();
         if (!cn || !vi) {
           showToast("Vui lòng nhập ít nhất Chữ Hán và Nghĩa tiếng Việt!");
           return;
         }
-        addEntryToCustomVocab({ cn, py, vi, ex, src: "Thêm thủ công" });
+        if (editingCustomCn !== null) {
+          const lesson = getCurrentLesson();
+          const list = state.customVocab[lesson.id] || [];
+          const target = list.find((w) => w.cn === editingCustomCn);
+          if (target) {
+            target.cn = cn;
+            target.py = py;
+            target.vi = vi;
+            target.ex = ex;
+            target.colloc = colloc;
+            target.exVi = exVi;
+            target._isCustom = true;
+            saveState();
+            renderAll();
+            showToast(`Đã cập nhật "${cn}" trong bảng từ!`);
+          }
+          editingCustomCn = null;
+        } else {
+          addEntryToCustomVocab({ cn, py, vi, ex, colloc, exVi, src: "Thêm thủ công" });
+          state.manualWordDraft = {};
+          saveState();
+        }
         document.getElementById("manual-cn").value = "";
         document.getElementById("manual-py").value = "";
         document.getElementById("manual-vi").value = "";
         document.getElementById("manual-ex").value = "";
+        if (document.getElementById("manual-colloc")) document.getElementById("manual-colloc").value = "";
+        if (document.getElementById("manual-ex-vi")) document.getElementById("manual-ex-vi").value = "";
         manualModal?.classList.add("hidden");
       });
 
