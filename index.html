@@ -10738,11 +10738,7 @@
 
       const allLessonVocab = lesson.vocab || [];
       const customWords = (state.customVocab[lesson.id] || []).filter(filterFn);
-      const taggedCustom = customWords.map((w) => ({ ...w, _isCustom: true }));
-      const newWords = [
-        ...taggedCustom,
-        ...allLessonVocab.filter((w) => w.category !== "supp").filter(filterFn)
-      ];
+      const newWords = allLessonVocab.filter((w) => w.category !== "supp").filter(filterFn);
       const suppWords = allLessonVocab.filter((w) => w.category === "supp").filter(filterFn);
 
       const buildSection = (title, badge, list, isCustom = false) => `
