@@ -369,14 +369,14 @@
                   <span id="lesson-badge" class="px-2.5 sm:px-3 py-1 rounded-full bg-white/20 text-[11px] sm:text-xs font-bold backdrop-blur-sm">第一课 · Bài 1</span>
                   <span id="lesson-pages-badge" class="px-2.5 sm:px-3 py-1 rounded-full bg-amber-400/20 text-amber-200 text-[11px] sm:text-xs font-semibold">Trang 1 – 10</span>
                 </div>
-                <h2 id="lesson-title-cn" class="font-cn text-xl sm:text-3xl font-black mt-2 sm:mt-2.5 tracking-wide">来几个家常菜吧</h2>
+                <div class="flex items-center gap-2.5 mt-2 sm:mt-2.5 flex-wrap">
+                  <h2 id="lesson-title-cn" class="font-cn text-xl sm:text-3xl font-black tracking-wide">来几个家常菜吧</h2>
+                  <button id="speak-lesson-title-btn" type="button" title="Nghe tiêu đề bài học" aria-label="Nghe tiêu đề bài học" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/20 hover:bg-white/30 text-white text-sm sm:text-base flex items-center justify-center backdrop-blur-sm shadow-sm transition shrink-0">🔊</button>
+                </div>
                 <p id="lesson-title-py" class="text-amber-200 text-xs sm:text-sm font-medium mt-1">Lái jǐ ge jiāchángcài ba</p>
                 <p id="lesson-title-vi" class="text-white/90 text-xs sm:text-sm mt-0.5">Gọi vài món ăn cơm nhà đi</p>
               </div>
               <div class="flex flex-wrap gap-2">
-                <button id="speak-lesson-title-btn" type="button" class="flex-1 sm:flex-initial justify-center px-3.5 sm:px-4 py-2.5 rounded-xl sm:rounded-2xl bg-white text-red-800 font-bold text-xs shadow hover:bg-amber-50 transition flex items-center gap-1.5">
-                  🔊 Nghe tiêu đề
-                </button>
                 <button id="flashcard-mode-btn" type="button" class="flex-1 sm:flex-initial justify-center px-3.5 sm:px-4 py-2.5 rounded-xl sm:rounded-2xl bg-amber-400 text-red-950 font-extrabold text-xs shadow hover:bg-amber-300 transition flex items-center gap-1.5">
                   🃏 Luyện Flashcard
                 </button>
@@ -2625,7 +2625,6 @@
         const firstPat = patterns && patterns[0] ? patterns[0] : null;
         const resolvedColloc = entry.colloc || known.colloc || (firstPat ? firstPat.cn : `${cn}一下 / 很${cn}`);
         const resolvedEx = entry.ex || known.ex || "";
-        if (typeof recordStudyActivity === "function") recordStudyActivity("vocab");
         state.customVocab[lesson.id].unshift({
           cn,
           py: (entry.py && entry.py !== "Từ tra cứu nhanh" ? entry.py : "") || known.py || getAutoPinyin(cn),
@@ -5090,6 +5089,7 @@
       if (!state.fcMastered[lessonId]) state.fcMastered[lessonId] = {};
       state.fcMastered[lessonId][cn] = passed ? "known" : "review";
 
+      if (typeof recordStudyActivity === "function") recordStudyActivity("vocab");
       saveState();
       renderVocabReview();
       showToast(passed ? "✓ Chính xác! Đã đánh dấu Đã thuộc." : "Chưa khớp hoàn toàn — đã lưu vào Cần ôn.");
@@ -5100,6 +5100,37 @@
       if (state.reviewMcChoice) delete state.reviewMcChoice[`${lessonId}_${cn}`];
       saveState();
       renderVocabReview();
+    }
+
+    function resetReviewRound(lessonId) {
+      const lesson = LESSONS.find((l) => l.id === lessonId) || getCurrentLesson();
+      const partFilter = state.reviewPartFilter || "all";
+      const words = getVocabTabWords(lesson, partFilter);
+      const wordSet = new Set(words.map((w) => w.cn));
+      if (state.reviewCardResults) {
+        for (const k of Object.keys(state.reviewCardResults)) {
+          if (k.startsWith(`${lesson.id}_`)) {
+            const cn = k.replace(new RegExp(`^${lesson.id}_(vi_to_cn_py|cn_to_py_mc)_`), "");
+            if (partFilter === "all" || wordSet.has(cn)) {
+              delete state.reviewCardResults[k];
+            }
+          }
+        }
+      }
+      if (state.reviewMcChoice) {
+        for (const k of Object.keys(state.reviewMcChoice)) {
+          if (k.startsWith(`${lesson.id}_`)) {
+            const cn = k.slice(`${lesson.id}_`.length);
+            if (partFilter === "all" || wordSet.has(cn)) {
+              delete state.reviewMcChoice[k];
+            }
+          }
+        }
+      }
+      state.reviewCardIdx = 0;
+      saveState();
+      renderVocabReview();
+      showToast("🔄 Đã làm mới lượt ôn từ! Bắt đầu lại từ thẻ 1.");
     }
 
     function renderVocabReview() {
@@ -5236,6 +5267,7 @@
             <div class="flex flex-wrap items-center gap-1.5">
               <button type="button" onclick="setReviewMode('vi_to_cn_py')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${mode === "vi_to_cn_py" ? "bg-red-700 text-white shadow-sm" : "bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"}">🇻🇳 Nghĩa → Hán &amp; Pinyin</button>
               <button type="button" onclick="setReviewMode('cn_to_py_mc')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${mode === "cn_to_py_mc" ? "bg-red-700 text-white shadow-sm" : "bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"}">🀄 Hán → Pinyin &amp; Trắc nghiệm</button>
+              <button type="button" onclick="resetReviewRound(${lesson.id})" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">🔄 Làm lại lượt mới</button>
             </div>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
@@ -5362,6 +5394,37 @@
       if (typeof showToast === "function") showToast("Đã đặt lại số lượt nghe cho bài này.");
     }
 
+    function resetTranslateRound(lessonId) {
+      const lesson = LESSONS.find((l) => l.id === lessonId) || getCurrentLesson();
+      const mode = state.translateMode || "vi2cn";
+      const partFilter = state.translatePartFilter || "all";
+      const blocks = (lesson.texts || [])
+        .map((b, idx) => ({ ...b, _idx: idx }))
+        .filter((b) => partFilter === "all" || b.kind === partFilter);
+
+      blocks.forEach((b) => {
+        const lines = b.lines || [];
+        lines.forEach((_, lineIdx) => {
+          const key = `${lesson.id}_${mode}_${b._idx}_${lineIdx}`;
+          if (state.translateAnswers) delete state.translateAnswers[key];
+          if (state.translateChecked) delete state.translateChecked[key];
+          if (state.translateHints) delete state.translateHints[key];
+          if (state.translateListenCounts) {
+            delete state.translateListenCounts[`${lesson.id}_${b._idx}_${lineIdx}`];
+            delete state.translateListenCounts[`${lesson.id}_line_${b._idx}_${lineIdx}`];
+          }
+        });
+        if (state.translateListenCounts) {
+          delete state.translateListenCounts[`${lesson.id}_part_${b.kind}`];
+          delete state.translateListenCounts[`${lesson.id}_block_${b._idx}`];
+        }
+      });
+
+      saveState();
+      renderTranslate();
+      if (typeof showToast === "function") showToast("🔄 Đã làm mới lượt Dịch & Nghe viết!");
+    }
+
     function playTranslateLimited(countKey, actionFn) {
       const limitMode = state.translateListenLimitMode || "unlimited";
       if (limitMode === "limit2") {
@@ -5404,6 +5467,7 @@
             <div class="flex flex-wrap items-center gap-1.5">
               <button type="button" onclick="setTranslateMode('vi2cn')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${mode === "vi2cn" ? "bg-red-700 text-white shadow-sm" : "bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"}">🇻🇳→🇨🇳 Dịch Việt - Trung</button>
               <button type="button" onclick="setTranslateMode('dictation')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${mode === "dictation" ? "bg-red-700 text-white shadow-sm" : "bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"}">🎧 Nghe &amp; Type lại</button>
+              <button type="button" onclick="resetTranslateRound(${lesson.id})" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">🔄 Làm lại lượt mới</button>
             </div>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
@@ -6117,6 +6181,7 @@ ${lessonHomeworks.length === 0 ? `
       if (!state.fcMastered) state.fcMastered = {};
       if (!state.fcMastered[lesson.id]) state.fcMastered[lesson.id] = {};
       state.fcMastered[lesson.id][item.cn] = status;
+      if (typeof recordStudyActivity === "function") recordStudyActivity("vocab");
       saveState();
       updateFlashcardUI();
       if (typeof renderVocabReview === "function") renderVocabReview();
