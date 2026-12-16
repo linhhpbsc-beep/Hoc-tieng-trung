@@ -79,15 +79,15 @@
   <div id="app" class="min-h-screen flex flex-col">
     <!-- HEADER (Gọn trên mobile, đầy đủ trên desktop) -->
     <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 shadow-sm w-full">
-      <div class="max-w-[1440px] mx-auto px-2.5 sm:px-4 py-2 sm:py-3 flex items-center justify-between gap-2 sm:gap-3 relative">
+      <div class="max-w-[1440px] mx-auto px-2 sm:px-4 py-2 sm:py-3 flex items-center justify-between gap-1.5 sm:gap-3 relative">
         <!-- Brand -->
-        <button type="button" onclick="switchMainTab('home')" class="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 lg:flex-initial text-left group">
-          <div class="w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-red-800 via-red-700 to-amber-600 text-white flex items-center justify-center font-cn font-black text-lg sm:text-2xl shadow-md shrink-0 group-hover:scale-105 transition">
+        <button type="button" onclick="switchMainTab('home')" class="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1 lg:flex-initial text-left group">
+          <div class="w-[30px] h-[30px] sm:w-11 sm:h-11 rounded-lg sm:rounded-2xl bg-gradient-to-br from-red-800 via-red-700 to-amber-600 text-white flex items-center justify-center font-cn font-black text-[16px] sm:text-2xl shadow-md shrink-0 group-hover:scale-105 transition">
             汉
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 sm:gap-2">
-              <h1 class="font-black text-sm sm:text-lg tracking-tight text-slate-900 dark:text-white truncate">
+              <h1 class="font-black text-[13px] sm:text-lg tracking-tight text-slate-900 dark:text-white truncate">
                 Chinese Mastery Hub
               </h1>
               <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-extrabold uppercase rounded-full bg-amber-100 text-amber-900 dark:bg-amber-950/70 dark:text-amber-300 border border-amber-200 dark:border-amber-900 shrink-0">
@@ -123,64 +123,100 @@
           </button>
         </nav>
 
-        <!-- Controls (Gọn thành Sync + Dropdown trên mobile, đầy đủ trên >= sm) -->
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <span id="autosave-status-pill" class="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 text-[11px] font-bold text-emerald-700 dark:text-emerald-300" title="Tự động lưu Flashcard, Từ tự học & Phiếu bài tập">
-            💾 Đã tự lưu
-          </span>
-          <button id="open-sync-modal-btn" type="button" onclick="openSyncModal()" class="px-2 sm:px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:border-emerald-500 transition flex items-center gap-1 shrink-0" title="Đồng bộ dữ liệu học tập qua Google Sheets">
-            ☁️ <span class="hidden sm:inline">Đồng bộ</span>
+        <!-- Mobile Icon Controls (< sm): Mỗi cấu phần 1 biểu tượng + thanh rơi riêng -->
+        <div class="flex sm:hidden items-center gap-[4px] shrink-0">
+          <button type="button" onclick="openSyncModal()" class="w-[30px] h-[30px] rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/60 text-[13px] flex items-center justify-center shrink-0" title="Đồng bộ">
+            ☁️
           </button>
 
-          <!-- Nút mở thanh rơi Tùy chọn trên Mobile (< sm) -->
-          <button id="mobile-controls-toggle-btn" type="button" onclick="toggleHeaderControlsMenu(event)" aria-expanded="false" class="sm:hidden px-2 py-1.5 rounded-xl text-[11px] font-bold border border-slate-200 dark:border-slate-700 bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center gap-1 shrink-0">
-            <span>⚙️</span>
-            <span>Tùy chọn</span>
-            <span id="mobile-controls-caret" class="text-[10px]">▾</span>
-          </button>
-
-          <!-- Thanh công cụ: Dạng thanh rơi trên mobile (< sm), hiển thị ngang trên >= sm -->
-          <div id="header-controls-menu" class="hidden sm:flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-1.5 absolute sm:static right-2.5 top-full mt-1.5 sm:mt-0 w-64 sm:w-auto max-w-[calc(100vw-1.25rem)] sm:max-w-none bg-white dark:bg-slate-900 sm:bg-transparent sm:dark:bg-transparent p-3 sm:p-0 rounded-2xl sm:rounded-none border border-slate-200 dark:border-slate-700 sm:border-0 shadow-xl sm:shadow-none z-50">
-            <div class="flex items-center justify-between gap-2 sm:contents">
-              <span class="sm:hidden text-xs font-bold text-slate-500 dark:text-slate-400">Cỡ chữ</span>
-              <div class="flex items-center bg-stone-100 dark:bg-slate-800 p-0.5 rounded-xl border border-slate-200/70 dark:border-slate-700" title="Chỉnh cỡ chữ">
-                <button type="button" onclick="setFontScale('normal')" data-fscale="normal" class="fscale-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 dark:text-slate-300 transition">A-</button>
-                <button type="button" onclick="setFontScale('large')" data-fscale="large" class="fscale-btn px-2 py-1 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-red-700 dark:text-amber-300 shadow-sm transition">A</button>
-                <button type="button" onclick="setFontScale('xlarge')" data-fscale="xlarge" class="fscale-btn px-2 py-1 rounded-lg text-sm font-bold text-slate-600 dark:text-slate-300 transition">A+</button>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-between gap-2 sm:contents">
-              <span class="sm:hidden text-xs font-bold text-slate-500 dark:text-slate-400">Tốc độ đọc</span>
-              <div class="flex items-center gap-1 bg-stone-100 dark:bg-slate-800 px-2 sm:px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-[11px] sm:text-xs">
-                <span class="hidden sm:inline text-slate-500 font-medium">Tốc độ:</span>
-                <select id="speech-rate-select" class="bg-transparent font-bold text-red-700 dark:text-amber-400 focus:outline-none">
-                  <option value="0.75">0.75x</option>
-                  <option value="0.92" selected>1.0x</option>
-                  <option value="1.15">1.2x</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-between gap-2 sm:contents">
-              <span class="sm:hidden text-xs font-bold text-slate-500 dark:text-slate-400">Hiển thị</span>
-              <div class="flex items-center gap-1.5">
-                <button id="toggle-pinyin-btn" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-red-500 transition">
-                  Pinyin: BẬT
-                </button>
-                <button id="toggle-vi-btn" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-red-500 transition">
-                  Dịch: BẬT
-                </button>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-between gap-2 sm:contents">
-              <span class="sm:hidden text-xs font-bold text-slate-500 dark:text-slate-400">Giao diện Sáng/Tối</span>
-              <button id="toggle-theme-btn" type="button" class="p-1.5 sm:p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs hover:border-red-500 transition" title="Đổi giao diện Sáng/Tối">
-                🌓
-              </button>
+          <div class="relative">
+            <button type="button" onclick="toggleMobileHeaderDropdown('mdd-font', event)" class="mdd-trigger w-[30px] h-[30px] rounded-lg border border-slate-200 dark:border-slate-700 bg-stone-100 dark:bg-slate-800 text-[11px] font-black text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0" title="Cỡ chữ">
+              Aa
+            </button>
+            <div id="mdd-font" class="mdd-panel hidden absolute right-0 top-full mt-1.5 w-36 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl p-1.5 z-50 flex-col gap-1">
+              <div class="px-2 py-0.5 text-[10px] font-bold uppercase text-slate-400">Cỡ chữ</div>
+              <button type="button" onclick="setFontScale('normal'); closeAllMobileHeaderDropdowns();" data-fscale="normal" class="fscale-btn w-full text-left px-2.5 py-1.5 rounded-lg text-[12px] font-bold text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800">A- Nhỏ</button>
+              <button type="button" onclick="setFontScale('large'); closeAllMobileHeaderDropdowns();" data-fscale="large" class="fscale-btn w-full text-left px-2.5 py-1.5 rounded-lg text-[12px] font-bold text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800">A Vừa</button>
+              <button type="button" onclick="setFontScale('xlarge'); closeAllMobileHeaderDropdowns();" data-fscale="xlarge" class="fscale-btn w-full text-left px-2.5 py-1.5 rounded-lg text-[12px] font-bold text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800">A+ Lớn</button>
             </div>
           </div>
+
+          <div class="relative">
+            <button type="button" onclick="toggleMobileHeaderDropdown('mdd-rate', event)" class="mdd-trigger w-[30px] h-[30px] rounded-lg border border-slate-200 dark:border-slate-700 bg-stone-100 dark:bg-slate-800 text-[13px] flex items-center justify-center shrink-0" title="Tốc độ đọc">
+              🔊
+            </button>
+            <div id="mdd-rate" class="mdd-panel hidden absolute right-0 top-full mt-1.5 w-36 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl p-1.5 z-50 flex-col gap-1">
+              <div class="px-2 py-0.5 text-[10px] font-bold uppercase text-slate-400">Tốc độ đọc</div>
+              <button type="button" onclick="setSpeechRateFromMobile('0.75')" data-mrate="0.75" class="mrate-btn w-full text-left px-2.5 py-1.5 rounded-lg text-[12px] font-bold text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800">0.75x Chậm</button>
+              <button type="button" onclick="setSpeechRateFromMobile('0.92')" data-mrate="0.92" class="mrate-btn w-full text-left px-2.5 py-1.5 rounded-lg text-[12px] font-bold text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800">1.0x Chuẩn</button>
+              <button type="button" onclick="setSpeechRateFromMobile('1.15')" data-mrate="1.15" class="mrate-btn w-full text-left px-2.5 py-1.5 rounded-lg text-[12px] font-bold text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800">1.2x Nhanh</button>
+            </div>
+          </div>
+
+          <div class="relative">
+            <button id="mobile-pinyin-icon-btn" type="button" onclick="toggleMobileHeaderDropdown('mdd-pinyin', event)" class="mdd-trigger w-[30px] h-[30px] rounded-lg border border-red-300 dark:border-amber-600 bg-red-50 dark:bg-amber-950/40 text-[12px] font-black text-red-700 dark:text-amber-300 flex items-center justify-center shrink-0" title="Pinyin">
+              拼
+            </button>
+            <div id="mdd-pinyin" class="mdd-panel hidden absolute right-0 top-full mt-1.5 w-36 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl p-1.5 z-50 flex-col gap-1">
+              <div class="px-2 py-0.5 text-[10px] font-bold uppercase text-slate-400">Pinyin</div>
+              <button type="button" onclick="setPinyinFromMobile(true)" data-mpy="true" class="mpy-btn w-full text-left px-2.5 py-1.5 rounded-lg text-[12px] font-bold text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800">Bật Pinyin</button>
+              <button type="button" onclick="setPinyinFromMobile(false)" data-mpy="false" class="mpy-btn w-full text-left px-2.5 py-1.5 rounded-lg text-[12px] font-bold text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800">Tắt Pinyin</button>
+            </div>
+          </div>
+
+          <div class="relative">
+            <button id="mobile-vi-icon-btn" type="button" onclick="toggleMobileHeaderDropdown('mdd-vi', event)" class="mdd-trigger w-[30px] h-[30px] rounded-lg border border-red-300 dark:border-amber-600 bg-red-50 dark:bg-amber-950/40 text-[12px] font-black text-red-700 dark:text-amber-300 flex items-center justify-center shrink-0" title="Dịch nghĩa">
+              译
+            </button>
+            <div id="mdd-vi" class="mdd-panel hidden absolute right-0 top-full mt-1.5 w-36 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl p-1.5 z-50 flex-col gap-1">
+              <div class="px-2 py-0.5 text-[10px] font-bold uppercase text-slate-400">Dịch tiếng Việt</div>
+              <button type="button" onclick="setViFromMobile(true)" data-mvi="true" class="mvi-btn w-full text-left px-2.5 py-1.5 rounded-lg text-[12px] font-bold text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800">Bật Dịch</button>
+              <button type="button" onclick="setViFromMobile(false)" data-mvi="false" class="mvi-btn w-full text-left px-2.5 py-1.5 rounded-lg text-[12px] font-bold text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800">Tắt Dịch</button>
+            </div>
+          </div>
+
+          <div class="relative">
+            <button type="button" onclick="toggleMobileHeaderDropdown('mdd-theme', event)" class="mdd-trigger w-[30px] h-[30px] rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-[13px] flex items-center justify-center shrink-0" title="Giao diện">
+              🌓
+            </button>
+            <div id="mdd-theme" class="mdd-panel hidden absolute right-0 top-full mt-1.5 w-36 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl p-1.5 z-50 flex-col gap-1">
+              <div class="px-2 py-0.5 text-[10px] font-bold uppercase text-slate-400">Giao diện</div>
+              <button type="button" onclick="setThemeFromMobile(false)" data-mtheme="light" class="mtheme-btn w-full text-left px-2.5 py-1.5 rounded-lg text-[12px] font-bold text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800">☀️ Sáng</button>
+              <button type="button" onclick="setThemeFromMobile(true)" data-mtheme="dark" class="mtheme-btn w-full text-left px-2.5 py-1.5 rounded-lg text-[12px] font-bold text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800">🌙 Tối</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desktop Controls (>= sm): Giữ nguyên thanh ngang đầy đủ -->
+        <div class="hidden sm:flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div class="flex items-center bg-stone-100 dark:bg-slate-800 p-0.5 rounded-xl border border-slate-200/70 dark:border-slate-700" title="Chỉnh cỡ chữ">
+            <button type="button" onclick="setFontScale('normal')" data-fscale="normal" class="fscale-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 dark:text-slate-300 transition">A-</button>
+            <button type="button" onclick="setFontScale('large')" data-fscale="large" class="fscale-btn px-2 py-1 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-red-700 dark:text-amber-300 shadow-sm transition">A</button>
+            <button type="button" onclick="setFontScale('xlarge')" data-fscale="xlarge" class="fscale-btn px-2 py-1 rounded-lg text-sm font-bold text-slate-600 dark:text-slate-300 transition">A+</button>
+          </div>
+          <span id="autosave-status-pill" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 text-[11px] font-bold text-emerald-700 dark:text-emerald-300" title="Tự động lưu Flashcard, Từ tự học & Phiếu bài tập">
+            💾 Đã tự lưu
+          </span>
+          <button id="open-sync-modal-btn" type="button" onclick="openSyncModal()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:border-emerald-500 transition flex items-center gap-1" title="Đồng bộ dữ liệu học tập qua Google Sheets">
+            ☁️ <span>Đồng bộ</span>
+          </button>
+          <div class="flex items-center gap-1 bg-stone-100 dark:bg-slate-800 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs">
+            <span class="text-slate-500 font-medium">Tốc độ:</span>
+            <select id="speech-rate-select" class="bg-transparent font-bold text-red-700 dark:text-amber-400 focus:outline-none">
+              <option value="0.75">0.75x</option>
+              <option value="0.92" selected>1.0x</option>
+              <option value="1.15">1.2x</option>
+            </select>
+          </div>
+          <button id="toggle-pinyin-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-red-500 transition">
+            Pinyin: BẬT
+          </button>
+          <button id="toggle-vi-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-red-500 transition">
+            Dịch: BẬT
+          </button>
+          <button id="toggle-theme-btn" type="button" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs hover:border-red-500 transition" title="Đổi giao diện Sáng/Tối">
+            🌓
+          </button>
         </div>
       </div>
     </header>
@@ -9918,6 +9954,40 @@
       if (pyBtn) pyBtn.textContent = state.showPinyin ? "Pinyin: BẬT" : "Pinyin: TẮT";
       const viBtn = document.getElementById("toggle-vi-btn");
       if (viBtn) viBtn.textContent = state.showTranslation ? "Dịch: BẬT" : "Dịch: TẮT";
+
+      const curRate = String(state.speechRate || 0.92);
+      document.querySelectorAll(".mrate-btn").forEach((b) => {
+        const active = b.dataset.mrate === curRate;
+        b.classList.toggle("bg-red-50", active);
+        b.classList.toggle("text-red-700", active);
+        b.classList.toggle("dark:bg-slate-800", active);
+        b.classList.toggle("dark:text-amber-300", active);
+      });
+      document.querySelectorAll(".mpy-btn").forEach((b) => {
+        const active = (b.dataset.mpy === "true") === !!state.showPinyin;
+        b.classList.toggle("bg-red-50", active);
+        b.classList.toggle("text-red-700", active);
+        b.classList.toggle("dark:bg-slate-800", active);
+        b.classList.toggle("dark:text-amber-300", active);
+      });
+      document.querySelectorAll(".mvi-btn").forEach((b) => {
+        const active = (b.dataset.mvi === "true") === !!state.showTranslation;
+        b.classList.toggle("bg-red-50", active);
+        b.classList.toggle("text-red-700", active);
+        b.classList.toggle("dark:bg-slate-800", active);
+        b.classList.toggle("dark:text-amber-300", active);
+      });
+      document.querySelectorAll(".mtheme-btn").forEach((b) => {
+        const active = (b.dataset.mtheme === "dark") === !!state.darkMode;
+        b.classList.toggle("bg-red-50", active);
+        b.classList.toggle("text-red-700", active);
+        b.classList.toggle("dark:bg-slate-800", active);
+        b.classList.toggle("dark:text-amber-300", active);
+      });
+      const pyIcon = document.getElementById("mobile-pinyin-icon-btn");
+      if (pyIcon) pyIcon.style.opacity = state.showPinyin ? "1" : "0.45";
+      const viIcon = document.getElementById("mobile-vi-icon-btn");
+      if (viIcon) viIcon.style.opacity = state.showTranslation ? "1" : "0.45";
     }
 
     async function pushSyncToSheets(silent = false) {
@@ -14255,36 +14325,65 @@ ${lessonHomeworks.length === 0 ? `
 
     }
 
-    function toggleHeaderControlsMenu(ev) {
+    function closeAllMobileHeaderDropdowns(exceptId) {
+      document.querySelectorAll(".mdd-panel").forEach((panel) => {
+        if (exceptId && panel.id === exceptId) return;
+        panel.classList.add("hidden");
+        panel.classList.remove("flex");
+      });
+    }
+
+    function toggleMobileHeaderDropdown(panelId, ev) {
       if (ev) ev.stopPropagation();
-      const menu = document.getElementById("header-controls-menu");
-      const btn = document.getElementById("mobile-controls-toggle-btn");
-      const caret = document.getElementById("mobile-controls-caret");
-      if (!menu) return;
-      const isHidden = menu.classList.contains("hidden");
-      if (isHidden) {
-        menu.classList.remove("hidden");
-        menu.classList.add("flex");
-        if (btn) btn.setAttribute("aria-expanded", "true");
-        if (caret) caret.textContent = "▴";
+      const panel = document.getElementById(panelId);
+      if (!panel) return;
+      const willOpen = panel.classList.contains("hidden");
+      closeAllMobileHeaderDropdowns(willOpen ? panelId : null);
+      if (willOpen) {
+        panel.classList.remove("hidden");
+        panel.classList.add("flex");
       } else {
-        menu.classList.add("hidden");
-        menu.classList.remove("flex");
-        if (btn) btn.setAttribute("aria-expanded", "false");
-        if (caret) caret.textContent = "▾";
+        panel.classList.add("hidden");
+        panel.classList.remove("flex");
       }
     }
 
+    function setSpeechRateFromMobile(val) {
+      const rateSel = document.getElementById("speech-rate-select");
+      state.speechRate = parseFloat(val) || 0.92;
+      if (rateSel) rateSel.value = String(state.speechRate);
+      saveState();
+      syncHeaderControlsUI();
+      closeAllMobileHeaderDropdowns();
+    }
+
+    function setPinyinFromMobile(val) {
+      state.showPinyin = !!val;
+      saveState();
+      syncHeaderControlsUI();
+      renderAll();
+      closeAllMobileHeaderDropdowns();
+    }
+
+    function setViFromMobile(val) {
+      state.showTranslation = !!val;
+      saveState();
+      syncHeaderControlsUI();
+      renderAll();
+      closeAllMobileHeaderDropdowns();
+    }
+
+    function setThemeFromMobile(isDark) {
+      state.darkMode = !!isDark;
+      document.documentElement.classList.toggle("dark", state.darkMode);
+      saveState();
+      syncHeaderControlsUI();
+      closeAllMobileHeaderDropdowns();
+    }
+
     document.addEventListener("click", (ev) => {
-      const menu = document.getElementById("header-controls-menu");
-      const btn = document.getElementById("mobile-controls-toggle-btn");
-      const caret = document.getElementById("mobile-controls-caret");
-      if (!menu || menu.classList.contains("hidden")) return;
-      if (menu.contains(ev.target) || (btn && btn.contains(ev.target))) return;
-      menu.classList.add("hidden");
-      menu.classList.remove("flex");
-      if (btn) btn.setAttribute("aria-expanded", "false");
-      if (caret) caret.textContent = "▾";
+      if (ev.target && ev.target.closest && (ev.target.closest(".mdd-panel") || ev.target.closest(".mdd-trigger"))) return;
+      closeAllMobileHeaderDropdowns();
     });
 
     function setFontScale(scale) {
