@@ -10086,9 +10086,10 @@
           viList.push(`${ch}: ${chObj.vi.split(",")[0]}`);
         }
       }
+      const fullPy = getAutoPinyin(clean);
       return {
         cn: clean,
-        py: pyList.length ? pyList.join(" ") : getAutoPinyin(clean),
+        py: fullPy || (pyList.length ? pyList.join(" ") : ""),
         pos: "生词",
         vi: viList.length ? viList.join(" · ") : `Từ tiếng Trung "${clean}" (tự lưu từ bài học)`
       };
@@ -10449,17 +10450,19 @@
         const known = lookupBuiltInWordData(cn) || {};
         const patterns = (typeof VOCAB_PATTERNS !== "undefined" && VOCAB_PATTERNS[cn]) ? VOCAB_PATTERNS[cn] : null;
         const firstPat = patterns && patterns[0] ? patterns[0] : null;
+        const resolvedColloc = entry.colloc || known.colloc || (firstPat ? firstPat.cn : `${cn}一下 / 很${cn}`);
+        const resolvedEx = entry.ex || known.ex || "";
         state.customVocab[lesson.id].unshift({
           cn,
           py: (entry.py && entry.py !== "Từ tra cứu nhanh" ? entry.py : "") || known.py || getAutoPinyin(cn),
           pos: entry.pos || known.pos || "生词",
           src: entry.src || "Tự thêm",
           vi: entry.vi || known.vi || "Từ mới tự lưu",
-          colloc: entry.colloc || known.colloc || (firstPat ? firstPat.cn : `${cn}一下 / 很${cn}`),
-          collocPy: entry.collocPy || known.collocPy || (firstPat ? firstPat.py : ""),
+          colloc: resolvedColloc,
+          collocPy: entry.collocPy || known.collocPy || (firstPat ? firstPat.py : "") || getAutoPinyin(resolvedColloc),
           collocVi: entry.collocVi || known.collocVi || (firstPat ? firstPat.vi : "Cụm từ tự động gợi ý"),
-          ex: entry.ex || known.ex || "",
-          exPy: entry.exPy || known.exPy || "",
+          ex: resolvedEx,
+          exPy: entry.exPy || known.exPy || (resolvedEx ? getAutoPinyin(resolvedEx) : ""),
           exVi: entry.exVi || known.exVi || "",
           _isCustom: true
         });
@@ -10737,6 +10740,23 @@
       };
 
       const allLessonVocab = lesson.vocab || [];
+      let customBackfilled = false;
+      (state.customVocab[lesson.id] || []).forEach((cw) => {
+        if (!cw || !cw.cn) return;
+        if (!cw.py || cw.py === "Từ tra cứu nhanh") {
+          const autoPy = getAutoPinyin(cw.cn);
+          if (autoPy) { cw.py = autoPy; customBackfilled = true; }
+        }
+        if (cw.colloc && !cw.collocPy) {
+          const autoCPy = getAutoPinyin(cw.colloc);
+          if (autoCPy) { cw.collocPy = autoCPy; customBackfilled = true; }
+        }
+        if (cw.ex && !cw.exPy) {
+          const autoEPy = getAutoPinyin(cw.ex);
+          if (autoEPy) { cw.exPy = autoEPy; customBackfilled = true; }
+        }
+      });
+      if (customBackfilled) saveState(true);
       const customWords = (state.customVocab[lesson.id] || []).filter(filterFn);
       const newWords = allLessonVocab.filter((w) => w.category !== "supp").filter(filterFn);
       const suppWords = allLessonVocab.filter((w) => w.category === "supp").filter(filterFn);
@@ -10753,13 +10773,13 @@
           </div>
           <!-- Table view cho Tablet/Desktop (>= md) -->
           <div class="hidden md:block overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+            <table class="w-full table-fixed text-left border-collapse">
               <thead>
                 <tr class="border-b border-slate-100 dark:border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
-                  <th class="px-4 py-2.5">Từ vựng / Pinyin</th>
-                  <th class="px-4 py-2.5">Nghĩa tiếng Việt</th>
-                  <th class="px-4 py-2.5">Cụm từ & Cấu trúc thường gặp</th>
-                  <th class="px-4 py-2.5">Ví dụ (例句)</th>
+                  <th class="px-4 py-2.5 w-[18%]">Từ vựng / Pinyin</th>
+                  <th class="px-3 py-2.5 w-[16%]">Nghĩa tiếng Việt</th>
+                  <th class="px-4 py-2.5 w-[32%]">Cụm từ & Cấu trúc thường gặp</th>
+                  <th class="px-4 py-2.5 w-[34%]">Ví dụ (例句)</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100 dark:divide-slate-800/70">
