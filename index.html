@@ -5409,20 +5409,26 @@
           if (state.translateAnswers) delete state.translateAnswers[key];
           if (state.translateChecked) delete state.translateChecked[key];
           if (state.translateHints) delete state.translateHints[key];
-          if (state.translateListenCounts) {
-            delete state.translateListenCounts[`${lesson.id}_${b._idx}_${lineIdx}`];
+          if (mode === "dictation" && state.translateListenCounts) {
             delete state.translateListenCounts[`${lesson.id}_line_${b._idx}_${lineIdx}`];
           }
         });
-        if (state.translateListenCounts) {
-          delete state.translateListenCounts[`${lesson.id}_part_${b.kind}`];
-          delete state.translateListenCounts[`${lesson.id}_block_${b._idx}`];
+        if (mode === "dictation" && state.translateListenCounts) {
+          delete state.translateListenCounts[`${lesson.id}_part_${b._idx}`];
         }
       });
 
+      const partLabels = {
+        all: "Tất cả bài khóa",
+        listening: "🎧 Nghe câu",
+        main: "📖 Bài khóa chính",
+        secondary: "💬 Bài khóa phụ",
+        supplementary: "📰 Đọc bổ trợ",
+        practice: "📝 Luyện thêm (30 câu)"
+      };
       saveState();
       renderTranslate();
-      if (typeof showToast === "function") showToast("🔄 Đã làm mới lượt Dịch & Nghe viết!");
+      if (typeof showToast === "function") showToast(`🔄 Đã làm mới phần: ${partLabels[partFilter] || partFilter}`);
     }
 
     function playTranslateLimited(countKey, actionFn) {
