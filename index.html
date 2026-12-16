@@ -5470,6 +5470,7 @@
               <button type="button" onclick="resetTranslateRound(${lesson.id})" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">🔄 Làm lại lượt mới</button>
             </div>
           </div>
+          ${mode === "dictation" ? `
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Số lần nghe:</span>
@@ -5477,7 +5478,7 @@
               <button type="button" onclick="setTranslateListenLimitMode('limit2')" class="px-2.5 py-1 rounded-xl text-xs font-bold transition ${listenLimitMode === "limit2" ? "bg-red-700 text-white shadow-sm" : "bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"}">2️⃣ Chỉ nghe 2 lần</button>
             </div>
             ${listenLimitMode === "limit2" ? `<button type="button" onclick="resetTranslateListenCounts(${lesson.id})" class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-stone-200 dark:hover:bg-slate-700 transition">↺ Đặt lại lượt nghe</button>` : ""}
-          </div>
+          </div>` : ""}
           <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2 border-t border-slate-100 dark:border-slate-800">
             ${[
               { k: "all", l: "Tất cả bài khóa" },
