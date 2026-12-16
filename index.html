@@ -598,27 +598,38 @@
 
   <!-- MODAL FLASHCARD -->
   <div id="flashcard-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-slate-700 shadow-2xl space-y-5">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-slate-700 shadow-2xl space-y-4">
       <div class="flex items-center justify-between gap-2">
         <span id="fc-counter" class="text-xs font-extrabold text-red-700 dark:text-amber-400">Thẻ 1 / 10</span>
         <button id="close-fc-btn" type="button" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold shrink-0">✕</button>
       </div>
-      <div>
+      <div class="space-y-2">
         <select id="fc-part-filter" onchange="setFlashcardPartFilter(this.value)" class="w-full px-3 py-2 rounded-xl text-xs font-bold bg-stone-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 focus:outline-none">
           <option value="all">Nguồn: Cả 3 phần Từ vựng</option>
           <option value="new">Nguồn: 1. Từ vựng mới</option>
           <option value="supp">Nguồn: 2. Từ vựng bổ sung</option>
           <option value="custom">Nguồn: 3. Từ vựng tự thêm</option>
         </select>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="fc-mode-cn-btn" type="button" onclick="setFlashcardMode('cn_first')" class="px-2.5 py-2 rounded-xl text-[11px] font-bold transition bg-red-700 text-white shadow-sm">🀄 Chữ Hán → Pinyin &amp; Nghĩa</button>
+          <button id="fc-mode-vi-btn" type="button" onclick="setFlashcardMode('vi_first')" class="px-2.5 py-2 rounded-xl text-[11px] font-bold transition bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">🇻🇳 Nghĩa → Chữ Hán &amp; Pinyin</button>
+        </div>
       </div>
       <div id="fc-card-box" class="min-h-[220px] rounded-2xl bg-gradient-to-br from-stone-50 to-amber-50/70 dark:from-slate-800 dark:to-slate-800/80 border border-amber-200/80 dark:border-slate-700 p-6 flex flex-col items-center justify-center text-center cursor-pointer select-none active:scale-[0.99] transition">
-        <div id="fc-front-cn" class="font-cn text-4xl font-black text-slate-900 dark:text-white"></div>
+        <div class="flex items-center justify-center gap-2.5 flex-wrap">
+          <div id="fc-front-cn" class="font-cn text-4xl font-black text-slate-900 dark:text-white"></div>
+          <button id="fc-speak-btn" type="button" onclick="event.stopPropagation(); speakCurrentFlashcard();" title="Nghe phát âm" aria-label="Nghe phát âm" class="w-9 h-9 rounded-full bg-red-100 dark:bg-red-950/70 hover:bg-red-200 dark:hover:bg-red-900 text-red-700 dark:text-amber-300 text-base flex items-center justify-center shadow-sm transition shrink-0">🔊</button>
+        </div>
         <div id="fc-back-details" class="hidden mt-4 space-y-1.5">
+          <div id="fc-back-cn-row" class="hidden flex items-center justify-center gap-2 flex-wrap">
+            <span id="fc-back-cn" class="font-cn text-3xl font-black text-red-800 dark:text-amber-300"></span>
+            <button id="fc-back-speak-btn" type="button" onclick="event.stopPropagation(); speakCurrentFlashcard();" title="Nghe phát âm" aria-label="Nghe phát âm" class="w-8 h-8 rounded-full bg-red-100 dark:bg-red-950/70 hover:bg-red-200 dark:hover:bg-red-900 text-red-700 dark:text-amber-300 text-sm flex items-center justify-center shadow-sm transition shrink-0">🔊</button>
+          </div>
           <div id="fc-back-py" class="text-sm font-bold text-amber-700 dark:text-amber-400"></div>
           <div id="fc-back-vi" class="text-sm font-semibold text-slate-700 dark:text-slate-200"></div>
           <div id="fc-back-ex" class="font-cn text-xs text-slate-500 dark:text-slate-400 mt-2"></div>
         </div>
-        <p id="fc-hint" class="text-[11px] text-slate-400 mt-4">Chạm vào thẻ để lật xem Pinyin & Nghĩa</p>
+        <p id="fc-hint" class="text-[11px] text-slate-400 mt-4">Chạm vào thẻ để lật xem Pinyin &amp; Nghĩa</p>
       </div>
       <div class="flex items-center justify-between text-xs px-1">
         <span id="fc-mastery-stats" class="font-bold text-slate-500 dark:text-slate-400">Đã thuộc: 0 / 0</span>
@@ -628,9 +639,8 @@
         <button id="fc-mark-review-btn" type="button" onclick="markCurrentFlashcard('review')" class="py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs font-extrabold hover:bg-amber-100 transition">🔁 Cần ôn lại</button>
         <button id="fc-mark-known-btn" type="button" onclick="markCurrentFlashcard('known')" class="py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-extrabold hover:bg-emerald-100 transition">✓ Đã thuộc</button>
       </div>
-      <div class="grid grid-cols-3 gap-2">
+      <div class="grid grid-cols-2 gap-2">
         <button id="fc-prev-btn" type="button" class="py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">← Trước</button>
-        <button id="fc-speak-btn" type="button" class="py-3 rounded-xl bg-red-700 text-white text-xs font-bold">🔊 Nghe</button>
         <button id="fc-next-btn" type="button" class="py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Tiếp →</button>
       </div>
     </div>
@@ -4919,12 +4929,19 @@
 
 
     function normalizePinyinStr(str) {
-      return String(str || "")
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/ü/gi, "v")
+      let s = String(str || "")
         .toLowerCase()
-        .replace(/[^a-z0-9]/g, "");
+        .normalize("NFD")
+        .replace(/u([\u0304\u0301\u030c\u0300]?)\u0308/g, "v$1")
+        .replace(/\u0308/g, "")
+        .replace(/\u0304/g, "@1")
+        .replace(/\u0301/g, "@2")
+        .replace(/\u030c/g, "@3")
+        .replace(/\u0300/g, "@4")
+        .replace(/[\u0300-\u036f]/g, "");
+
+      s = s.replace(/@([1-4])([aeiouv]*(?:ng(?![aeiouv])|n(?![aeiouv])|r(?![aeiouv]))?)/g, "$2$1");
+      return s.replace(/5/g, "").replace(/[^a-z1-4]/g, "");
     }
 
     function normalizeChineseStr(str) {
@@ -5153,7 +5170,7 @@
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">2. Viết Pinyin</label>
-                  <input id="rv-input-py" type="text" value="${res ? escapeHtml(res.userPy || "") : ""}" placeholder="Gõ pinyin (có hoặc không dấu)..." class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-red-500" />
+                  <input id="rv-input-py" type="text" value="${res ? escapeHtml(res.userPy || "") : ""}" placeholder="Gõ pinyin có dấu hoặc số 1-4 (vd: wei4kou3, lv3you2; ü→v)" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-red-500" />
                 </div>
               </div>
               ${res ? `
@@ -5169,7 +5186,7 @@
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">1. Viết Pinyin</label>
-                <input id="rv-input-py" type="text" value="${res ? escapeHtml(res.userPy || "") : ""}" placeholder="Gõ pinyin của chữ Hán trên..." class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-red-500" />
+                <input id="rv-input-py" type="text" value="${res ? escapeHtml(res.userPy || "") : ""}" placeholder="Gõ pinyin có dấu hoặc số 1-4 (vd: wei4kou3, lv3you2; ü→v)" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-red-500" />
               </div>
               <div>
                 <div class="text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">2. Trắc nghiệm chọn nghĩa tiếng Việt</div>
@@ -6073,6 +6090,23 @@ ${lessonHomeworks.length === 0 ? `
       updateFlashcardUI();
     }
 
+    function setFlashcardMode(mode) {
+      state.fcCardMode = mode === "vi_first" ? "vi_first" : "cn_first";
+      fcFlipped = false;
+      saveState();
+      updateFlashcardUI();
+    }
+
+    function speakCurrentFlashcard() {
+      const lesson = getCurrentLesson();
+      const partFilter = state.fcPartFilter || "all";
+      const cards = getVocabTabWords(lesson, partFilter);
+      if (!cards.length) return;
+      const idx = Math.max(0, Math.min(fcIndex, cards.length - 1));
+      const item = cards[idx];
+      if (item && item.cn) speakChinese(item.cn);
+    }
+
     function markCurrentFlashcard(status) {
       const lesson = getCurrentLesson();
       const partFilter = state.fcPartFilter || "all";
@@ -6108,16 +6142,34 @@ ${lessonHomeworks.length === 0 ? `
         fcFilterEl.value = partFilter;
       }
 
+      const cardMode = state.fcCardMode === "vi_first" ? "vi_first" : "cn_first";
+      const modeCnBtn = document.getElementById("fc-mode-cn-btn");
+      const modeViBtn = document.getElementById("fc-mode-vi-btn");
+      const activeModeCls = "px-2.5 py-2 rounded-xl text-[11px] font-bold transition bg-red-700 text-white shadow-sm";
+      const idleModeCls = "px-2.5 py-2 rounded-xl text-[11px] font-bold transition bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300";
+      if (modeCnBtn) modeCnBtn.className = cardMode === "cn_first" ? activeModeCls : idleModeCls;
+      if (modeViBtn) modeViBtn.className = cardMode === "vi_first" ? activeModeCls : idleModeCls;
+
       const cards = getVocabTabWords(lesson, partFilter);
       const knownBtn = document.getElementById("fc-mark-known-btn");
       const revBtn = document.getElementById("fc-mark-review-btn");
       const statsEl = document.getElementById("fc-mastery-stats");
+      const frontEl = document.getElementById("fc-front-cn");
+      const speakFrontBtn = document.getElementById("fc-speak-btn");
+      const backCnRow = document.getElementById("fc-back-cn-row");
+      const backCnEl = document.getElementById("fc-back-cn");
+      const backViEl = document.getElementById("fc-back-vi");
 
       if (!cards.length) {
         document.getElementById("fc-counter").textContent = "Thẻ 0 / 0";
-        document.getElementById("fc-front-cn").textContent = "(Chưa có từ)";
+        if (frontEl) {
+          frontEl.className = "text-lg font-bold text-slate-500 dark:text-slate-400";
+          frontEl.textContent = "(Chưa có từ)";
+        }
+        if (speakFrontBtn) speakFrontBtn.classList.add("hidden");
+        if (backCnRow) backCnRow.classList.add("hidden");
         document.getElementById("fc-back-py").textContent = "";
-        document.getElementById("fc-back-vi").textContent = "Không có từ nào trong mục này.";
+        if (backViEl) { backViEl.textContent = ""; backViEl.classList.remove("hidden"); }
         document.getElementById("fc-back-ex").textContent = "";
         document.getElementById("fc-back-details").classList.add("hidden");
         const hintEl = document.getElementById("fc-hint");
@@ -6146,14 +6198,34 @@ ${lessonHomeworks.length === 0 ? `
       const knownCount = cards.filter((c) => lessonMastered[c.cn] === "known").length;
 
       document.getElementById("fc-counter").textContent = `Thẻ ${fcIndex + 1} / ${cards.length}${status === "known" ? " • ✓ Đã thuộc" : status === "review" ? " • 🔁 Cần ôn" : ""}`;
-      document.getElementById("fc-front-cn").textContent = item.cn;
+
+      if (cardMode === "vi_first") {
+        if (frontEl) {
+          frontEl.className = "text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white leading-snug";
+          frontEl.textContent = item.vi || "(Chưa có nghĩa tiếng Việt)";
+        }
+        if (speakFrontBtn) speakFrontBtn.classList.add("hidden");
+        if (backCnRow) backCnRow.classList.remove("hidden");
+        if (backCnEl) backCnEl.textContent = item.cn || "";
+        if (backViEl) { backViEl.textContent = ""; backViEl.classList.add("hidden"); }
+      } else {
+        if (frontEl) {
+          frontEl.className = "font-cn text-4xl font-black text-slate-900 dark:text-white";
+          frontEl.textContent = item.cn;
+        }
+        if (speakFrontBtn) speakFrontBtn.classList.remove("hidden");
+        if (backCnRow) backCnRow.classList.add("hidden");
+        if (backViEl) { backViEl.textContent = item.vi || ""; backViEl.classList.remove("hidden"); }
+      }
+
       document.getElementById("fc-back-py").textContent = item.py || "";
-      document.getElementById("fc-back-vi").textContent = item.vi || "";
       document.getElementById("fc-back-ex").textContent = item.ex || "";
       document.getElementById("fc-back-details").classList.toggle("hidden", !fcFlipped);
       const hintEl = document.getElementById("fc-hint");
       if (hintEl) {
-        hintEl.textContent = "Chạm vào thẻ để lật xem Pinyin & Nghĩa";
+        hintEl.textContent = cardMode === "vi_first"
+          ? "Chạm vào thẻ để lật xem Chữ Hán & Pinyin"
+          : "Chạm vào thẻ để lật xem Pinyin & Nghĩa";
         hintEl.classList.toggle("hidden", fcFlipped);
       }
 
@@ -6822,10 +6894,7 @@ ${lessonHomeworks.length === 0 ? `
       document.getElementById("fc-card-box")?.addEventListener("click", () => { fcFlipped = !fcFlipped; updateFlashcardUI(); });
       document.getElementById("fc-prev-btn")?.addEventListener("click", () => { fcIndex--; fcFlipped = false; updateFlashcardUI(); });
       document.getElementById("fc-next-btn")?.addEventListener("click", () => { fcIndex++; fcFlipped = false; updateFlashcardUI(); });
-      document.getElementById("fc-speak-btn")?.addEventListener("click", () => {
-        const cn = document.getElementById("fc-front-cn")?.textContent;
-        if (cn) speakChinese(cn);
-      });
+
 
       document.addEventListener("keydown", (e) => {
         if (!fcModal || fcModal.classList.contains("hidden")) return;
