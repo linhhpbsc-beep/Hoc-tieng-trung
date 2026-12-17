@@ -7157,17 +7157,39 @@
         return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
       }
 
-      function toggleHwTrackerItem(lid, key) {
+      function getHwTrackerRounds(st) {
+        const obj = st || {};
+        const r1 = obj.round1 !== undefined ? Boolean(obj.round1) : Boolean(obj.done);
+        const r1At = obj.round1 !== undefined ? (obj.round1At || null) : (obj.completedAt || null);
+        const r2 = Boolean(obj.round2);
+        const r2At = obj.round2At || null;
+        return { r1, r1At, r2, r2At, count: (r1 ? 1 : 0) + (r2 ? 1 : 0), full: r1 && r2 };
+      }
+
+      function toggleHwTrackerRound(lid, key, roundNum) {
         const rec = ensureHwTrackerState(lid);
         const cur = rec[key] || {};
-        if (cur.done) {
-          rec[key] = { ...cur, done: false, completedAt: null };
+        const rs = getHwTrackerRounds(cur);
+        const next = { ...cur, round1: rs.r1, round1At: rs.r1At, round2: rs.r2, round2At: rs.r2At };
+        if (roundNum === 1) {
+          next.round1 = !rs.r1;
+          next.round1At = next.round1 ? Date.now() : null;
         } else {
-          rec[key] = { ...cur, done: true, completedAt: Date.now() };
+          next.round2 = !rs.r2;
+          next.round2At = next.round2 ? Date.now() : null;
+        }
+        next.done = Boolean(next.round1 && next.round2);
+        next.completedAt = next.done ? Math.max(next.round1At || 0, next.round2At || 0) : (next.round1At || next.round2At || null);
+        rec[key] = next;
+        if ((roundNum === 1 && next.round1) || (roundNum === 2 && next.round2)) {
           if (typeof recordStudyActivity === "function") recordStudyActivity("homework");
         }
         saveState();
         renderWorksheet();
+      }
+
+      function toggleHwTrackerItem(lid, key) {
+        toggleHwTrackerRound(lid, key, 1);
       }
 
       function updateHwTrackerMinutes(lid, key, val) {
@@ -7246,12 +7268,29 @@
 
             ${(() => {
               const rec = ensureHwTrackerState(lesson.id);
-              const doneItems = HW_TRACKER_ITEMS.filter((it) => rec[it.key] && rec[it.key].done);
-              const missingItems = HW_TRACKER_ITEMS.filter((it) => !(rec[it.key] && rec[it.key].done));
-              const pct = Math.round((doneItems.length / HW_TRACKER_ITEMS.length) * 100);
-              const allDone = doneItems.length === HW_TRACKER_ITEMS.length;
+              const totalRounds = HW_TRACKER_ITEMS.length * 2;
+              let doneRounds = 0;
+              let fullItemsCount = 0;
+              const missingParts = [];
+              let lastDoneTs = 0;
               const totalMins = HW_TRACKER_ITEMS.reduce((sum, it) => sum + (Number((rec[it.key] || {}).minutes) || 0), 0);
-              const lastDoneTs = doneItems.reduce((mx, it) => Math.max(mx, Number((rec[it.key] || {}).completedAt) || 0), 0);
+
+              HW_TRACKER_ITEMS.forEach((it) => {
+                const rs = getHwTrackerRounds(rec[it.key]);
+                doneRounds += rs.count;
+                if (rs.full) fullItemsCount += 1;
+                if (rs.r1At) lastDoneTs = Math.max(lastDoneTs, Number(rs.r1At) || 0);
+                if (rs.r2At) lastDoneTs = Math.max(lastDoneTs, Number(rs.r2At) || 0);
+                if (!rs.full) {
+                  const miss = [];
+                  if (!rs.r1) miss.push("1");
+                  if (!rs.r2) miss.push("2");
+                  missingParts.push(`${it.label} (L${miss.join(", ")})`);
+                }
+              });
+
+              const pct = Math.round((doneRounds / totalRounds) * 100);
+              const allDone = fullItemsCount === HW_TRACKER_ITEMS.length;
               return `
                 <div class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-emerald-50/60 via-white to-amber-50/50 dark:from-slate-800 dark:via-slate-900 dark:to-slate-800/80 border ${allDone ? "border-emerald-300 dark:border-emerald-700" : "border-amber-200 dark:border-slate-700"} space-y-3">
                   <div class="flex flex-wrap items-start justify-between gap-2">
@@ -7260,7 +7299,7 @@
                         ✅ Theo dõi hoạt động hoàn thành (Bài ${lesson.id})
                       </h4>
                       <p class="text-[11px] text-slate-500 dark:text-slate-400">
-                        Tích vào từng mục đã làm để lưu <b>thời điểm hoàn thành</b>, nhập số phút và kiểm tra đã đủ 6 hoạt động chưa.
+                        Tích <b>Lần 1</b> &amp; <b>Lần 2</b> cho từng mục để lưu thời điểm hoàn thành, nhập số phút và kiểm tra tiến độ.
                       </p>
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5 shrink-0">
@@ -7275,8 +7314,8 @@
                     <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
                       <span class="font-extrabold ${allDone ? "text-emerald-700 dark:text-emerald-300" : "text-amber-800 dark:text-amber-300"}">
                         ${allDone
-                          ? `🎉 Đã hoàn thành đủ ${doneItems.length}/${HW_TRACKER_ITEMS.length} hoạt động!${lastDoneTs ? ` (Xong lúc ${formatHwTrackerTime(lastDoneTs)})` : ""}`
-                          : `⏳ Chưa đủ (${doneItems.length}/${HW_TRACKER_ITEMS.length} — ${pct}%) · Còn thiếu: ${missingItems.map((m) => m.label).join(", ")}`}
+                          ? `🎉 Đã hoàn thành đủ ${HW_TRACKER_ITEMS.length}/${HW_TRACKER_ITEMS.length} hoạt động (2/2 lần)!${lastDoneTs ? ` (Xong lúc ${formatHwTrackerTime(lastDoneTs)})` : ""}`
+                          : `⏳ Chưa đủ (${doneRounds}/${totalRounds} lượt · ${fullItemsCount}/${HW_TRACKER_ITEMS.length} mục xong đủ 2 lần — ${pct}%) · Còn thiếu: ${missingParts.join(", ")}`}
                       </span>
                     </div>
                     <div class="w-full h-2.5 rounded-full bg-slate-200/80 dark:bg-slate-700 overflow-hidden">
@@ -7287,23 +7326,36 @@
                   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                     ${HW_TRACKER_ITEMS.map((it) => {
                       const st = rec[it.key] || {};
-                      const checked = Boolean(st.done);
-                      const timeStr = checked ? formatHwTrackerTime(st.completedAt) : "";
+                      const rs = getHwTrackerRounds(st);
                       const minsVal = st.minutes ? String(st.minutes) : "";
+                      const cardCls = rs.full
+                        ? "bg-emerald-50/90 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-700"
+                        : rs.count === 1
+                          ? "bg-amber-50/70 dark:bg-amber-950/20 border-amber-300 dark:border-amber-700/70"
+                          : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700";
                       return `
-                        <div class="p-2.5 rounded-xl border transition ${checked ? "bg-emerald-50/90 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-700" : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700"} space-y-1.5">
+                        <div class="p-2.5 rounded-xl border transition ${cardCls} space-y-2">
                           <div class="flex items-center justify-between gap-2">
-                            <label class="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
-                              <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleHwTrackerItem(${lesson.id}, '${it.key}')" class="w-4 h-4 rounded accent-emerald-600 cursor-pointer shrink-0" />
-                              <span class="text-xs font-extrabold ${checked ? "text-emerald-900 dark:text-emerald-200" : "text-slate-800 dark:text-slate-100"} truncate">${it.icon} ${it.label}</span>
-                            </label>
+                            <span class="text-xs font-extrabold ${rs.full ? "text-emerald-900 dark:text-emerald-200" : "text-slate-800 dark:text-slate-100"} truncate">${it.icon} ${it.label}</span>
                             <div class="flex items-center gap-1 shrink-0">
-                              <input type="number" min="0" max="999" value="${minsVal}" placeholder="phút" oninput="updateHwTrackerMinutes(${lesson.id}, '${it.key}', this.value)" class="w-14 px-1.5 py-0.5 rounded-lg bg-stone-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-right text-slate-700 dark:text-slate-200 focus:outline-none focus:border-emerald-500" />
+                              <input type="number" min="0" max="999" value="${minsVal}" placeholder="phút" oninput="updateHwTrackerMinutes(${lesson.id}, '${it.key}', this.value)" class="w-14 px-1.5 py-0.5 rounded-lg bg-white/90 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-right text-slate-700 dark:text-slate-200 focus:outline-none focus:border-emerald-500" />
                               <span class="text-[10px] text-slate-400 font-semibold">p</span>
                             </div>
                           </div>
-                          <div class="text-[10.5px] ${checked ? "text-emerald-700 dark:text-emerald-300 font-semibold" : "text-slate-400 italic"} pl-6">
-                            ${checked ? `✓ Hoàn thành: ${timeStr || "Đã tích"}` : "Chưa thực hiện"}
+                          <div class="grid grid-cols-2 gap-1.5">
+                            <label class="flex items-center gap-1.5 px-2 py-1 rounded-lg border cursor-pointer text-[11px] font-bold transition ${rs.r1 ? "bg-emerald-100/90 dark:bg-emerald-900/50 border-emerald-400 text-emerald-900 dark:text-emerald-200" : "bg-stone-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"}">
+                              <input type="checkbox" ${rs.r1 ? "checked" : ""} onchange="toggleHwTrackerRound(${lesson.id}, '${it.key}', 1)" class="w-3.5 h-3.5 rounded accent-emerald-600 cursor-pointer shrink-0" />
+                              <span>Lần 1</span>
+                            </label>
+                            <label class="flex items-center gap-1.5 px-2 py-1 rounded-lg border cursor-pointer text-[11px] font-bold transition ${rs.r2 ? "bg-emerald-100/90 dark:bg-emerald-900/50 border-emerald-400 text-emerald-900 dark:text-emerald-200" : "bg-stone-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"}">
+                              <input type="checkbox" ${rs.r2 ? "checked" : ""} onchange="toggleHwTrackerRound(${lesson.id}, '${it.key}', 2)" class="w-3.5 h-3.5 rounded accent-emerald-600 cursor-pointer shrink-0" />
+                              <span>Lần 2</span>
+                            </label>
+                          </div>
+                          <div class="text-[10px] leading-snug ${rs.count > 0 ? "text-emerald-700 dark:text-emerald-300 font-semibold" : "text-slate-400 italic"} space-y-0.5">
+                            ${rs.r1 ? `<div>✓ L1: ${formatHwTrackerTime(rs.r1At) || "Đã tích"}</div>` : ""}
+                            ${rs.r2 ? `<div>✓ L2: ${formatHwTrackerTime(rs.r2At) || "Đã tích"}</div>` : ""}
+                            ${rs.count === 0 ? `<div>Chưa thực hiện</div>` : ""}
                           </div>
                         </div>
                       `;
