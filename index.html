@@ -2167,9 +2167,26 @@
       return downloaded;
     }
 
+    function normalizeHwFileName(name) {
+      return String(name || "").trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
     function getHwSyncKey(hw) {
       if (!hw) return "";
+      const normName = normalizeHwFileName(hw.name);
+      if (normName) return `hwf_l${Number(hw.lessonId) || 1}_${normName}`;
       return hw.driveId || hw.id;
+    }
+
+    function findHwHtmlSnapshot(hw) {
+      if (!hw || !state.hwHtmlState || typeof state.hwHtmlState !== "object") return null;
+      const candidates = [getHwSyncKey(hw), hw.driveId, hw.id]
+        .filter(Boolean)
+        .map((k) => state.hwHtmlState[k])
+        .filter((s) => s && typeof s === "object");
+      if (!candidates.length) return null;
+      candidates.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      return candidates[0];
     }
 
     const _hwIframeTimers = {};
@@ -2209,6 +2226,8 @@
         const syncKey = getHwSyncKey(hw);
         if (!state.hwHtmlState || typeof state.hwHtmlState !== "object") state.hwHtmlState = {};
         state.hwHtmlState[syncKey] = {
+          name: hw.name,
+          lessonId: Number(hw.lessonId) || 1,
           inputs,
           ls,
           updatedAt: Date.now()
@@ -2230,8 +2249,7 @@
     function restoreHomeworkHtmlState(iframe, hwId) {
       const hw = homeworkFiles.find((h) => h.id === hwId);
       if (!hw || !iframe) return false;
-      const syncKey = getHwSyncKey(hw);
-      const snap = (state.hwHtmlState && (state.hwHtmlState[syncKey] || state.hwHtmlState[hw.id])) || null;
+      const snap = findHwHtmlSnapshot(hw);
       if (!snap) return false;
       try {
         const win = iframe.contentWindow;
@@ -2318,8 +2336,16 @@
       for (const rh of remoteHomeworks) {
         if (!rh || !rh.driveId) continue;
         if (isSpeakingCloudEntry(rh)) continue;
-        const exists = homeworkFiles.some((h) => h.id === rh.id || h.driveId === rh.driveId);
-        if (exists) continue;
+        const rhNormName = normalizeHwFileName(rh.name);
+        const sameLocal = homeworkFiles.find((h) =>
+          h.id === rh.id ||
+          h.driveId === rh.driveId ||
+          (rhNormName && Number(h.lessonId) === Number(rh.lessonId) && normalizeHwFileName(h.name) === rhNormName)
+        );
+        if (sameLocal) {
+          if (!sameLocal.driveId && rh.driveId) sameLocal.driveId = rh.driveId;
+          continue;
+        }
         try {
           const sep = url.includes("?") ? "&" : "?";
           const res = await fetch(`${url}${sep}action=getFile&driveId=${encodeURIComponent(rh.driveId)}`, { method: "GET" });
