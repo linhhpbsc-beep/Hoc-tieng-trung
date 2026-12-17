@@ -330,8 +330,6 @@
             </button>
             <button id="mobile-next-lesson" type="button" class="w-9 h-9 rounded-xl bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold flex items-center justify-center shrink-0 active:scale-95">→</button>
           </div>
-          <!-- Thanh cuộn ngang nhanh 10 bài trên mobile -->
-          <div id="mobile-lesson-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
         </div>
 
         <!-- Sidebar 10 bài học (Desktop >= lg) -->
@@ -647,8 +645,8 @@
   </div>
 
   <!-- MODAL THÊM TỪ VỰNG THỦ CÔNG (Hữu ích cho cả Mobile & Desktop) -->
-  <div id="manual-vocab-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-slate-700 shadow-2xl space-y-4">
+  <div id="manual-vocab-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-[calc(100vw-24px)] sm:max-w-md max-h-[88dvh] overflow-y-auto overscroll-contain rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-200 dark:border-slate-700 shadow-2xl space-y-3.5 sm:space-y-4 box-border">
       <div class="flex items-center justify-between">
         <h3 id="manual-modal-title" class="font-extrabold text-sm text-slate-900 dark:text-white">➕ Thêm từ mới vào bảng từ</h3>
         <button id="close-manual-btn" type="button" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold">✕</button>
@@ -688,19 +686,22 @@
   </div>
 
   <!-- MENU CHUỘT PHẢI TRA TỪ MỚI (Desktop) -->
-  <div id="custom-context-menu" class="hidden fixed z-50 w-80 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-4 text-xs space-y-2.5">
+  <div id="custom-context-menu" class="hidden fixed z-50 w-[calc(100vw-24px)] sm:w-80 max-w-sm max-h-[78dvh] overflow-y-auto overscroll-contain bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-3.5 sm:p-4 text-xs space-y-2.5 box-border">
     <div class="flex items-start justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
-      <div>
-        <div id="ctx-selected-text" class="font-cn font-black text-lg text-red-700 dark:text-amber-400"></div>
-        <div id="ctx-selected-py" class="text-[11px] font-bold text-amber-700 dark:text-amber-300 mt-0.5"></div>
+      <div class="min-w-0 flex-1">
+        <div id="ctx-selected-text" class="font-cn font-black text-lg text-red-700 dark:text-amber-400 break-words"></div>
+        <div id="ctx-selected-py" class="text-[11px] font-bold text-amber-700 dark:text-amber-300 mt-0.5 break-words"></div>
       </div>
-      <button id="ctx-speak-btn" type="button" class="px-3 py-1.5 rounded-xl bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-amber-300 font-bold shrink-0 hover:bg-red-100">🔊 Nghe</button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="ctx-speak-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-amber-300 font-bold hover:bg-red-100 whitespace-nowrap">🔊 Nghe</button>
+        <button id="ctx-close-btn" type="button" onclick="document.getElementById('custom-context-menu')?.classList.add('hidden')" class="w-7 h-7 rounded-full bg-stone-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 font-bold hover:bg-stone-200 flex items-center justify-center" aria-label="Đóng">×</button>
+      </div>
     </div>
-    <div id="ctx-selected-vi" class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed bg-stone-50 dark:bg-slate-800/80 p-2.5 rounded-xl"></div>
-    <div id="ctx-selected-colloc" class="hidden text-[11px] text-slate-600 dark:text-slate-300 bg-amber-50/70 dark:bg-slate-800/60 p-2 rounded-xl border border-amber-200/60 dark:border-slate-700"></div>
-    <div id="ctx-selected-ex" class="hidden text-[11px] text-slate-600 dark:text-slate-300 bg-stone-50 dark:bg-slate-800/60 p-2 rounded-xl border border-slate-200/70 dark:border-slate-700 space-y-0.5"></div>
-    <div class="flex items-center gap-2">
-      <button id="ctx-add-vocab-btn" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-center shadow-sm transition">
+    <div id="ctx-selected-vi" class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed bg-stone-50 dark:bg-slate-800/80 p-2.5 rounded-xl break-words"></div>
+    <div id="ctx-selected-colloc" class="hidden text-[11px] text-slate-600 dark:text-slate-300 bg-amber-50/70 dark:bg-slate-800/60 p-2 rounded-xl border border-amber-200/60 dark:border-slate-700 break-words"></div>
+    <div id="ctx-selected-ex" class="hidden text-[11px] text-slate-600 dark:text-slate-300 bg-stone-50 dark:bg-slate-800/60 p-2 rounded-xl border border-slate-200/70 dark:border-slate-700 space-y-0.5 break-words"></div>
+    <div class="flex items-center gap-2 min-w-0">
+      <button id="ctx-add-vocab-btn" type="button" class="flex-1 min-w-0 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-center shadow-sm transition truncate">
         ➕ Lưu & điền vào bảng từ
       </button>
       <a id="ctx-hanzii-link" href="https://hanzii.net" target="_blank" rel="noopener" class="py-2.5 px-2.5 rounded-xl bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold hover:bg-stone-200 transition shrink-0" title="Tra thêm trên Hanzii">↗</a>
@@ -1406,7 +1407,47 @@
       if (!win) { showToast("Vui lòng cho phép mở cửa sổ mới để xuất PDF."); return; }
       const safeTitle = escapeHtml(title);
       const safeBody = escapeHtml(bodyText || "(Chưa có nội dung)").replace(/\n/g, "<br>");
-      win.document.write(`<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>${safeTitle}</title><style>body{font-family:Arial,sans-serif;padding:36px;line-height:1.6;color:#111}h1{color:#991b1b;font-size:22px;border-bottom:2px solid #991b1b;padding-bottom:8px}.meta{color:#666;font-size:13px;margin-bottom:20px}.box{background:#fafafa;border:1px solid #ddd;padding:18px;border-radius:8px;font-size:16px}</style></head><body><h1>${safeTitle}</h1><div class="meta">Xuất lúc: ${new Date().toLocaleString("vi-VN")}</div><div class="box">${safeBody}</div><script>window.onload=()=>{window.print();}<\/script></body></html>`);
+      win.document.write(`<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>${safeTitle}</title><style>body{font-family:Arial,sans-serif;padding:36px;line-height:1.6;color:#111}h1{color:#991b1b;font-size:22px;border-bottom:2px solid #991b1b;padding-bottom:8px}.meta{color:#666;font-size:13px;margin-bottom:20px}.box{background:#fafafa;border:1px solid #ddd;padding:18px;border-radius:8px;font-size:16px}</style></head><body><h1>${safeTitle}</h1><div class="meta">Xuất lúc: ${new Date().toLocaleString("vi-VN")}</div><div class="box">${safeBody}</div><script>window.onload=()=>{window.print();}<\/script>
+    <!-- AI EXPLANATION SETTINGS MODAL -->
+    <div id="ai-settings-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl w-full max-w-[calc(100vw-24px)] sm:max-w-md max-h-[88dvh] overflow-y-auto overscroll-contain p-4 sm:p-6 border border-slate-200 dark:border-slate-700 shadow-2xl space-y-3.5 sm:space-y-4 box-border">
+        <div class="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5 sm:pb-3">
+          <h3 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white flex items-center gap-2 min-w-0 leading-snug">✨ Cài đặt AI Giải thích (Gemini)</h3>
+          <button type="button" onclick="closeAiSettingsModal()" class="w-8 h-8 rounded-full bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold hover:bg-stone-200 shrink-0 flex items-center justify-center" aria-label="Đóng">×</button>
+        </div>
+
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed break-words">
+          Nhập <b>Gemini API Key</b> để AI phân tích chuyên sâu đúng/sai về <b>ngữ pháp, cấu trúc câu, từ vựng &amp; văn phong tiếng Trung</b> trong <b>Error Log</b>, <b>Phiếu bài tập</b> và <b>Dịch &amp; Nghe viết</b>. Key chỉ lưu cục bộ trên trình duyệt của bạn.
+        </p>
+
+        <div class="space-y-1.5 min-w-0">
+          <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Gemini API Key</label>
+          <input id="ai-api-key-input" type="password" autocomplete="off" placeholder="AIza..." class="w-full min-w-0 px-3 py-2 rounded-xl bg-stone-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm sm:text-xs focus:outline-none focus:border-purple-500" />
+          <p class="text-[10.5px] text-slate-500 dark:text-slate-400 break-words">
+            Chưa có key? Lấy miễn phí tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-purple-700 dark:text-purple-300 font-bold underline">Google AI Studio</a>.
+          </p>
+        </div>
+
+        <div class="space-y-1.5 min-w-0">
+          <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Model Gemini</label>
+          <select id="ai-model-select" class="w-full min-w-0 px-3 py-2 rounded-xl bg-stone-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm sm:text-xs focus:outline-none focus:border-purple-500">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Nhanh &amp; khuyên dùng)</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro (Phân tích sâu)</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash (Nhẹ)</option>
+          </select>
+        </div>
+
+        <div id="ai-settings-status" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 bg-stone-50 dark:bg-slate-800/70 px-3 py-2 rounded-xl border border-slate-200/70 dark:border-slate-700 min-w-0 break-words leading-relaxed">
+          Chưa nhập API Key — đang dùng chế độ phân tích nhanh offline.
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button type="button" onclick="clearAiApiKey()" class="px-3 py-2 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 text-slate-700 dark:text-slate-200 text-xs font-bold">Xóa Key</button>
+          <button type="button" onclick="saveAiConfigFromModal()" class="px-4 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-extrabold shadow-sm">💾 Lưu cài đặt AI</button>
+        </div>
+      </div>
+    </div>
+</body></html>`);
       win.document.close();
     }
 
@@ -3205,23 +3246,6 @@
         }).join("");
       }
 
-      const pillsEl = document.getElementById("mobile-lesson-pills");
-      if (pillsEl) {
-        pillsEl.innerHTML = LESSONS.map((l) => {
-          const active = l.id === lesson.id;
-          return `
-            <button type="button" onclick="selectLesson(${l.id})"
-              class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${
-                active
-                  ? "bg-red-700 text-white shadow-sm"
-                  : "bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
-              }">
-              Bài ${l.id}
-            </button>
-          `;
-        }).join("");
-      }
-
       const drawerListEl = document.getElementById("mobile-drawer-list");
       if (drawerListEl) {
         drawerListEl.innerHTML = LESSONS.map((l) => {
@@ -4012,6 +4036,83 @@
       renderGrammar();
     }
 
+
+    function ensureGoodSentOverride(lid) {
+      const k = String(lid);
+      if (!state.goodSentencesOverrides || typeof state.goodSentencesOverrides !== "object") {
+        state.goodSentencesOverrides = {};
+      }
+      if (!Array.isArray(state.goodSentencesOverrides[k])) {
+        const base = (window.__GOOD_SENTENCES_BASE__ && window.__GOOD_SENTENCES_BASE__[k]) || [];
+        state.goodSentencesOverrides[k] = base.map((x) => ({ cn: x.cn || "", py: x.py || "", vi: x.vi || "" }));
+      }
+      return state.goodSentencesOverrides[k];
+    }
+
+    function openAddGoodSentence(lid) {
+      window.__gsEditState = { lid: Number(lid), idx: -1 };
+      renderGrammar();
+      setTimeout(() => document.getElementById("gs-input-cn")?.focus(), 40);
+    }
+
+    function openEditGoodSentence(lid, idx) {
+      window.__gsEditState = { lid: Number(lid), idx: Number(idx) };
+      renderGrammar();
+      setTimeout(() => document.getElementById("gs-input-cn")?.focus(), 40);
+    }
+
+    function cancelGoodSentenceEdit() {
+      window.__gsEditState = { lid: null, idx: null };
+      renderGrammar();
+    }
+
+    function saveGoodSentenceForm(lid, idx) {
+      const cn = (document.getElementById("gs-input-cn")?.value || "").trim();
+      if (!cn) {
+        showToast("Hãy nhập câu tiếng Trung trước khi lưu nhé.");
+        return;
+      }
+      let py = (document.getElementById("gs-input-py")?.value || "").trim();
+      if (!py && typeof getAutoPinyin === "function") {
+        py = getAutoPinyin(cn) || "";
+      }
+      const vi = (document.getElementById("gs-input-vi")?.value || "").trim();
+      const arr = ensureGoodSentOverride(lid);
+      if (Number(idx) === -1) {
+        arr.push({ cn, py, vi });
+        showToast(`Đã thêm mẫu câu mới vào Bài ${lid}!`);
+      } else if (arr[idx]) {
+        arr[idx] = { cn, py, vi };
+        showToast(`Đã cập nhật mẫu câu Bài ${lid}!`);
+      }
+      window.__gsEditState = { lid: null, idx: null };
+      saveState();
+      renderGrammar();
+    }
+
+    function deleteGoodSentence(lid, idx) {
+      if (!confirmDeleteAction("Bạn có chắc chắn muốn xóa mẫu câu hay này không?")) return;
+      const arr = ensureGoodSentOverride(lid);
+      if (idx >= 0 && idx < arr.length) {
+        arr.splice(idx, 1);
+        window.__gsEditState = { lid: null, idx: null };
+        saveState();
+        renderGrammar();
+        showToast("Đã xóa mẫu câu hay!");
+      }
+    }
+
+    function resetGoodSentences(lid) {
+      if (!confirmDeleteAction(`Bạn có muốn khôi phục danh sách mẫu câu gốc của Bài ${lid} không?`)) return;
+      if (state.goodSentencesOverrides) {
+        delete state.goodSentencesOverrides[String(lid)];
+      }
+      window.__gsEditState = { lid: null, idx: null };
+      saveState();
+      renderGrammar();
+      showToast(`Đã khôi phục mẫu câu gốc Bài ${lid}.`);
+    }
+
     function renderGrammar() {
       const container = document.getElementById("lesson-grammar-container");
       if (!container) return;
@@ -4230,33 +4331,93 @@
     }
   ]
 };
-      const goodSents = viewMode === "all"
-        ? Object.entries(GOOD_SENTENCES_BY_LESSON).flatMap(([lid, arr]) => arr.map((s) => ({ ...s, _lid: Number(lid) })))
-        : (GOOD_SENTENCES_BY_LESSON[String(lesson.id)] || []).map((s) => ({ ...s, _lid: lesson.id }));
+      window.__GOOD_SENTENCES_BASE__ = GOOD_SENTENCES_BY_LESSON;
+      const getGoodSentArr = (lid) => {
+        const k = String(lid);
+        if (state.goodSentencesOverrides && Array.isArray(state.goodSentencesOverrides[k])) {
+          return state.goodSentencesOverrides[k];
+        }
+        return GOOD_SENTENCES_BY_LESSON[k] || [];
+      };
+      const allLids = Object.keys(GOOD_SENTENCES_BY_LESSON);
+      if (state.goodSentencesOverrides) {
+        Object.keys(state.goodSentencesOverrides).forEach((k) => {
+          if (!allLids.includes(k)) allLids.push(k);
+        });
+      }
+      allLids.sort((a, b) => Number(a) - Number(b));
 
-      const goodSentencesHtml = goodSents.length ? `
+      const goodSents = viewMode === "all"
+        ? allLids.flatMap((lid) => getGoodSentArr(lid).map((s, idx) => ({ ...s, _lid: Number(lid), _idx: idx })))
+        : getGoodSentArr(lesson.id).map((s, idx) => ({ ...s, _lid: lesson.id, _idx: idx }));
+
+      const gsEdit = window.__gsEditState || { lid: null, idx: null };
+      const isAddingHere = gsEdit.idx === -1 && (viewMode === "all" ? gsEdit.lid : Number(gsEdit.lid) === Number(lesson.id));
+      const hasOverride = viewMode !== "all" && state.goodSentencesOverrides && Array.isArray(state.goodSentencesOverrides[String(lesson.id)]);
+
+      const goodSentencesHtml = `
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-amber-200/80 dark:border-slate-800 shadow-sm space-y-3">
-          <div class="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2">
-            <h3 class="font-extrabold text-sm text-red-800 dark:text-amber-300">✨ Các mẫu câu hay trong bài ${viewMode === "all" ? "(10 bài)" : lesson.id}</h3>
-            <span class="text-xs text-slate-500">Bấm 🔊 để nghe &amp; nhại lại</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
+            <h3 class="font-extrabold text-sm text-red-800 dark:text-amber-300">✨ Các mẫu câu hay trong bài ${viewMode === "all" ? "(10 bài)" : lesson.id} <span class="text-xs font-bold text-slate-500">(${goodSents.length})</span></h3>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${hasOverride ? `<button type="button" onclick="resetGoodSentences(${lesson.id})" class="px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-bold hover:bg-stone-200" title="Khôi phục danh sách mẫu câu gốc">↺ Gốc</button>` : ""}
+              <button type="button" onclick="openAddGoodSentence(${lesson.id})" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-sm">➕ Thêm mẫu câu</button>
+            </div>
           </div>
-          <div class="space-y-2">
-            ${goodSents.map((s) => `
-              <div class="p-3 rounded-xl bg-amber-50/50 dark:bg-slate-800/60 border border-amber-200/60 dark:border-slate-700 space-y-1">
-                <div class="flex items-start justify-between gap-2">
-                  <span class="font-cn font-semibold text-base text-slate-900 dark:text-white">${escapeHtml(s.cn)}</span>
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    ${viewMode === "all" ? `<span class="px-2 py-0.5 rounded bg-stone-200/80 dark:bg-slate-700 text-[10px] font-bold">Bài ${s._lid}</span>` : ""}
-                    <button type="button" onclick="speakChinese('${escapeHtml(s.cn).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-xs text-red-700 dark:text-amber-300 font-bold shadow-sm">🔊</button>
-                  </div>
-                </div>
-                ${state.showPinyin ? `<div class="text-xs text-amber-700 dark:text-amber-400">${escapeHtml(s.py)}</div>` : ""}
-                ${state.showTranslation ? `<div class="text-xs text-slate-600 dark:text-slate-300 italic">${escapeHtml(s.vi)}</div>` : ""}
+
+          ${isAddingHere ? `
+            <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-slate-800 border border-emerald-300 dark:border-emerald-700 space-y-2">
+              <div class="text-xs font-extrabold text-emerald-800 dark:text-emerald-300">➕ Thêm mẫu câu mới (Bài ${gsEdit.lid || lesson.id})</div>
+              <input id="gs-input-cn" type="text" placeholder="Câu tiếng Trung (chữ Hán) *" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-cn text-sm focus:outline-none focus:border-emerald-500" />
+              <input id="gs-input-py" type="text" placeholder="Pinyin (để trống sẽ tự động tạo)" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-emerald-500" />
+              <input id="gs-input-vi" type="text" placeholder="Nghĩa tiếng Việt" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-emerald-500" />
+              <div class="flex items-center justify-end gap-1.5">
+                <button type="button" onclick="cancelGoodSentenceEdit()" class="px-3 py-1.5 rounded-lg bg-stone-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold">Hủy</button>
+                <button type="button" onclick="saveGoodSentenceForm(${gsEdit.lid || lesson.id}, -1)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">💾 Lưu</button>
               </div>
-            `).join("")}
-          </div>
+            </div>
+          ` : ""}
+
+          ${goodSents.length === 0 ? `
+            <div class="p-4 text-center text-xs text-slate-400 italic">Chưa có mẫu câu hay nào. Bấm <b>"➕ Thêm mẫu câu"</b> để thêm mới.</div>
+          ` : `
+            <div class="space-y-2">
+              ${goodSents.map((s) => {
+                const isEditingThis = Number(gsEdit.lid) === Number(s._lid) && Number(gsEdit.idx) === Number(s._idx);
+                if (isEditingThis) {
+                  return `
+                    <div class="p-3 rounded-xl bg-blue-50/70 dark:bg-slate-800 border border-blue-300 dark:border-blue-700 space-y-2">
+                      <div class="text-xs font-extrabold text-blue-800 dark:text-blue-300">✏️ Sửa mẫu câu (Bài ${s._lid})</div>
+                      <input id="gs-input-cn" type="text" value="${escapeHtml(s.cn || "")}" placeholder="Câu tiếng Trung (chữ Hán) *" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-cn text-sm focus:outline-none focus:border-blue-500" />
+                      <input id="gs-input-py" type="text" value="${escapeHtml(s.py || "")}" placeholder="Pinyin (để trống sẽ tự động tạo)" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-blue-500" />
+                      <input id="gs-input-vi" type="text" value="${escapeHtml(s.vi || "")}" placeholder="Nghĩa tiếng Việt" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-blue-500" />
+                      <div class="flex items-center justify-end gap-1.5">
+                        <button type="button" onclick="cancelGoodSentenceEdit()" class="px-3 py-1.5 rounded-lg bg-stone-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold">Hủy</button>
+                        <button type="button" onclick="saveGoodSentenceForm(${s._lid}, ${s._idx})" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">💾 Cập nhật</button>
+                      </div>
+                    </div>
+                  `;
+                }
+                return `
+                  <div class="p-3 rounded-xl bg-amber-50/50 dark:bg-slate-800/60 border border-amber-200/60 dark:border-slate-700 space-y-1">
+                    <div class="flex items-start justify-between gap-2">
+                      <span class="font-cn font-semibold text-base text-slate-900 dark:text-white flex-1 min-w-0 break-words">${escapeHtml(s.cn)}</span>
+                      <div class="flex items-center gap-1 shrink-0">
+                        ${viewMode === "all" ? `<span class="px-1.5 py-0.5 rounded bg-stone-200/80 dark:bg-slate-700 text-[10px] font-bold">B${s._lid}</span>` : ""}
+                        <button type="button" onclick="speakChinese('${escapeHtml(s.cn).replace(/'/g, "\\'")}')" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-xs text-red-700 dark:text-amber-300 font-bold shadow-sm" title="Nghe">🔊</button>
+                        <button type="button" onclick="openEditGoodSentence(${s._lid}, ${s._idx})" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-xs text-blue-700 dark:text-blue-300 font-bold shadow-sm" title="Sửa mẫu câu">✏️</button>
+                        <button type="button" onclick="deleteGoodSentence(${s._lid}, ${s._idx})" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-xs text-red-600 dark:text-red-400 font-bold shadow-sm" title="Xóa mẫu câu">🗑️</button>
+                      </div>
+                    </div>
+                    ${state.showPinyin && s.py ? `<div class="text-xs text-amber-700 dark:text-amber-400">${escapeHtml(s.py)}</div>` : ""}
+                    ${state.showTranslation && s.vi ? `<div class="text-xs text-slate-600 dark:text-slate-300 italic">${escapeHtml(s.vi)}</div>` : ""}
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `}
         </div>
-      ` : "";
+      `;
 
       const desktopTableRows = items.map((g) => {
         const rows = g.rows || [];
@@ -4345,7 +4506,7 @@
 
     const TEXTBOOK_EXERCISES = {
   "1": {
-    "title": "Bài tập giáo trình Bài 1: 来几个家常菜吧",
+    "title": "第一课练习：来几个家常菜吧",
     "vocabQ": [
       {
         "id": "1_v1",
@@ -4399,7 +4560,7 @@
     "grammarQ": [
       {
         "id": "1_g1",
-        "q": "1. (宾语前置) Chọn câu đúng ngữ pháp với tân ngữ đặt trước:",
+        "q": "1.（宾语前置）请选择语法正确的一句：",
         "opts": [
           "忙着做菜，米饭我忘了煮了。",
           "忙着做菜，我忘了煮米饭。",
@@ -4411,7 +4572,7 @@
       },
       {
         "id": "1_g2",
-        "q": "2. (宾语前置) Điền vào chỗ trống: 「辣的菜我不喜欢，清淡的菜（   ）。」",
+        "q": "2.（宾语前置）填空：「辣的菜我不喜欢，清淡的菜（   ）。」",
         "opts": [
           "我很喜欢",
           "喜欢我很",
@@ -4425,43 +4586,43 @@
     "readingQ": [
       {
         "id": "1_r1",
-        "q": "1. Theo bài đọc 《天气与饮食》, mùa hè người Trung Quốc thích ăn gì?",
+        "q": "1. 根据拓展阅读《天气与饮食》，夏天中国人喜欢吃什么？",
         "opts": [
-          "Món thanh đạm, giải nhiệt như canh đậu xanh, dưa hấu",
-          "Lẩu cay nóng",
-          "Đồ chiên rán nhiều dầu mỡ",
-          "Chỉ ăn đồ ngọt"
+          "清淡、消暑的饭菜，如绿豆汤、西瓜",
+          "又辣又热的火锅",
+          "油腻的油炸食品",
+          "只吃甜食"
         ],
-        "ans": "Món thanh đạm, giải nhiệt như canh đậu xanh, dưa hấu",
+        "ans": "清淡、消暑的饭菜，如绿豆汤、西瓜",
         "exp": "Mùa hè nóng bức thích hợp món thanh đạm, giải nhiệt (清淡、消暑)."
       },
       {
         "id": "1_r2",
-        "q": "2. Đúng hay Sai: 「Mùa đông ở phương Bắc rất lạnh nên mọi người thường quây quần ăn lẩu.」",
+        "q": "2. 判断对错：「中国北方冬天很冷，所以大家喜欢围在一起吃火锅。」",
         "opts": [
-          "Đúng (对)",
-          "Sai (错)"
+          "对",
+          "错"
         ],
-        "ans": "Đúng (对)",
+        "ans": "对",
         "exp": "Bài đọc nêu rõ mùa đông lạnh, ăn lẩu vừa ấm áp vừa tăng tình cảm."
       }
     ],
     "pages": {
-      "v": "Trang 2–3",
-      "g": "Trang 4",
-      "r": "Trang 6–7",
-      "a": "Trang 8–9"
+      "v": "第2–3页",
+      "g": "第4页",
+      "r": "第6–7页",
+      "a": "第8–9页"
     },
     "activityQ": [
       {
         "id": "1_a1",
-        "prompt": "Hoạt động giao tiếp / Viết ngắn: Hãy giới thiệu 1–2 món ăn gia đình (家常菜) hoặc thói quen ăn uống theo thời tiết ở đất nước bạn (dùng ít nhất 1 câu tân ngữ đặt trước 宾语前置).",
+        "prompt": "请介绍1—2道你们国家的家常菜或随季节变化的饮食习惯（至少使用1个宾语前置句）。",
         "sample": "我家乡的特色菜我很喜欢吃。夏天天气热，清淡的凉菜大家常点；冬天冷，热气腾腾的火锅最受欢迎。"
       }
     ]
   },
   "2": {
-    "title": "Bài tập giáo trình Bài 2: 说曹操，曹操到",
+    "title": "第二课练习：说曹操，曹操到",
     "vocabQ": [
       {
         "id": "2_v1",
@@ -4503,7 +4664,7 @@
     "grammarQ": [
       {
         "id": "2_g1",
-        "q": "1. (书面语与口语) Cặp từ nào sau đây là [Khẩu ngữ ↔ Văn viết] tương ứng đúng?",
+        "q": "1.（书面语与口语）下列哪一组［口语 ↔ 书面语］对应正确？",
         "opts": [
           "跟 ↔ 与",
           "因为 ↔ 所以",
@@ -4515,7 +4676,7 @@
       },
       {
         "id": "2_g2",
-        "q": "2. (书面语与口语) Câu nào mang sắc thái văn viết (书面语)?",
+        "q": "2.（书面语与口语）下列哪一句带有书面语色彩？",
         "opts": [
           "他因工作繁忙，未能出席此次会议。",
           "他太忙了，没来开会。",
@@ -4529,45 +4690,45 @@
     "readingQ": [
       {
         "id": "2_r1",
-        "q": "1. Trong bài khóa Bài 2, Emma cuối tuần vừa rồi đã đi đâu?",
+        "q": "1. 根据第二课课文，艾玛上周末去哪里了？",
         "opts": [
-          "Đi Hàng Châu dự đám cưới bạn người Trung Quốc",
-          "Đi Bắc Kinh họp",
-          "Ở nhà tham gia câu lạc bộ đọc sách",
-          "Đi Thượng Hải du lịch"
+          "去杭州参加中国朋友的婚礼",
+          "去北京开会",
+          "在家参加读书会",
+          "去上海旅游"
         ],
-        "ans": "Đi Hàng Châu dự đám cưới bạn người Trung Quốc",
+        "ans": "去杭州参加中国朋友的婚礼",
         "exp": "Bài khóa phụ kể Emma đi Hàng Châu dự đám cưới."
       },
       {
         "id": "2_r2",
-        "q": "2. Thành ngữ 《狐假虎威》 trong bài đọc bổ trợ có nghĩa là gì?",
+        "q": "2. 拓展阅读中成语《狐假虎威》的意思是什么？",
         "opts": [
-          "Cáo mượn oai hùm",
-          "Hổ sợ cáo",
-          "Cáo giúp hổ tìm thức ăn",
-          "Hổ và cáo là bạn thân"
+          "借别人的势力吓唬人（狐狸借老虎的威风）",
+          "老虎害怕狐狸",
+          "狐狸帮老虎找食物",
+          "老虎和狐狸是好朋友"
         ],
-        "ans": "Cáo mượn oai hùm",
+        "ans": "借别人的势力吓唬人（狐狸借老虎的威风）",
         "exp": "狐假虎威: dựa hơi, mượn uy thế của kẻ mạnh để dọa người khác."
       }
     ],
     "pages": {
-      "v": "Trang 11–12",
-      "g": "Trang 13",
-      "r": "Trang 15–16",
-      "a": "Trang 17–18"
+      "v": "第11–12页",
+      "g": "第13页",
+      "r": "第15–16页",
+      "a": "第17–18页"
     },
     "activityQ": [
       {
         "id": "2_a1",
-        "prompt": "Hoạt động diễn đạt: Kể lại một tình huống bạn từng gặp đúng với câu 「说曹操，曹操到」, hoặc so sánh nét kết hợp Đông – Tây (中西合璧) trong một sự kiện bạn từng tham gia.",
+        "prompt": "请讲一件你亲身经历过的符合「说曹操，曹操到」的事情，或者谈谈一次「中西合璧」的活动经历。",
         "sample": "昨天我和朋友正在聊以前的老同学，没想到他突然走进咖啡店，真是说曹操，曹操到！"
       }
     ]
   },
   "3": {
-    "title": "Bài tập giáo trình Bài 3: 我们爱运动",
+    "title": "第三课练习：我们爱运动",
     "vocabQ": [
       {
         "id": "3_v1",
@@ -4609,7 +4770,7 @@
     "grammarQ": [
       {
         "id": "3_g1",
-        "q": "1. (结果补语) Chọn câu phủ định đúng cho bổ ngữ kết quả:",
+        "q": "1.（结果补语）请选择结果补语否定形式正确的一句：",
         "opts": [
           "我今天还没跑完步。",
           "我今天不跑完步。",
@@ -4621,7 +4782,7 @@
       },
       {
         "id": "3_g2",
-        "q": "2. (趋向补语 & 可能补语) Điền bổ ngữ thích hợp: 「这个动作太难了，我（   ）。」",
+        "q": "2.（趋向补语与可能补语）选择合适补语填空：「这个动作太难了，我（   ）。」",
         "opts": [
           "学不会",
           "没学得会",
@@ -4635,43 +4796,43 @@
     "readingQ": [
       {
         "id": "3_r1",
-        "q": "1. Theo bài đọc 《晨跑与生活》, chạy bộ buổi sáng mang lại lợi ích gì?",
+        "q": "1. 根据拓展阅读《晨跑与生活》，晨跑有哪些好处？",
         "opts": [
-          "Giúp tỉnh táo, tràn đầy năng lượng và tạo thói quen sống kỷ luật",
-          "Làm cơ thể mệt mỏi cả ngày",
-          "Chỉ dành cho vận động viên chuyên nghiệp",
-          "Không cần khởi động trước khi chạy"
+          "让人头脑清醒、精力充沛，养成自律习惯",
+          "让人整天感到很累",
+          "只适合专业运动员",
+          "跑前不需要热身"
         ],
-        "ans": "Giúp tỉnh táo, tràn đầy năng lượng và tạo thói quen sống kỷ luật",
+        "ans": "让人头脑清醒、精力充沛，养成自律习惯",
         "exp": "Bài đọc nhấn mạnh lợi ích của chạy bộ buổi sáng với sức khỏe và tinh thần."
       },
       {
         "id": "3_r2",
-        "q": "2. Đúng hay Sai: 「Sau khi vận động ra nhiều mồ hôi, nên uống ngay thật nhiều nước đá lạnh.」",
+        "q": "2. 判断对错：「运动出汗以后，应该马上喝很多冰水。」",
         "opts": [
-          "Sai (错)",
-          "Đúng (对)"
+          "错",
+          "对"
         ],
-        "ans": "Sai (错)",
+        "ans": "错",
         "exp": "Lưu ý khi vận động: không nên uống nước quá lạnh ngay lập tức."
       }
     ],
     "pages": {
-      "v": "Trang 20–21",
-      "g": "Trang 22",
-      "r": "Trang 24–25",
-      "a": "Trang 26–27"
+      "v": "第20–21页",
+      "g": "第22页",
+      "r": "第24–25页",
+      "a": "第26–27页"
     },
     "activityQ": [
       {
         "id": "3_a1",
-        "prompt": "Hoạt động vận dụng: Viết 2–3 câu chia sẻ thói quen vận động của bạn và những lưu ý khi tập luyện (sử dụng ít nhất 1 bổ ngữ kết quả hoặc bổ ngữ khả năng).",
+        "prompt": "请用2—3句话说说你的运动习惯以及运动时需要注意什么（至少使用1个结果补语或可能补语）。",
         "sample": "我每天早上坚持跑完三公里才去上班。刚跑完步时喝不了冰水，得先休息一会儿再喝温水。"
       }
     ]
   },
   "4": {
-    "title": "Bài tập giáo trình Bài 4: 自助游",
+    "title": "第四课练习：自助游",
     "vocabQ": [
       {
         "id": "4_v1",
@@ -4713,7 +4874,7 @@
     "grammarQ": [
       {
         "id": "4_g1",
-        "q": "1. (情态补语) Câu nào dùng đúng bổ ngữ trạng thái khi có tân ngữ?",
+        "q": "1.（情态补语）下列哪一句正确使用了带宾语的情态补语？",
         "opts": [
           "他规划路线规划得很仔细。",
           "他规划得路线很仔细。",
@@ -4725,7 +4886,7 @@
       },
       {
         "id": "4_g2",
-        "q": "2. (数量补语) Chọn câu đúng khi tân ngữ là đại từ nhân xưng:",
+        "q": "2.（数量补语）当宾语是人称代词时，哪一句正确？",
         "opts": [
           "我们在车站等了他半个小时。",
           "我们在车站等了半个小时他。",
@@ -4739,33 +4900,33 @@
     "readingQ": [
       {
         "id": "4_r1",
-        "q": "1. Điểm khác biệt chính của 「深度游」 so với du lịch truyền thống là gì?",
+        "q": "1. 「深度游」与传统旅游的主要区别是什么？",
         "opts": [
-          "Dành thời gian trải nghiệm cuộc sống, văn hóa và ẩm thực địa phương",
-          "Đi thật nhiều điểm trong thời gian ngắn nhất",
-          "Chỉ chụp ảnh check-in bên ngoài",
-          "Luôn đi theo đoàn đông người"
+          "花时间体验当地人的生活、文化与美食",
+          "在最短时间内去最多的景点",
+          "只在景点外面拍照打卡",
+          "一定要跟着旅行团行动"
         ],
-        "ans": "Dành thời gian trải nghiệm cuộc sống, văn hóa và ẩm thực địa phương",
+        "ans": "花时间体验当地人的生活、文化与美食",
         "exp": "深度游 chú trọng trải nghiệm sâu sắc văn hóa bản địa."
       }
     ],
     "pages": {
-      "v": "Trang 29–30",
-      "g": "Trang 31–32",
-      "r": "Trang 34–35",
-      "a": "Trang 36–37"
+      "v": "第29–30页",
+      "g": "第31–32页",
+      "r": "第34–35页",
+      "a": "第36–37页"
     },
     "activityQ": [
       {
         "id": "4_a1",
-        "prompt": "Hoạt động lập kế hoạch: Thiết kế nhanh một lịch trình du lịch tự túc (自助游) 2 ngày ở nơi bạn thích (sử dụng bổ ngữ trạng thái hoặc bổ ngữ thời lượng).",
+        "prompt": "请为你喜欢的地方设计一个两天的「自助游」计划（使用情态补语或数量补语）。",
         "sample": "这次去古镇自助游，我们在那儿住了两天，玩得非常开心。出发前攻略做得越仔细，旅途就越顺利。"
       }
     ]
   },
   "5": {
-    "title": "Bài tập giáo trình Bài 5: 手机怎么了",
+    "title": "第五课练习：手机怎么了",
     "vocabQ": [
       {
         "id": "5_v1",
@@ -4807,7 +4968,7 @@
     "grammarQ": [
       {
         "id": "5_g1",
-        "q": "1. (“把”字句) Câu nào đặt vị trí phó từ phủ định đúng?",
+        "q": "1.（“把”字句）下列哪一句的否定副词位置正确？",
         "opts": [
           "我没把手机带在身上。",
           "我把手机没带在身上。",
@@ -4819,7 +4980,7 @@
       },
       {
         "id": "5_g2",
-        "q": "2. (“被”字句) Chuyển câu 「小偷拿走了我的手机」 sang câu chữ 被:",
+        "q": "2.（“被”字句）把「小偷拿走了我的手机」改为“被”字句：",
         "opts": [
           "我的手机被小偷拿走了。",
           "小偷被我的手机拿走了。",
@@ -4833,33 +4994,33 @@
     "readingQ": [
       {
         "id": "5_r1",
-        "q": "1. Bài đọc 《变化中的手机》 nói về điều gì?",
+        "q": "1. 拓展阅读《变化中的手机》主要讲了什么？",
         "opts": [
-          "Sự phát triển từ điện thoại chỉ nghe gọi thành smartphone đa năng",
-          "Cách sửa màn hình điện thoại bị vỡ",
-          "Giá bán các loại điện thoại cũ",
-          "Lịch sử phát minh ra máy tính bảng"
+          "手机从只能打电话发展成多功能智能手机",
+          "怎么修理摔坏的手机屏幕",
+          "旧手机的二手价格",
+          "平板电脑的发明历史"
         ],
-        "ans": "Sự phát triển từ điện thoại chỉ nghe gọi thành smartphone đa năng",
+        "ans": "手机从只能打电话发展成多功能智能手机",
         "exp": "Bài đọc nêu quá trình thay đổi chức năng của điện thoại qua thời gian."
       }
     ],
     "pages": {
-      "v": "Trang 39–40",
-      "g": "Trang 41–42",
-      "r": "Trang 44–46",
-      "a": "Trang 47–48"
+      "v": "第39–40页",
+      "g": "第41–42页",
+      "r": "第44–46页",
+      "a": "第47–48页"
     },
     "activityQ": [
       {
         "id": "5_a1",
-        "prompt": "Hoạt động thảo luận: Nêu một kỷ niệm liên quan đến điện thoại của bạn hoặc những thay đổi của điện thoại thông minh ngày nay (sử dụng câu chữ 把 hoặc 被).",
+        "prompt": "请分享一件与手机有关的经历，或谈谈智能手机给生活带来的变化（使用“把”字句或“被”字句）。",
         "sample": "有一次我把手机忘在出租车上了，幸好被好心的司机师傅捡到并还给了我。"
       }
     ]
   },
   "6": {
-    "title": "Bài tập giáo trình Bài 6: 爱的礼物",
+    "title": "第六课练习：爱的礼物",
     "vocabQ": [
       {
         "id": "6_v1",
@@ -4901,7 +5062,7 @@
     "grammarQ": [
       {
         "id": "6_g1",
-        "q": "1. (虚词“就”“才”) Chọn từ đúng để diễn tả đến SỚM: 「约好九点见面，他八点半（   ）到了。」",
+        "q": "1.（虚词“就”“才”）选择表示时间“早”的词填空：「约好九点见面，他八点半（   ）到了。」",
         "opts": [
           "就",
           "才",
@@ -4913,7 +5074,7 @@
       },
       {
         "id": "6_g2",
-        "q": "2. (虚词“就”“才”) Chọn câu đúng diễn tả đến MUỘN:",
+        "q": "2.（虚词“就”“才”）请选择表示时间“晚”正确的一句：",
         "opts": [
           "他晚上十点才回到家。",
           "他晚上十点才回到家了。",
@@ -4927,33 +5088,33 @@
     "readingQ": [
       {
         "id": "6_r1",
-        "q": "1. Theo bài đọc 《礼轻情意重》, điều gì làm nên giá trị lớn nhất của món quà?",
+        "q": "1. 根据拓展阅读《礼轻情意重》，什么才是礼物最大的价值？",
         "opts": [
-          "Tình cảm, sự quan tâm chân thành của người tặng",
-          "Số tiền bỏ ra để mua quà",
-          "Thương hiệu nổi tiếng của món quà",
-          "Kích thước to lớn của hộp quà"
+          "送礼人真诚的心意和关心",
+          "买礼物花多少钱",
+          "礼物的著名品牌",
+          "礼盒有多大"
         ],
-        "ans": "Tình cảm, sự quan tâm chân thành của người tặng",
+        "ans": "送礼人真诚的心意和关心",
         "exp": "Bài đọc nhấn mạnh tấm lòng quý hơn giá trị vật chất."
       }
     ],
     "pages": {
-      "v": "Trang 50–51",
-      "g": "Trang 52–53",
-      "r": "Trang 55–57",
-      "a": "Trang 58–59"
+      "v": "第50–51页",
+      "g": "第52–53页",
+      "r": "第55–57页",
+      "a": "第58–59页"
     },
     "activityQ": [
       {
         "id": "6_a1",
-        "prompt": "Hoạt động viết ngắn: Kể về một món quà nhỏ nhưng giàu ý nghĩa (礼轻情意重) mà bạn từng tặng hoặc được nhận (dùng cặp hư từ 就 và 才).",
+        "prompt": "请介绍一件体现「礼轻情意重」的小礼物（使用虚词“就”和“才”）。",
         "sample": "朋友提前一个星期就开始亲手准备这张卡片，昨天早上八点就送到我家了。这份礼物虽然不贵，但礼轻情意重。"
       }
     ]
   },
   "7": {
-    "title": "Bài tập giáo trình Bài 7: 微笑的力量",
+    "title": "第七课练习：微笑的力量",
     "vocabQ": [
       {
         "id": "7_v1",
@@ -4995,7 +5156,7 @@
     "grammarQ": [
       {
         "id": "7_g1",
-        "q": "1. (“的”字结构) Câu nào sử dụng đúng kết cấu chữ 的 thay thế cho danh từ?",
+        "q": "1.（“的”字结构）下列哪一句正确使用“的”字结构代替名词？",
         "opts": [
           "喜欢微笑的人总是受欢迎的。",
           "喜欢微笑的是人总是受欢迎。",
@@ -5007,7 +5168,7 @@
       },
       {
         "id": "7_g2",
-        "q": "2. (“的”字结构) Hoàn thành câu: 「这几张照片里，我觉得笑得最灿烂（   ）是那张。」",
+        "q": "2.（“的”字结构）完成句子：「这几张照片里，我觉得笑得最灿烂（   ）是那张。」",
         "opts": [
           "的",
           "地",
@@ -5021,33 +5182,33 @@
     "readingQ": [
       {
         "id": "7_r1",
-        "q": "1. Theo bài đọc 《保持微笑》, giữ nụ cười hằng ngày có tác dụng gì?",
+        "q": "1. 根据拓展阅读《保持微笑》，每天保持微笑有什么作用？",
         "opts": [
-          "Giúp giảm căng thẳng, cải thiện tâm trạng và tạo thiện cảm với mọi người",
-          "Chỉ giúp chụp ảnh đẹp hơn",
-          "Làm người khác hiểu nhầm mình",
-          "Không có tác dụng gì trong công việc"
+          "减轻压力、改善心情，拉近人与人的距离",
+          "只是为了拍照好看",
+          "容易让别人误会自己",
+          "在工作上没有任何作用"
         ],
-        "ans": "Giúp giảm căng thẳng, cải thiện tâm trạng và tạo thiện cảm với mọi người",
+        "ans": "减轻压力、改善心情，拉近人与人的距离",
         "exp": "Nụ cười giúp cả bản thân và người đối diện cảm thấy tích cực hơn."
       }
     ],
     "pages": {
-      "v": "Trang 61–62",
-      "g": "Trang 63",
-      "r": "Trang 65–67",
-      "a": "Trang 68–69"
+      "v": "第61–62页",
+      "g": "第63页",
+      "r": "第65–67页",
+      "a": "第68–69页"
     },
     "activityQ": [
       {
         "id": "7_a1",
-        "prompt": "Hoạt động chia sẻ: Viết 2–3 câu về sức mạnh của nụ cười trong giao tiếp hoặc công việc hằng ngày (sử dụng kết cấu chữ 的).",
+        "prompt": "请用2—3句话谈谈微笑在日常交流或工作中的力量（使用“的”字结构）。",
         "sample": "面对压力时，保持乐观的心态是最重要的。一个真诚的微笑能给身边的人带来温暖的。"
       }
     ]
   },
   "8": {
-    "title": "Bài tập giáo trình Bài 8: 先凉菜后热菜",
+    "title": "第八课练习：先凉菜后热菜",
     "vocabQ": [
       {
         "id": "8_v1",
@@ -5089,7 +5250,7 @@
     "grammarQ": [
       {
         "id": "8_g1",
-        "q": "1. (动词重叠) Dạng lặp lại đúng của động từ 「商量」 (2 âm tiết) là gì?",
+        "q": "1.（动词重叠）双音节动词「商量」的正确重叠形式是：",
         "opts": [
           "商量商量",
           "商商量量",
@@ -5101,7 +5262,7 @@
       },
       {
         "id": "8_g2",
-        "q": "2. (动词重叠) Dạng lặp lại đúng của động từ ly hợp 「聊天」 là gì?",
+        "q": "2.（动词重叠）离合词「聊天」的正确重叠形式是：",
         "opts": [
           "聊聊天",
           "聊天聊天",
@@ -5115,33 +5276,33 @@
     "readingQ": [
       {
         "id": "8_r1",
-        "q": "1. Theo bài đọc 《点菜的学问》, khi gọi món đãi khách cần lưu ý điều gì?",
+        "q": "1. 根据拓展阅读《点菜的学问》，请客点菜时应该注意什么？",
         "opts": [
-          "Cân đối món mặn-chay, số lượng vừa đủ và hỏi khẩu vị khách",
-          "Gọi toàn món đắt tiền nhất",
-          "Chỉ gọi món mình thích ăn",
-          "Gọi thật nhiều món nguội không cần món nóng"
+          "荤素搭配、数量适中，并先问客人口味",
+          "只点最贵的菜",
+          "只点自己爱吃的菜",
+          "点很多凉菜不点热菜"
         ],
-        "ans": "Cân đối món mặn-chay, số lượng vừa đủ và hỏi khẩu vị khách",
+        "ans": "荤素搭配、数量适中，并先问客人口味",
         "exp": "Nghệ thuật gọi món gồm hài hòa dinh dưỡng, khẩu vị và tiết kiệm hợp lý."
       }
     ],
     "pages": {
-      "v": "Trang 71–72",
-      "g": "Trang 73",
-      "r": "Trang 75–77",
-      "a": "Trang 78–79"
+      "v": "第71–72页",
+      "g": "第73页",
+      "r": "第75–77页",
+      "a": "第78–79页"
     },
     "activityQ": [
       {
         "id": "8_a1",
-        "prompt": "Hoạt động thực hành: Bạn đi ăn nhà hàng Trung Quốc cùng bạn bè, hãy viết ngắn cách bạn gọi món (sử dụng lặp lại động từ như 看看, 尝尝, 商量商量).",
+        "prompt": "假设你和朋友去中餐馆吃饭，请简单说说你会怎么点菜（使用动词重叠，如：看看、尝尝、商量商量）。",
         "sample": "我们先看看菜单，再商量商量点什么菜。按习惯先点两个凉菜，然后再点几个荤素搭配的热菜尝尝。"
       }
     ]
   },
   "9": {
-    "title": "Bài tập giáo trình Bài 9: 跟陌生人说话",
+    "title": "第九课练习：跟陌生人说话",
     "vocabQ": [
       {
         "id": "9_v1",
@@ -5183,7 +5344,7 @@
     "grammarQ": [
       {
         "id": "9_g1",
-        "q": "1. (“V1 着 V2” 格式) Chọn câu đúng diễn tả V1 là tư thế/trạng thái kèm theo của V2:",
+        "q": "1.（“V1着V2”格式）请选择表示V1为伴随状态正确的一句：",
         "opts": [
           "她微笑着看着大家说话。",
           "她微笑看着着大家说话。",
@@ -5195,7 +5356,7 @@
       },
       {
         "id": "9_g2",
-        "q": "2. (“V1 着 V2” 格式) Câu phủ định đúng là gì?",
+        "q": "2.（“V1着V2”格式）请选择正确的否定句：",
         "opts": [
           "别站着说话，快坐下吧！",
           "站不着说话，快坐下吧！",
@@ -5209,33 +5370,33 @@
     "readingQ": [
       {
         "id": "9_r1",
-        "q": "1. Theo bài đọc 《怎样跟陌生人交流》, cách tốt nhất để bắt chuyện với người lạ là gì?",
+        "q": "1. 根据拓展阅读《怎样跟陌生人交流》，与陌生人交谈最好的方式是什么？",
         "opts": [
-          "Mỉm cười thân thiện, chọn chủ đề chung an toàn như thời tiết và biết lắng nghe",
-          "Hỏi ngay các vấn đề riêng tư về thu nhập, tuổi tác",
-          "Chỉ nói về bản thân mình liên tục",
-          "Không cần nhìn vào mắt đối phương"
+          "真诚微笑、找共同话题并注意倾听",
+          "一开始就问收入、年龄等隐私",
+          "一直不停地说自己",
+          "不看对方的眼睛"
         ],
-        "ans": "Mỉm cười thân thiện, chọn chủ đề chung an toàn như thời tiết và biết lắng nghe",
+        "ans": "真诚微笑、找共同话题并注意倾听",
         "exp": "Giao tiếp với người lạ cần lịch sự, chọn chủ đề trung tính và biết lắng nghe."
       }
     ],
     "pages": {
-      "v": "Trang 81–82",
-      "g": "Trang 83",
-      "r": "Trang 85–87",
-      "a": "Trang 88–89"
+      "v": "第81–82页",
+      "g": "第83页",
+      "r": "第85–87页",
+      "a": "第88–89页"
     },
     "activityQ": [
       {
         "id": "9_a1",
-        "prompt": "Hoạt động tình huống: Khi cần bắt chuyện với một người lạ trên tàu xe hoặc trong buổi giao lưu, bạn sẽ làm thế nào? (Sử dụng cấu trúc V1 着 V2).",
+        "prompt": "在坐车或参加活动时，如果要主动和陌生人交流，你会怎么做？（使用“V1着V2”格式）。",
         "sample": "跟陌生人交流时，我会微笑着看着对方，先从天气或共同感兴趣的话题聊起，并认真地倾听着对方的回答。"
       }
     ]
   },
   "10": {
-    "title": "Bài tập giáo trình Bài 10: 你这样算老吗",
+    "title": "第十课练习：你这样算老吗",
     "vocabQ": [
       {
         "id": "10_v1",
@@ -5277,7 +5438,7 @@
     "grammarQ": [
       {
         "id": "10_g1",
-        "q": "1. (带“得”的句子) Chọn câu dùng đúng trợ từ kết cấu 得:",
+        "q": "1.（带“得”的句子）请选择正确使用结构助词“得”的一句：",
         "opts": [
           "爷爷身体保养得非常好。",
           "爷爷身体保养的非常好。",
@@ -5289,7 +5450,7 @@
       },
       {
         "id": "10_g2",
-        "q": "2. (带“得”的句子) Khi có tân ngữ đi kèm bổ ngữ trạng thái, câu nào đúng?",
+        "q": "2.（带“得”的句子）当情态补语带宾语时，下列哪一句正确？",
         "opts": [
           "他摄影拍得非常专业。",
           "他拍得摄影非常专业。",
@@ -5303,27 +5464,27 @@
     "readingQ": [
       {
         "id": "10_r1",
-        "q": "1. Thông điệp chính của bài đọc 《黄昏的夕阳》 là gì?",
+        "q": "1. 拓展阅读《黄昏的夕阳》主要想表达什么？",
         "opts": [
-          "Tuổi già vẫn có thể rực rỡ, lạc quan và ý nghĩa như ánh hoàng hôn",
-          "Người lớn tuổi không nên học kỹ năng mới",
-          "Chỉ tuổi trẻ mới có niềm vui sống",
-          "Về hưu nghĩa là ngừng mọi hoạt động xã hội"
+          "老年生活同样可以充满活力、乐观而有意义",
+          "老年人不应该学习新东西",
+          "只有年轻人才有快乐",
+          "退休意味着停止一切社会活动"
         ],
-        "ans": "Tuổi già vẫn có thể rực rỡ, lạc quan và ý nghĩa như ánh hoàng hôn",
+        "ans": "老年生活同样可以充满活力、乐观而有意义",
         "exp": "Bài đọc ví tuổi già lạc quan, giàu trải nghiệm đẹp như hoàng hôn rực rỡ."
       }
     ],
     "pages": {
-      "v": "Trang 91–92",
-      "g": "Trang 93",
-      "r": "Trang 95–97",
-      "a": "Trang 98–99"
+      "v": "第91–92页",
+      "g": "第93页",
+      "r": "第95–97页",
+      "a": "第98–99页"
     },
     "activityQ": [
       {
         "id": "10_a1",
-        "prompt": "Hoạt động suy ngẫm: Theo bạn thế nào là 'già' và làm sao để giữ tâm thái trẻ trung? (Sử dụng cấu trúc có trợ từ 得).",
+        "prompt": "你认为什么样才算“老”？怎样才能保持年轻的心态？（使用带“得”的句子）。",
         "sample": "我觉得年龄大了并不可怕，只要心态保持得年轻，生活安排得充实，每天都能过得开心得很。"
       }
     ]
@@ -5390,6 +5551,17 @@
       saveState();
       renderWorksheet();
       renderErrorLog();
+      if (data) {
+        const allQs = [...(data.vocabQ || []), ...(data.grammarQ || []), ...(data.readingQ || [])];
+        const answers = state.tbAnswers || {};
+        const hasKey = !!(getAiConfig().apiKey);
+        allQs.forEach((q) => {
+          const picked = answers[q.id];
+          if (picked && (picked !== q.ans || !hasKey)) {
+            explainWorksheetMcq(lessonId, q.id);
+          }
+        });
+      }
       showToast(`Đã chấm điểm Bài ${lessonId} & cập nhật Error Log!`);
     }
 
@@ -5851,6 +6023,7 @@
       saveState();
       renderTranslate();
       renderErrorLog();
+      explainTranslateItem(lessonId, blockIdx, lineIdx, mode, true);
       showToast(passed ? "✓ Chính xác 100%!" : `Độ khớp ${score}% — đã lưu vào Error Log để luyện lại!`);
     }
 
@@ -5950,7 +6123,8 @@
             <div class="flex flex-wrap items-center gap-1.5">
               <button type="button" onclick="setTranslateMode('vi2cn')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${mode === "vi2cn" ? "bg-red-700 text-white shadow-sm" : "bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"}">🇻🇳→🇨🇳 Dịch Việt - Trung</button>
               <button type="button" onclick="setTranslateMode('dictation')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${mode === "dictation" ? "bg-red-700 text-white shadow-sm" : "bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"}">🎧 Nghe &amp; Type lại</button>
-              <button type="button" onclick="resetTranslateRound(${lesson.id})" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">🔄 Làm lại lượt mới</button>
+              <button type="button" onclick="openAiSettingsModal()" class="px-3 py-1.5 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-800 dark:text-purple-200 hover:bg-purple-200 text-xs font-extrabold shrink-0">⚙️ Cài đặt AI</button>
+          <button type="button" onclick="resetTranslateRound(${lesson.id})" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">🔄 Làm lại lượt mới</button>
             </div>
           </div>
           ${mode === "dictation" ? `
@@ -6060,11 +6234,15 @@
                     </div>
 
                     ${chk ? `
-                      <div class="p-2.5 rounded-xl text-xs space-y-1 ${chk.passed ? "bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300" : "bg-red-50 dark:bg-red-950/30 text-red-800 dark:text-red-300"}">
-                        <div>${chk.passed ? "<b>✓ Chính xác 100%!</b>" : `<b>✗ Khớp ${chk.score}%</b> — Đáp án chuẩn: <span class="font-cn font-bold text-sm">${escapeHtml(line.cn)}</span>`}</div>
+                      <div class="p-2.5 rounded-xl text-xs space-y-1.5 ${chk.passed ? "bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300" : "bg-red-50 dark:bg-red-950/30 text-red-800 dark:text-red-300"}">
+                        <div class="flex flex-wrap items-start justify-between gap-2">
+                          <div class="min-w-0 flex-1">${chk.passed ? "<b>✓ Chính xác 100%!</b>" : `<b>✗ Khớp ${chk.score}%</b> — Đáp án chuẩn: <span class="font-cn font-bold text-sm">${escapeHtml(line.cn)}</span>`}</div>
+                          <button type="button" onclick="explainTranslateItem(${lesson.id}, ${block._idx}, ${lIdx}, '${mode}')" class="px-2.5 py-1 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-[11px] font-bold shrink-0">✨ AI giải thích</button>
+                        </div>
                         ${line.py ? `<div class="text-amber-700 dark:text-amber-400">${escapeHtml(line.py)}</div>` : ""}
                         ${mode === "dictation" && line.vi ? `<div class="italic text-slate-600 dark:text-slate-300">${escapeHtml(line.vi)}</div>` : ""}
                       </div>
+                      ${renderAiExplainBox(`tr_${key}`, "translate")}
                     ` : ""}
                   </div>
                 `;
@@ -6166,6 +6344,9 @@
       }
       saveState();
       renderErrorLog();
+      if (!item.resolved) {
+        explainErrorLogItem(errId, answerVal, isCorrect, true);
+      }
     }
 
     function setErrorLogFilter(f) {
@@ -6280,11 +6461,342 @@
       });
     }
 
+
+    // =========================================================================
+    // AI EXPLANATION ENGINE (Gemini API + Smart Offline Fallback)
+    // =========================================================================
+    const AI_CONFIG_KEY = "cmh_ai_config_v1";
+    const aiExplainState = { cache: {}, loading: {}, open: {}, error: {} };
+
+    function getAiConfig() {
+      try {
+        const raw = localStorage.getItem(AI_CONFIG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            apiKey: String(parsed.apiKey || "").trim(),
+            model: String(parsed.model || "gemini-2.5-flash").trim() || "gemini-2.5-flash"
+          };
+        }
+      } catch (e) {}
+      return { apiKey: "", model: "gemini-2.5-flash" };
+    }
+
+    function openAiSettingsModal() {
+      const modal = document.getElementById("ai-settings-modal");
+      if (!modal) return;
+      const cfg = getAiConfig();
+      const keyEl = document.getElementById("ai-api-key-input");
+      const modelEl = document.getElementById("ai-model-select");
+      const statusEl = document.getElementById("ai-settings-status");
+      if (keyEl) keyEl.value = cfg.apiKey || "";
+      if (modelEl) modelEl.value = cfg.model || "gemini-2.5-flash";
+      if (statusEl) {
+        statusEl.textContent = cfg.apiKey
+          ? `Đã lưu Gemini API Key (model: ${cfg.model}). Sẵn sàng giải thích chuyên sâu!`
+          : "Chưa nhập API Key — đang dùng chế độ phân tích nhanh offline.";
+      }
+      modal.classList.remove("hidden");
+    }
+
+    function closeAiSettingsModal() {
+      document.getElementById("ai-settings-modal")?.classList.add("hidden");
+    }
+
+    function saveAiConfigFromModal() {
+      const keyEl = document.getElementById("ai-api-key-input");
+      const modelEl = document.getElementById("ai-model-select");
+      const apiKey = (keyEl?.value || "").trim();
+      const model = (modelEl?.value || "gemini-2.5-flash").trim() || "gemini-2.5-flash";
+      try {
+        localStorage.setItem(AI_CONFIG_KEY, JSON.stringify({ apiKey, model }));
+      } catch (e) {}
+      const statusEl = document.getElementById("ai-settings-status");
+      if (statusEl) {
+        statusEl.textContent = apiKey
+          ? `Đã lưu Gemini API Key (model: ${model}).`
+          : "Đã lưu ở chế độ phân tích nhanh offline (chưa có Key).";
+      }
+      showToast(apiKey ? "Đã lưu cài đặt AI Gemini!" : "Đang dùng chế độ phân tích offline.");
+      setTimeout(() => closeAiSettingsModal(), 350);
+    }
+
+    function clearAiApiKey() {
+      try { localStorage.removeItem(AI_CONFIG_KEY); } catch (e) {}
+      const keyEl = document.getElementById("ai-api-key-input");
+      if (keyEl) keyEl.value = "";
+      const statusEl = document.getElementById("ai-settings-status");
+      if (statusEl) statusEl.textContent = "Đã xóa API Key — đang dùng chế độ phân tích nhanh offline.";
+      showToast("Đã xóa Gemini API Key.");
+    }
+
+    function formatAiTextHtml(raw) {
+      let s = escapeHtml(String(raw || ""));
+      s = s.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+      s = s.replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px] font-cn">$1</code>');
+      s = s.replace(/\n/g, "<br>");
+      return s;
+    }
+
+    function computeHanziDiffSummary(userAns, targetAns) {
+      const clean = (t) => String(t || "").replace(/[\s\p{P}\p{S}]/gu, "");
+      const u = clean(userAns);
+      const t = clean(targetAns);
+      if (!u || !t) return "";
+      if (u === t) return "Các chữ Hán khớp 100% với đáp án chuẩn.";
+      const uSet = new Set([...u]);
+      const tSet = new Set([...t]);
+      const missing = [...tSet].filter((c) => !uSet.has(c));
+      const extra = [...uSet].filter((c) => !tSet.has(c));
+      const parts = [];
+      if (missing.length) parts.push(`Thiếu/khác chữ trong đáp án: **${missing.join("、")}**`);
+      if (extra.length) parts.push(`Chữ dư hoặc chưa khớp: **${extra.join("、")}**`);
+      return parts.join(" · ");
+    }
+
+    function buildLocalAiExplanation(ctx) {
+      const lesson = (typeof LESSONS !== "undefined" ? LESSONS.find((l) => Number(l.id) === Number(ctx.lessonId)) : null) || getCurrentLesson();
+      const lines = [];
+      if (ctx.isCorrect === true) {
+        lines.push("**1. Nhận xét:** Bạn làm **đúng** câu này!");
+      } else if (ctx.isCorrect === false) {
+        lines.push("**1. Nhận xét:** Câu trả lời còn điểm chưa khớp với đáp án chuẩn.");
+      } else {
+        lines.push("**1. Nhận xét nhanh (chế độ offline):**");
+      }
+
+      const diff = computeHanziDiffSummary(ctx.userAns, ctx.correctAns);
+      if (diff) lines.push(`• So sánh chữ Hán: ${diff}`);
+
+      if (ctx.baseExp) {
+        lines.push(`**2. Giải thích sẵn có:** ${ctx.baseExp}`);
+      }
+
+      // Match grammar points from current lesson
+      const fullText = `${ctx.question || ""} ${ctx.correctAns || ""} ${ctx.userAns || ""}`;
+      if (lesson && Array.isArray(lesson.grammar) && lesson.grammar.length) {
+        const gPts = lesson.grammar.slice(0, 2).map((g) => `• ${g.point}: ${g.explain}`).join("\n");
+        lines.push(`**3. Ngữ pháp liên quan (Bài ${lesson.id}):**\n${gPts}`);
+      }
+
+      // Match vocab/collocations present in target answer or question
+      if (lesson && Array.isArray(lesson.vocab)) {
+        const hits = lesson.vocab.filter((v) => v.cn && fullText.includes(v.cn)).slice(0, 4);
+        if (hits.length) {
+          const vText = hits.map((v) => `• ${v.cn} (${v.py}): ${v.vi}${v.colloc ? ` — cụm từ: ${v.colloc}` : ""}`).join("\n");
+          lines.push(`**4. Từ vựng & cụm từ tự nhiên trong câu:**\n${vText}`);
+        }
+      }
+
+      if (ctx.pinyin) lines.push(`• Pinyin tham khảo: ${ctx.pinyin}`);
+      lines.push("\n💡 *Đây là phân tích nhanh offline. Nhấn **⚙️ Cài đặt AI** để nhập Gemini API Key và xem AI giải thích sâu về ngữ pháp, cấu trúc câu & văn phong Trung Quốc tự nhiên.*");
+      return lines.join("\n");
+    }
+
+    function rerenderAiHost(section) {
+      if (section === "errorlog") renderErrorLog();
+      else if (section === "worksheet") renderWorksheet();
+      else if (section === "translate") renderTranslate();
+    }
+
+    function closeAiExplainBox(cacheKey, section) {
+      aiExplainState.open[cacheKey] = false;
+      rerenderAiHost(section);
+    }
+
+    function renderAiExplainBox(cacheKey, section) {
+      if (!aiExplainState.open[cacheKey]) return "";
+      const isLoading = !!aiExplainState.loading[cacheKey];
+      const errMsg = aiExplainState.error[cacheKey] || "";
+      const cached = aiExplainState.cache[cacheKey];
+      const isOffline = cached && cached.source === "local";
+      const safeKey = escapeHtml(cacheKey).replace(/'/g, "\\'");
+      return `
+        <div class="mt-2 p-3 rounded-xl bg-purple-50/80 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800/70 text-xs space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-extrabold text-purple-900 dark:text-purple-200 flex items-center gap-1.5">
+              ✨ AI Giải thích ${isOffline ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[10px]">Offline</span>' : (cached ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-[10px]">Gemini</span>' : "")}
+            </span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${isOffline ? `<button type="button" onclick="openAiSettingsModal()" class="px-2 py-0.5 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-[10.5px] font-bold">⚙️ Cài đặt AI</button>` : ""}
+              <button type="button" onclick="closeAiExplainBox('${safeKey}', '${section}')" class="px-2 py-0.5 rounded-lg bg-white/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10.5px] font-bold hover:bg-white">✕</button>
+            </div>
+          </div>
+          ${isLoading ? `
+            <div class="text-purple-700 dark:text-purple-300 font-semibold animate-pulse">⏳ Đang phân tích ngữ pháp, cấu trúc câu &amp; văn phong Trung Quốc...</div>
+          ` : errMsg ? `
+            <div class="text-red-700 dark:text-red-300 font-medium break-words">⚠️ ${escapeHtml(errMsg)}</div>
+          ` : cached ? `
+            <div class="text-slate-800 dark:text-slate-100 leading-relaxed break-words space-y-1">${formatAiTextHtml(cached.text)}</div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    async function requestAiExplanation(cacheKey, section, ctx, forceRefresh = false) {
+      aiExplainState.open[cacheKey] = true;
+      aiExplainState.error[cacheKey] = "";
+      if (!forceRefresh && aiExplainState.cache[cacheKey] && aiExplainState.cache[cacheKey].source === "gemini") {
+        rerenderAiHost(section);
+        return;
+      }
+
+      const cfg = getAiConfig();
+      if (!cfg.apiKey) {
+        aiExplainState.cache[cacheKey] = {
+          source: "local",
+          text: buildLocalAiExplanation(ctx)
+        };
+        aiExplainState.loading[cacheKey] = false;
+        rerenderAiHost(section);
+        return;
+      }
+
+      aiExplainState.loading[cacheKey] = true;
+      rerenderAiHost(section);
+
+      const prompt = [
+        "Bạn là giáo viên tiếng Trung bản ngữ chuyên dạy học viên Việt Nam (trình độ Msutong Trung cấp 1 / HSK 3–4).",
+        "Hãy giải thích ngắn gọn, rõ ràng, dễ hiểu bằng tiếng Việt (giữ nguyên chữ Hán và kèm Pinyin khi trích dẫn) cho câu sau:",
+        `- Nguồn bài tập: ${ctx.sourceLabel || "Luyện tập tiếng Trung"} (Bài ${ctx.lessonId || 1})`,
+        ctx.question ? `- Đề bài / Câu hỏi: ${ctx.question}` : "",
+        ctx.userAns ? `- Đáp án của học viên: ${ctx.userAns}` : "",
+        ctx.correctAns ? `- Đáp án chuẩn: ${ctx.correctAns}` : "",
+        ctx.isCorrect === true ? "- Kết quả chấm: ĐÚNG" : (ctx.isCorrect === false ? "- Kết quả chấm: SAI / CHƯA KHỚP HOÀN TOÀN" : ""),
+        ctx.baseExp ? `- Ghi chú sách/hệ thống: ${ctx.baseExp}` : "",
+        "",
+        "Trình bày gọn gàng theo 4 ý (không dài dòng):",
+        "**1. Nhận xét đúng/sai:** Chỉ rõ điểm đúng hoặc lỗi sai cụ thể giữa bài làm và đáp án chuẩn.",
+        "**2. Ngữ pháp & cấu trúc câu:** Phân tích trật tự từ, hư từ, bổ ngữ, hoặc cấu trúc ngữ pháp trọng điểm.",
+        "**3. Từ vựng & văn phong Trung Quốc:** Giải thích cách kết hợp từ (collocation) và cách người Trung Quốc nói tự nhiên hơn (nếu có).",
+        "**4. Gợi ý ghi nhớ:** 1 mẹo ngắn hoặc 1 câu ví dụ tương tự."
+      ].filter(Boolean).join("\n");
+
+      try {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
+        const resp = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.35, maxOutputTokens: 900 }
+          })
+        });
+        if (!resp.ok) {
+          const errData = await resp.json().catch(() => ({}));
+          const detail = errData?.error?.message || `Mã lỗi HTTP ${resp.status}`;
+          throw new Error(`Không gọi được Gemini API: ${detail}`);
+        }
+        const data = await resp.json();
+        const text = (data?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
+        if (!text) throw new Error("Gemini trả về nội dung trống.");
+        aiExplainState.cache[cacheKey] = { source: "gemini", text };
+      } catch (err) {
+        aiExplainState.error[cacheKey] = err.message || "Lỗi kết nối AI.";
+        aiExplainState.cache[cacheKey] = { source: "local", text: buildLocalAiExplanation(ctx) };
+      } finally {
+        aiExplainState.loading[cacheKey] = false;
+        rerenderAiHost(section);
+      }
+    }
+
+    function explainErrorLogItem(errId, overrideUserAns = null, overrideIsCorrect = false, forceRefresh = false) {
+      const item = (state.errorLog || []).find((e) => e.id === errId);
+      if (!item) return;
+      const key = `err_${errId}`;
+      requestAiExplanation(key, "errorlog", {
+        lessonId: item.lessonId,
+        sourceLabel: item.sourceType || "Error Log",
+        question: item.q,
+        userAns: overrideUserAns !== null ? overrideUserAns : item.wrongAns,
+        correctAns: item.correctAns,
+        isCorrect: overrideIsCorrect,
+        baseExp: item.exp || "",
+        pinyin: item.py || ""
+      }, forceRefresh);
+    }
+
+    function explainWorksheetMcq(lessonId, qId) {
+      const data = typeof TEXTBOOK_EXERCISES !== "undefined" ? TEXTBOOK_EXERCISES[lessonId] : null;
+      if (!data) return;
+      const allQs = [...(data.vocabQ || []), ...(data.grammarQ || []), ...(data.readingQ || [])];
+      const q = allQs.find((x) => x.id === qId);
+      if (!q) return;
+      const chosen = (state.tbAnswers || {})[qId] || "";
+      const key = `ws_${lessonId}_${qId}`;
+      requestAiExplanation(key, "worksheet", {
+        lessonId,
+        sourceLabel: "Phiếu bài tập giáo trình",
+        question: `${q.q} | Các lựa chọn: ${(q.opts || []).join(" / ")}`,
+        userAns: chosen || "(Chưa chọn đáp án)",
+        correctAns: q.ans,
+        isCorrect: chosen ? (chosen === q.ans) : null,
+        baseExp: q.exp || ""
+      });
+    }
+
+    function explainWorksheetFree(lessonId, aqId) {
+      const data = typeof TEXTBOOK_EXERCISES !== "undefined" ? TEXTBOOK_EXERCISES[lessonId] : null;
+      if (!data) return;
+      const aq = (data.activityQ || []).find((x) => x.id === aqId);
+      if (!aq) return;
+      const userAns = ((state.tbFreeAnswers || {})[aqId] || "").trim();
+      const key = `ws_free_${lessonId}_${aqId}`;
+      requestAiExplanation(key, "worksheet", {
+        lessonId,
+        sourceLabel: "Phiếu bài tập — Luyện viết",
+        question: aq.prompt,
+        userAns: userAns || "(Chưa viết câu trả lời)",
+        correctAns: aq.sample || "",
+        isCorrect: null,
+        baseExp: aq.sample ? `Câu tham khảo: ${aq.sample}` : ""
+      });
+    }
+
+    function explainTeacherHwNote(hwId, hwName, lessonId) {
+      const hw = homeworkFiles.find((h) => h.id === hwId);
+      const noteText = ((state.teacherFileNotes && state.teacherFileNotes[hwId]) || "").trim();
+      const resultText = hw ? ((state.hwResultTexts && (state.hwResultTexts[getHwSyncKey(hw)] || state.hwResultTexts[hwId])) || "").trim() : "";
+      const combined = [resultText, noteText].filter(Boolean).join("\n---\n");
+      const key = `hw_note_${hwId}`;
+      requestAiExplanation(key, "worksheet", {
+        lessonId,
+        sourceLabel: `Bài tập cô giao (${hwName})`,
+        question: `Kiểm tra bài làm / ghi chú từ file "${hwName}"`,
+        userAns: combined || "(Chưa có nội dung bài làm hoặc ghi chú)",
+        correctAns: "",
+        isCorrect: null,
+        baseExp: ""
+      });
+    }
+
+    function explainTranslateItem(lessonId, blockIdx, lineIdx, mode, forceRefresh = false) {
+      const lesson = LESSONS.find((l) => Number(l.id) === Number(lessonId)) || getCurrentLesson();
+      const block = lesson && lesson.texts ? lesson.texts[blockIdx] : null;
+      const line = block && block.lines ? block.lines[lineIdx] : null;
+      if (!line) return;
+      const key = `${lesson.id}_${mode}_${blockIdx}_${lineIdx}`;
+      const inputEl = document.getElementById(`tr-input-${key}`);
+      const userAns = (inputEl ? inputEl.value : ((state.translateAnswers || {})[key] || "")).trim();
+      const chk = (state.translateChecked || {})[key];
+      requestAiExplanation(`tr_${key}`, "translate", {
+        lessonId: lesson.id,
+        sourceLabel: mode === "vi2cn" ? "Dịch Việt → Trung" : "Nghe viết (Dictation)",
+        question: mode === "vi2cn" ? (line.vi || "") : "(Nghe file audio và gõ lại câu tiếng Trung)",
+        userAns: userAns || "(Chưa nhập câu trả lời)",
+        correctAns: line.cn || "",
+        isCorrect: chk ? !!chk.passed : null,
+        pinyin: line.py || "",
+        baseExp: line.vi ? `Nghĩa tiếng Việt: ${line.vi}` : ""
+      }, forceRefresh);
+    }
+
     function renderErrorLog() {
       const container = document.getElementById("lesson-errorlog-container");
       const badge = document.getElementById("errorlog-badge-count");
+      const curLesson = typeof getCurrentLesson === "function" ? getCurrentLesson() : { id: Number(state.currentLessonId || 1) };
       const allLogs = Array.isArray(state.errorLog) ? state.errorLog : [];
-      const activeLogs = allLogs.filter((e) => !e.resolved && Number(e.correctCount || 0) < 3);
+      const activeLogs = allLogs.filter((e) => Number(e.lessonId) === Number(curLesson.id) && !e.resolved && Number(e.correctCount || 0) < 3);
       if (badge) {
         badge.textContent = activeLogs.length;
         badge.classList.toggle("hidden", activeLogs.length === 0);
@@ -6304,9 +6816,10 @@
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="font-extrabold text-sm text-red-800 dark:text-amber-300">🐞 Error Log — Tổng hợp lỗi sai</h3>
+              <h3 class="font-extrabold text-sm text-red-800 dark:text-amber-300">🐞 Error Log — Lỗi sai Bài ${curLesson.id}</h3>
               <p class="text-xs text-slate-500">Mỗi câu sai từ <b>Phiếu bài tập</b>, <b>Dịch &amp; Nghe viết</b> và <b>Bài tập cô giao</b> sẽ nằm tại đây cho đến khi bạn <b>làm đúng đủ 3 lần</b> thì tự động biến mất.</p>
             </div>
+            <button type="button" onclick="openAiSettingsModal()" class="px-3 py-1.5 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-800 dark:text-purple-200 hover:bg-purple-200 text-xs font-extrabold shrink-0">⚙️ Cài đặt AI</button>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
             ${[
@@ -6345,8 +6858,11 @@
                   </div>
 
                   <div class="flex flex-wrap items-center justify-between gap-2">
-                    <p class="font-semibold text-sm text-slate-900 dark:text-white">${escapeHtml(item.q)}</p>
-                    ${isTyping ? `<button type="button" onclick="playErrorLogAudio('${item.id}')" class="px-2.5 py-1 rounded-lg ${audioMatch ? "bg-emerald-600 hover:bg-emerald-700 text-white" : "bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-amber-300"} text-xs font-bold shrink-0">${audioMatch ? "🎧 Nghe MP3" : "🔊 Nghe lại"}</button>` : ""}
+                    <p class="font-semibold text-sm text-slate-900 dark:text-white flex-1 min-w-0">${escapeHtml(item.q)}</p>
+                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                      ${isTyping ? `<button type="button" onclick="playErrorLogAudio('${item.id}')" class="px-2.5 py-1 rounded-lg ${audioMatch ? "bg-emerald-600 hover:bg-emerald-700 text-white" : "bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-amber-300"} text-xs font-bold">${audioMatch ? "🎧 Nghe MP3" : "🔊 Nghe lại"}</button>` : ""}
+                      <button type="button" onclick="explainErrorLogItem('${item.id}')" class="px-2.5 py-1 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold">✨ AI giải thích</button>
+                    </div>
                   </div>
 
                   ${isTyping ? `
@@ -6364,6 +6880,7 @@
                       }).join("")}
                     </div>
                   `}
+                  ${renderAiExplainBox(`err_${item.id}`, "errorlog")}
                 </div>
               `;
             }).join("")}
@@ -6400,9 +6917,12 @@
               <span class="px-1.5 py-0.5 rounded-full text-[10px] ${subTab === "teacher" ? "bg-white/20 text-white" : "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"}">${lessonHomeworks.length}</span>
             </button>
           </div>
-          <span class="text-[11px] text-slate-500 dark:text-slate-400">
-            ${subTab === "textbook" ? "Lọc theo từ vựng, ngữ pháp & bài khóa trong sách" : "Hỗ trợ tải lên file HTML, Ảnh hoặc PDF"}
-          </span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:inline">
+              ${subTab === "textbook" ? "Lọc theo từ vựng, ngữ pháp & bài khóa trong sách" : "Hỗ trợ tải lên file HTML, Ảnh hoặc PDF"}
+            </span>
+            <button type="button" onclick="openAiSettingsModal()" class="px-2.5 py-1 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-800 dark:text-purple-200 hover:bg-purple-200 text-[11px] font-extrabold shrink-0">⚙️ Cài đặt AI</button>
+          </div>
         </div>
       `;
 
@@ -6516,11 +7036,13 @@ ${lessonHomeworks.length === 0 ? `
                         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                           <span id="hw-note-stats-${hw.id}" class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Tổng: ${countWordsAndHanzi((state.teacherFileNotes && state.teacherFileNotes[hw.id]) || "").hanzi} chữ Hán (${((state.teacherFileNotes && state.teacherFileNotes[hw.id]) || "").length} ký tự) | Bôi đen: 0</span>
                           <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" onclick="explainTeacherHwNote('${hw.id}', '${escapeHtml(hw.name).replace(/'/g, "\\'")}', ${lesson.id})" class="px-2.5 py-1 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-[11px] font-bold">✨ AI giải thích</button>
                             <button type="button" onclick="exportTeacherHwNote('${hw.id}', '${escapeHtml(hw.name).replace(/'/g, "\\'")}', 'copy')" class="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold">📋 Copy ảnh</button>
                             <button type="button" onclick="exportTeacherHwNote('${hw.id}', '${escapeHtml(hw.name).replace(/'/g, "\\'")}', 'png')" class="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 text-[11px] font-bold">🖼️ Xuất Ảnh</button>
                             <button type="button" onclick="exportTeacherHwNote('${hw.id}', '${escapeHtml(hw.name).replace(/'/g, "\\'")}', 'pdf')" class="px-2.5 py-1 rounded-lg bg-blue-100 dark:bg-blue-950/60 text-blue-900 dark:text-blue-300 text-[11px] font-bold">📄 Xuất PDF</button>
                           </div>
                         </div>
+                        ${renderAiExplainBox(`hw_note_${hw.id}`, "worksheet")}
                         <details class="mt-2 pt-2 border-t border-amber-200/60 dark:border-slate-700/70">
                           <summary class="text-[11px] font-extrabold text-red-700 dark:text-amber-300 cursor-pointer select-none">➕ Ghi câu sai từ file này vào Error Log</summary>
                           <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -6591,9 +7113,11 @@ ${lessonHomeworks.length === 0 ? `
                     }).join("")}
                   </div>
                   ${submitted ? `
-                    <div class="text-xs px-3 py-2 rounded-xl ${chosen === q.ans ? "bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300" : "bg-amber-50/80 dark:bg-amber-950/40 text-amber-900 dark:text-amber-300"}">
-                      <b>${chosen === q.ans ? "✓ Chính xác!" : `✕ Đáp án đúng: ${escapeHtml(q.ans)}`}</b> — ${escapeHtml(q.exp)}
+                    <div class="flex flex-wrap items-start justify-between gap-2 text-xs px-3 py-2 rounded-xl ${chosen === q.ans ? "bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300" : "bg-amber-50/80 dark:bg-amber-950/40 text-amber-900 dark:text-amber-300"}">
+                      <div class="min-w-0 flex-1"><b>${chosen === q.ans ? "✓ Chính xác!" : `✕ Đáp án đúng: ${escapeHtml(q.ans)}`}</b> — ${escapeHtml(q.exp)}</div>
+                      <button type="button" onclick="explainWorksheetMcq(${lesson.id}, '${q.id}')" class="px-2.5 py-1 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-[11px] font-bold shrink-0">✨ AI giải thích</button>
                     </div>
+                    ${renderAiExplainBox(`ws_${lesson.id}_${q.id}`, "worksheet")}
                   ` : ""}
                 </div>
               `;
@@ -6616,12 +7140,12 @@ ${lessonHomeworks.length === 0 ? `
             ` : ""}
           </div>
 
-          ${renderSection(`A. 词语活动 — Luyện tập từ vựng (${pages.v})`, "bg-red-100 text-red-800 dark:bg-red-950 dark:text-amber-300", data.vocabQ || [])}
-          ${renderSection(`B. 语法活动 — Luyện tập ngữ pháp (${pages.g})`, "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300", data.grammarQ || [])}
-          ${renderSection(`C. 课文练习 — Đọc hiểu bài khóa (${pages.r})`, "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300", data.readingQ || [])}
+          ${renderSection(`A. 词语活动（${pages.v}）`, "bg-red-100 text-red-800 dark:bg-red-950 dark:text-amber-300", data.vocabQ || [])}
+          ${renderSection(`B. 语法活动（${pages.g}）`, "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300", data.grammarQ || [])}
+          ${renderSection(`C. 课文练习（${pages.r}）`, "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300", data.readingQ || [])}
           <div class="space-y-2.5">
             <div class="flex items-center gap-2">
-              <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300">D. 拓展活动 — Hoạt động & Luyện viết (${escapeHtml(pages.a)})</span>
+              <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300">D. 拓展活动（${escapeHtml(pages.a)}）</span>
             </div>
             ${(data.activityQ || []).map((aq) => `
               <div class="p-3.5 rounded-2xl bg-stone-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700 space-y-2">
@@ -6630,7 +7154,11 @@ ${lessonHomeworks.length === 0 ? `
                   <span id="tb-free-saved-${aq.id}" class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 shrink-0">💾 Tự động lưu</span>
                 </div>
                 <textarea rows="3" oninput="saveTbFreeAnswer('${aq.id}', this.value); updateTextareaStats(this, 'tb-free-stats-${aq.id}')" onkeyup="updateTextareaStats(this, 'tb-free-stats-${aq.id}')" onmouseup="updateTextareaStats(this, 'tb-free-stats-${aq.id}')" onselect="updateTextareaStats(this, 'tb-free-stats-${aq.id}')" placeholder="Viết câu trả lời tiếng Trung của bạn tại đây (tự động lưu)..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-cn focus:outline-none focus:ring-2 focus:ring-red-500">${escapeHtml(freeAns[aq.id] || "")}</textarea>
-                <div id="tb-free-stats-${aq.id}" class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Tổng: ${countWordsAndHanzi(freeAns[aq.id] || "").hanzi} chữ Hán (${(freeAns[aq.id] || "").length} ký tự) | Bôi đen: 0</div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div id="tb-free-stats-${aq.id}" class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Tổng: ${countWordsAndHanzi(freeAns[aq.id] || "").hanzi} chữ Hán (${(freeAns[aq.id] || "").length} ký tự) | Bôi đen: 0</div>
+                  <button type="button" onclick="explainWorksheetFree(${lesson.id}, '${aq.id}')" class="px-2.5 py-1 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-[11px] font-bold shrink-0">✨ AI nhận xét câu viết</button>
+                </div>
+                ${renderAiExplainBox(`ws_free_${lesson.id}_${aq.id}`, "worksheet")}
                 ${submitted ? `
                   <div class="text-xs px-3 py-2 rounded-xl bg-purple-50/80 dark:bg-purple-950/40 text-purple-900 dark:text-purple-200">
                     <b>💡 Gợi ý tham khảo:</b> <span class="font-cn">${escapeHtml(aq.sample)}</span>
@@ -7749,9 +8277,22 @@ ${lessonHomeworks.length === 0 ? `
           }
 
           viEl.textContent = entry._fromOfflineDict ? (entry.vi || "") : "Đang tra nghĩa...";
-          ctxMenu.style.left = `${Math.min(e.clientX, window.innerWidth - 340)}px`;
-          ctxMenu.style.top = `${Math.min(e.clientY, window.innerHeight - 240)}px`;
           ctxMenu.classList.remove("hidden");
+          if (window.innerWidth < 640) {
+            ctxMenu.style.left = "12px";
+            ctxMenu.style.right = "12px";
+            ctxMenu.style.top = "auto";
+            ctxMenu.style.bottom = "84px";
+            ctxMenu.style.width = "auto";
+          } else {
+            ctxMenu.style.right = "auto";
+            ctxMenu.style.bottom = "auto";
+            ctxMenu.style.width = "";
+            const mw = ctxMenu.offsetWidth || 320;
+            const mh = ctxMenu.offsetHeight || 240;
+            ctxMenu.style.left = `${Math.max(12, Math.min(e.clientX, window.innerWidth - mw - 12))}px`;
+            ctxMenu.style.top = `${Math.max(12, Math.min(e.clientY, window.innerHeight - mh - 12))}px`;
+          }
 
           const exEl = document.getElementById("ctx-selected-ex");
           if (exEl) {
@@ -7969,28 +8510,28 @@ ${lessonHomeworks.length === 0 ? `
   </script>
 
     <!-- GOOGLE SHEETS SYNC MODAL -->
-    <div id="sync-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-      <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-5 sm:p-6 border border-slate-200 dark:border-slate-700 shadow-2xl space-y-4">
-        <div class="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
-          <h3 class="font-extrabold text-base text-slate-900 dark:text-white flex items-center gap-2">☁️ Đồng bộ Google Sheets</h3>
-          <button type="button" onclick="closeSyncModal()" class="w-8 h-8 rounded-full bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold hover:bg-stone-200">×</button>
+    <div id="sync-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl w-full max-w-[calc(100vw-24px)] sm:max-w-md max-h-[88dvh] overflow-y-auto overscroll-contain p-4 sm:p-6 border border-slate-200 dark:border-slate-700 shadow-2xl space-y-3.5 sm:space-y-4 box-border">
+        <div class="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5 sm:pb-3">
+          <h3 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white flex items-center gap-2 min-w-0 leading-snug">☁️ Đồng bộ Google Sheets</h3>
+          <button type="button" onclick="closeSyncModal()" class="w-8 h-8 rounded-full bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold hover:bg-stone-200 shrink-0 flex items-center justify-center" aria-label="Đóng">×</button>
         </div>
 
-        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed break-words">
           Đồng bộ toàn bộ tiến độ bài học, từ vựng tự thêm, Flashcard, Error Log, đáp án bài tập và ghi chú giữa máy tính &amp; điện thoại qua Google Sheet của bạn.
         </p>
 
-        <div class="space-y-1.5">
+        <div class="space-y-1.5 min-w-0">
           <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Link Web App (Apps Script)</label>
-          <input id="sync-url-input" type="url" value="https://script.google.com/macros/s/AKfycbwqOaKBsqcXCjWoITxuHjuow_VB4l8YWIOJV6Lc1BHJ5R4Z-TOvqgLGtuzuBRNkmjbDgQ/exec" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-emerald-500" />
+          <input id="sync-url-input" type="url" value="https://script.google.com/macros/s/AKfycbwqOaKBsqcXCjWoITxuHjuow_VB4l8YWIOJV6Lc1BHJ5R4Z-TOvqgLGtuzuBRNkmjbDgQ/exec" placeholder="https://script.google.com/macros/s/.../exec" class="w-full min-w-0 px-3 py-2 rounded-xl bg-stone-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm sm:text-xs focus:outline-none focus:border-emerald-500" />
         </div>
 
-        <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer">
-          <input id="sync-auto-checkbox" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded" />
-          Tự động đồng bộ khi học bài &amp; mở web
+        <label class="flex items-start sm:items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer leading-snug">
+          <input id="sync-auto-checkbox" type="checkbox" checked class="w-4 h-4 mt-0.5 sm:mt-0 accent-emerald-600 rounded shrink-0" />
+          <span>Tự động đồng bộ khi học bài &amp; mở web</span>
         </label>
 
-        <div id="sync-status-text" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 bg-stone-50 dark:bg-slate-800/70 px-3 py-2 rounded-xl border border-slate-200/70 dark:border-slate-700">
+        <div id="sync-status-text" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 bg-stone-50 dark:bg-slate-800/70 px-3 py-2 rounded-xl border border-slate-200/70 dark:border-slate-700 min-w-0 break-words leading-relaxed">
           Trạng thái: Sẵn sàng đồng bộ
         </div>
 
