@@ -5645,6 +5645,105 @@
       renderErrorLog();
     }
 
+    function pushHomeworkErrorRecord({ lessonId, hwName, q, wrongAns, correctAns, exp, opts }) {
+      const cleanQ = String(q || "").trim();
+      const cleanCorrect = String(correctAns || "").trim();
+      if (!cleanQ && !cleanCorrect) return false;
+      if (!Array.isArray(state.errorLog)) state.errorLog = [];
+      const lid = Number(lessonId || (getCurrentLesson && getCurrentLesson().id) || 1);
+      const safeName = String(hwName || "HTML").trim();
+      const hasOpts = Array.isArray(opts) && opts.length >= 2;
+      const keyHash = normalizeChineseStr(cleanQ || cleanCorrect).slice(0, 24) || String(Date.now());
+      const errId = `hw_${lid}_${keyHash}`;
+      const existing = state.errorLog.find((e) => e.id === errId);
+      const payload = {
+        id: errId,
+        category: "homework",
+        type: hasOpts ? "mc" : "typing",
+        sourceType: `Bài tập cô giao (${safeName})`,
+        lessonId: lid,
+        q: cleanQ || cleanCorrect,
+        cnPrompt: cleanCorrect || cleanQ,
+        wrongAns: String(wrongAns || "(Không rõ)"),
+        correctAns: cleanCorrect || cleanQ,
+        opts: hasOpts ? opts.map((o) => String(o)) : [],
+        exp: String(exp || ""),
+        retryCount: 0,
+        retryHistory: [],
+        resolved: false,
+        loggedAt: Date.now()
+      };
+      if (!existing) {
+        state.errorLog.unshift(payload);
+      } else {
+        existing.wrongAns = payload.wrongAns;
+        existing.correctAns = payload.correctAns;
+        existing.exp = payload.exp || existing.exp;
+        existing.resolved = false;
+        existing.retryCount = 0;
+        existing.retryHistory = [];
+        existing.loggedAt = Date.now();
+      }
+      return true;
+    }
+
+    function addHomeworkErrorFromForm(hwId, hwName, lessonId) {
+      const qEl = document.getElementById(`hw-err-q-${hwId}`);
+      const wEl = document.getElementById(`hw-err-wrong-${hwId}`);
+      const cEl = document.getElementById(`hw-err-correct-${hwId}`);
+      const eEl = document.getElementById(`hw-err-exp-${hwId}`);
+      const q = qEl ? qEl.value.trim() : "";
+      const wrongAns = wEl ? wEl.value.trim() : "";
+      const correctAns = cEl ? cEl.value.trim() : "";
+      const exp = eEl ? eEl.value.trim() : "";
+      if (!q && !correctAns) {
+        showToast("Hãy nhập ít nhất Câu hỏi hoặc Đáp án đúng nhé.");
+        return;
+      }
+      pushHomeworkErrorRecord({ lessonId, hwName, q, wrongAns, correctAns, exp });
+      if (qEl) qEl.value = "";
+      if (wEl) wEl.value = "";
+      if (cEl) cEl.value = "";
+      if (eEl) eEl.value = "";
+      saveState();
+      renderErrorLog();
+      showToast("✓ Đã lưu câu sai vào tab Error Log!");
+    }
+
+    function ingestHomeworkErrorMessage(data) {
+      if (!data || typeof data !== "object") return 0;
+      const validTypes = ["CHINESE_HUB_ERROR_LOG", "HW_ERROR_LOG", "HW_WRONG_ANSWERS"];
+      if (!validTypes.includes(data.type)) return 0;
+      const rawList = Array.isArray(data.errors) ? data.errors : (data.error ? [data.error] : []);
+      if (!rawList.length) return 0;
+      let added = 0;
+      rawList.forEach((item) => {
+        if (!item || typeof item !== "object") return;
+        const ok = pushHomeworkErrorRecord({
+          lessonId: data.lessonId || item.lessonId || (getCurrentLesson ? getCurrentLesson().id : 1),
+          hwName: data.fileName || item.fileName || "HTML tương tác",
+          q: item.q || item.question || "",
+          wrongAns: item.wrongAns || item.userAnswer || item.wrong || "",
+          correctAns: item.correctAns || item.answer || item.correct || "",
+          exp: item.exp || item.explanation || "",
+          opts: item.opts || item.options || null
+        });
+        if (ok) added++;
+      });
+      if (added > 0) {
+        saveState();
+        renderErrorLog();
+        showToast(`📥 Đã tự động thêm ${added} câu sai từ bài tập cô giao vào Error Log!`);
+      }
+      return added;
+    }
+
+    if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+      window.addEventListener("message", (event) => {
+        ingestHomeworkErrorMessage(event && event.data);
+      });
+    }
+
     function renderErrorLog() {
       const container = document.getElementById("lesson-errorlog-container");
       const badge = document.getElementById("errorlog-badge-count");
@@ -5658,8 +5757,9 @@
 
       const filter = state.errorLogFilter || "all";
       const visibleLogs = logs.filter((item) => {
-        if (filter === "worksheet") return item.type !== "typing";
-        if (filter === "translate") return item.type === "typing";
+        if (filter === "homework") return item.category === "homework";
+        if (filter === "worksheet") return item.category !== "homework" && item.type !== "typing";
+        if (filter === "translate") return item.category !== "homework" && item.type === "typing";
         return true;
       });
 
@@ -5667,16 +5767,17 @@
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="font-extrabold text-sm text-red-800 dark:text-amber-300">🐞 Error Log — Tổng hợp lỗi sai (Phiếu bài tập &amp; Dịch/Nghe viết)</h3>
-              <p class="text-xs text-slate-500">Mỗi câu sai từ <b>Phiếu bài tập</b> và tab <b>Dịch &amp; Nghe viết</b> được lưu tại đây và cho phép <b>làm lại tối đa 2 lần</b>.</p>
+              <h3 class="font-extrabold text-sm text-red-800 dark:text-amber-300">🐞 Error Log — Tổng hợp lỗi sai</h3>
+              <p class="text-xs text-slate-500">Mỗi câu sai từ <b>Phiếu bài tập</b>, <b>Dịch &amp; Nghe viết</b> và <b>Bài tập cô giao</b> được lưu tại đây và cho phép <b>làm lại tối đa 2 lần</b>.</p>
             </div>
             ${logs.some((e) => e.resolved) ? `<button type="button" onclick="clearResolvedErrors()" class="px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200">🧹 Xóa câu đã sửa đúng</button>` : ""}
           </div>
           <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
             ${[
               { k: "all", l: `Tất cả (${logs.length})` },
-              { k: "worksheet", l: `✍️ Phiếu bài tập (${logs.filter((x) => x.type !== "typing").length})` },
-              { k: "translate", l: `🌐 Dịch & Nghe viết (${logs.filter((x) => x.type === "typing").length})` }
+              { k: "worksheet", l: `✍️ Phiếu bài tập (${logs.filter((x) => x.category !== "homework" && x.type !== "typing").length})` },
+              { k: "translate", l: `🌐 Dịch & Nghe viết (${logs.filter((x) => x.category !== "homework" && x.type === "typing").length})` },
+              { k: "homework", l: `👩‍🏫 Bài tập cô giao (${logs.filter((x) => x.category === "homework").length})` }
             ].map((t) => `
               <button type="button" onclick="setErrorLogFilter('${t.k}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${filter === t.k ? "bg-red-700 text-white" : "bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"}">${t.l}</button>
             `).join("")}
@@ -5876,6 +5977,19 @@ ${lessonHomeworks.length === 0 ? `
                             <button type="button" onclick="exportTeacherHwNote('${hw.id}', '${escapeHtml(hw.name).replace(/'/g, "\\'")}', 'pdf')" class="px-2.5 py-1 rounded-lg bg-blue-100 dark:bg-blue-950/60 text-blue-900 dark:text-blue-300 text-[11px] font-bold">📄 Xuất PDF</button>
                           </div>
                         </div>
+                        <details class="mt-2 pt-2 border-t border-amber-200/60 dark:border-slate-700/70">
+                          <summary class="text-[11px] font-extrabold text-red-700 dark:text-amber-300 cursor-pointer select-none">➕ Ghi câu sai từ file này vào Error Log</summary>
+                          <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <input id="hw-err-q-${hw.id}" type="text" placeholder="Câu hỏi / đề bài..." class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-cn focus:outline-none focus:border-red-500" />
+                            <input id="hw-err-wrong-${hw.id}" type="text" placeholder="Đáp án bạn làm sai..." class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-cn focus:outline-none focus:border-red-500" />
+                            <input id="hw-err-correct-${hw.id}" type="text" placeholder="Đáp án đúng (để chấm khi làm lại)..." class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-cn focus:outline-none focus:border-red-500" />
+                            <input id="hw-err-exp-${hw.id}" type="text" placeholder="Giải thích / Pinyin (tùy chọn)..." class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-red-500" />
+                          </div>
+                          <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-[10px] text-slate-500 dark:text-slate-400">Hỗ trợ đồng bộ tự động nếu file HTML gửi <code>window.parent.postMessage({ type: 'CHINESE_HUB_ERROR_LOG', ... }, '*')</code>.</span>
+                            <button type="button" onclick="addHomeworkErrorFromForm('${hw.id}', '${escapeHtml(hw.name).replace(/'/g, "\\'")}', ${lesson.id})" class="px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-800 text-white text-[11px] font-bold shrink-0">🐞 Lưu vào Error Log</button>
+                          </div>
+                        </details>
                       </div>
                     </div>
                   `;
