@@ -1926,6 +1926,10 @@
       return u;
     }
 
+    window._initialCloudPullDone = false;
+    window._cloudPushInFlight = false;
+    window._cloudPushQueued = false;
+
     function saveState(skipCloudSync = false) {
       try {
         if (!skipCloudSync) {
@@ -1933,7 +1937,7 @@
         }
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         flashAutoSavePill();
-        if (!skipCloudSync && state.autoSync !== false && getSyncUrl()) {
+        if (!skipCloudSync && state.autoSync !== false && getSyncUrl() && window._initialCloudPullDone) {
           clearTimeout(window._cloudAutoSyncTimer);
           window._cloudAutoSyncTimer = setTimeout(() => {
             pushSyncToSheets(true);
@@ -2562,14 +2566,28 @@
         if (!silent) showToast("Vui lòng nhập link Google Apps Script.");
         return false;
       }
+      if (window._cloudPushInFlight) {
+        window._cloudPushQueued = true;
+        if (!silent) updateSyncStatusUI("⏳ Đang có lượt đẩy dữ liệu khác, sẽ tự gửi bản mới nhất ngay sau...");
+        return false;
+      }
+      window._cloudPushInFlight = true;
+      window._cloudPushQueued = false;
       try {
         if (!silent) updateSyncStatusUI("⏳ Đang đẩy dữ liệu lên Google Sheets...");
         const nowIso = state.localUpdatedAt || new Date().toISOString();
         const payload = { ...state, localUpdatedAt: nowIso };
+        const bodyStr = JSON.stringify({ updatedAt: nowIso, data: payload });
+        const sizeWarn = bodyStr.length > 45000
+          ? ` — ⚠️ JSON lớn (${bodyStr.length.toLocaleString("vi-VN")} ký tự), lưu ý giới hạn 50.000 ký tự/ô Google Sheet`
+          : "";
+        if (bodyStr.length > 45000 && !silent) {
+          showToast(`⚠️ Dữ liệu đồng bộ đã lên ${bodyStr.length.toLocaleString("vi-VN")} ký tự (gần/vượt 50.000 ký tự/ô Sheet).`);
+        }
         const res = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ updatedAt: nowIso, data: payload })
+          body: bodyStr
         });
         const json = await res.json();
         if (json && json.ok) {
@@ -2592,7 +2610,7 @@
           flashAutoSavePill("☁️ Đã đồng bộ");
           const hwNote = hwUploaded > 0 ? ` (+ ${hwUploaded} file bài tập lên Drive)` : "";
           const hwWarn = hwFailed > 0 ? ` — ⚠️ ${hwFailed} file chưa lên được Drive (cần cập nhật Apps Script)` : "";
-          updateSyncStatusUI(`✓ Đã đẩy lên Google Sheets lúc ${new Date(state.lastSyncedAt).toLocaleTimeString("vi-VN")}${hwNote}${hwWarn}`);
+          updateSyncStatusUI(`✓ Đã đẩy lên Google Sheets lúc ${new Date(state.lastSyncedAt).toLocaleTimeString("vi-VN")}${hwNote}${hwWarn}${sizeWarn}`);
           if (!silent) {
             if (hwFailed > 0) showToast(`⚠️ Đã đẩy tiến độ nhưng ${hwFailed} file bài tập chưa lên được Drive. Kiểm tra lại Apps Script!`);
             else showToast(`☁️ Đã đẩy dữ liệu học tập${hwNote} lên Google Sheets!`);
@@ -2607,6 +2625,12 @@
           showToast("⚠️ Không thể đẩy lên Google Sheets.");
         }
         return false;
+      } finally {
+        window._cloudPushInFlight = false;
+        if (window._cloudPushQueued && state.autoSync !== false && getSyncUrl()) {
+          window._cloudPushQueued = false;
+          setTimeout(() => pushSyncToSheets(true), 400);
+        }
       }
     }
 
@@ -2660,7 +2684,7 @@
             }
           }
         }
-        state = { ...state, ...json.data, hwHtmlState: mergedHwHtml, syncUrl: keepUrl, autoSync: keepAuto, lastSyncedAt: json.updatedAt || new Date().toISOString() };
+        state = { ...state, ...json.data, hwHtmlState: mergedHwHtml, syncUrl: keepUrl, autoSync: keepAuto, localUpdatedAt: json.data.localUpdatedAt || json.updatedAt || state.localUpdatedAt, lastSyncedAt: json.updatedAt || new Date().toISOString() };
         saveState(true);
         document.documentElement.classList.toggle("dark", !!state.darkMode);
         if (typeof applyFontScale === "function") applyFontScale();
@@ -2679,6 +2703,8 @@
           showToast("⚠️ Không thể tải từ Google Sheets.");
         }
         return false;
+      } finally {
+        window._initialCloudPullDone = true;
       }
     }
 
@@ -2690,6 +2716,7 @@
       saveState(true);
 
       if (mode === "push") {
+        window._initialCloudPullDone = true;
         await pushSyncToSheets(false);
       } else if (mode === "pull") {
         await pullSyncFromSheets(false, false);
@@ -6469,7 +6496,7 @@
                     ${hintOpen && line.py ? `<div class="text-xs text-amber-700 dark:text-amber-400 font-semibold">Pinyin: ${escapeHtml(line.py)}</div>` : ""}
 
                     <div class="flex flex-col sm:flex-row gap-2">
-                      <input id="tr-input-${key}" type="text" value="${escapeHtml(val)}" placeholder="Gõ câu tiếng Trung..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-cn text-sm focus:outline-none focus:border-red-500" />
+                      <input id="tr-input-${key}" type="text" value="${escapeHtml(val)}" oninput="if(!state.translateAnswers) state.translateAnswers={}; state.translateAnswers['${key}']=this.value;" placeholder="Gõ câu tiếng Trung..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-cn text-sm focus:outline-none focus:border-red-500" />
                       <button type="button" onclick="checkTranslateSentence(${lesson.id}, ${block._idx}, ${lIdx}, '${mode}')" class="px-4 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-bold shrink-0">✓ Kiểm tra</button>
                     </div>
 
@@ -6566,6 +6593,7 @@
       item.correctCount = Number(item.correctCount || 0);
       item.retryHistory = item.retryHistory || [];
       item.retryHistory.push(answerVal);
+      item.draftAns = answerVal;
 
       const isCorrect = item.type === "typing"
         ? computeHanziMatchScore(answerVal, item.correctAns) === 100
@@ -7081,7 +7109,7 @@
           <div class="space-y-3">
             ${visibleLogs.map((item) => {
               const correctCount = Number(item.correctCount || 0);
-              const lastTry = (item.retryHistory || []).slice(-1)[0];
+              const lastTry = item.draftAns !== undefined ? item.draftAns : (item.retryHistory || []).slice(-1)[0];
               const isTyping = item.type === "typing";
               const audioMatch = isTyping ? findErrorLogAudioMatch(item) : null;
               return `
@@ -7107,7 +7135,7 @@
 
                   ${isTyping ? `
                     <div class="flex flex-col sm:flex-row gap-2">
-                      <input id="err-input-${item.id}" type="text" value="" placeholder="Gõ lại đáp án tiếng Trung..." class="flex-1 px-3 py-2 rounded-xl bg-stone-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-cn text-sm focus:outline-none focus:border-red-500" />
+                      <input id="err-input-${item.id}" type="text" value="${escapeHtml(lastTry !== undefined ? String(lastTry) : (item.wrongAns || ""))}" oninput="const _it=(state.errorLog||[]).find(e=>e.id==='${item.id}'); if(_it) _it.draftAns=this.value;" placeholder="Gõ lại hoặc sửa trực tiếp trên câu sai cũ..." class="flex-1 px-3 py-2 rounded-xl bg-stone-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-cn text-sm focus:outline-none focus:border-red-500" />
                       <button type="button" onclick="retryErrorLogItem('${item.id}', '__FROM_INPUT__')" class="px-4 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-bold shrink-0">✓ Kiểm tra</button>
                     </div>
                   ` : `
@@ -8929,6 +8957,8 @@ ${lessonHomeworks.length === 0 ? `
       if (savedNav.mainTab) switchMainTab(savedNav.mainTab, false);
       if (state.autoSync !== false && getSyncUrl()) {
         pullSyncFromSheets(true, true);
+      } else {
+        window._initialCloudPullDone = true;
       }
     });
   </script>
