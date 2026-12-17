@@ -533,7 +533,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">🎧 Kho Quản lý File Nghe MP3 Giáo trình</h2>
-              <p class="text-xs text-slate-500">Tải lên file MP3 bài nghe trên thiết bị của bạn để nghe trực tiếp kèm điều chỉnh tốc độ.</p>
+              <p class="text-xs text-slate-500">Tải lên file MP3 bài nghe trên thiết bị của bạn để nghe trực tiếp (đồng bộ theo tốc độ đọc ở thanh trên cùng).</p>
             </div>
             <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-bold shadow-sm">
               ➕ Tải file MP3
@@ -1882,7 +1882,7 @@
                         <button type="button" onclick="deleteAudioTrack('${a.id}')" class="px-2 py-1 rounded-lg bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300 text-[11px] font-bold" title="Xóa file này">×</button>
                       </div>
                     </div>
-                    <audio id="${audioElId}" data-sync-rate="true" controls preload="metadata" src="${a.playUrl}" onloadedmetadata="this.playbackRate = Number(state.speechRate) || 0.92" onplay="this.playbackRate = Number(state.speechRate) || 0.92" class="w-full h-9"></audio>
+                    <audio id="${audioElId}" data-sync-rate="true" controls controlsList="nodownload noplaybackrate" preload="metadata" src="${a.playUrl}" onloadedmetadata="this.playbackRate = Number(state.speechRate) || 0.92" onplay="this.playbackRate = Number(state.speechRate) || 0.92" class="w-full h-9"></audio>
                   </div>
                 `;
               }).join("")}
@@ -3565,7 +3565,7 @@
                           ${pt.sourceType !== "embedded" ? `<button type="button" onclick="deleteAudioTrack('${pt.id}')" class="px-2 py-0.5 rounded bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-300 text-[10px] font-bold" title="Xóa MP3 phần này">×</button>` : ""}
                         </div>
                       </div>
-                      <audio id="${ptElId}" data-sync-rate="true" controls preload="metadata" src="${pt.playUrl}" onloadedmetadata="this.playbackRate = Number(state.speechRate) || 0.92" onplay="this.playbackRate = Number(state.speechRate) || 0.92" class="w-full h-8"></audio>
+                      <audio id="${ptElId}" data-sync-rate="true" controls controlsList="nodownload noplaybackrate" preload="metadata" src="${pt.playUrl}" onloadedmetadata="this.playbackRate = Number(state.speechRate) || 0.92" onplay="this.playbackRate = Number(state.speechRate) || 0.92" class="w-full h-8"></audio>
                     </div>
                   `;
                 }).join("")}
@@ -3603,7 +3603,7 @@
                         ${sentTracks.map((st, sIdx) => `
                           <div class="flex items-center gap-2 bg-white dark:bg-slate-900 px-2.5 py-1.5 rounded-xl border border-emerald-200/80 dark:border-slate-700">
                             <span class="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 truncate max-w-[120px] sm:max-w-[180px]" title="${escapeHtml(st.name)}">🎵 ${escapeHtml(st.name)}</span>
-                            <audio id="sent-aud-${lesson.id}-${block.kind}-${lineIdx}-${sIdx}" data-sync-rate="true" controls preload="metadata" src="${st.playUrl}" onloadedmetadata="this.playbackRate = Number(state.speechRate) || 0.92" onplay="this.playbackRate = Number(state.speechRate) || 0.92" class="flex-1 h-7 min-w-0"></audio>
+                            <audio id="sent-aud-${lesson.id}-${block.kind}-${lineIdx}-${sIdx}" data-sync-rate="true" controls controlsList="nodownload noplaybackrate" preload="metadata" src="${st.playUrl}" onloadedmetadata="this.playbackRate = Number(state.speechRate) || 0.92" onplay="this.playbackRate = Number(state.speechRate) || 0.92" class="flex-1 h-7 min-w-0"></audio>
                             <button type="button" onclick="deleteAudioTrack('${st.id}')" class="px-1.5 py-0.5 rounded bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300 text-[10px] font-bold shrink-0" title="Xóa MP3 câu này">×</button>
                           </div>
                         `).join("")}
@@ -4044,21 +4044,120 @@
       }
       if (!Array.isArray(state.goodSentencesOverrides[k])) {
         const base = (window.__GOOD_SENTENCES_BASE__ && window.__GOOD_SENTENCES_BASE__[k]) || [];
-        state.goodSentencesOverrides[k] = base.map((x) => ({ cn: x.cn || "", py: x.py || "", vi: x.vi || "" }));
+        state.goodSentencesOverrides[k] = base.map((x) => ({
+          pattern: x.pattern || "",
+          patternVi: x.patternVi || "",
+          cn: x.cn || "",
+          py: x.py || "",
+          vi: x.vi || ""
+        }));
       }
       return state.goodSentencesOverrides[k];
+    }
+
+    function parseGoodSentencePaste(raw) {
+      const cleaned = String(raw || "").replace(/\r\n?/g, "\n").trim();
+      if (!cleaned) return { pattern: "", patternVi: "", cn: "", py: "", vi: "" };
+      const blocks = cleaned
+        .split(/\n\s*\n+/)
+        .map((b) => b.split("\n").map((l) => l.trim()).filter(Boolean))
+        .filter((b) => b.length > 0);
+
+      let pattern = "";
+      let patternVi = "";
+      let cn = "";
+      let py = "";
+      let vi = "";
+
+      if (blocks.length >= 2) {
+        // Block 1: mẫu câu + nghĩa mẫu câu; Block 2: câu ví dụ + (pinyin) + nghĩa câu ví dụ
+        pattern = blocks[0][0] || "";
+        patternVi = blocks[0].slice(1).join(" · ");
+        const ex = blocks[1];
+        cn = ex[0] || "";
+        if (ex.length >= 3) {
+          py = ex[1] || "";
+          vi = ex.slice(2).join(" ");
+        } else if (ex.length === 2) {
+          vi = ex[1] || "";
+        }
+      } else {
+        const lines = blocks[0] || [];
+        if (lines.length >= 4) {
+          pattern = lines[0];
+          patternVi = lines[1];
+          cn = lines[2];
+          vi = lines.slice(3).join(" ");
+        } else if (lines.length === 3) {
+          if (/[+＋…⋯]/.test(lines[0])) {
+            pattern = lines[0];
+            cn = lines[1];
+            vi = lines[2];
+          } else {
+            cn = lines[0];
+            py = lines[1];
+            vi = lines[2];
+          }
+        } else if (lines.length === 2) {
+          cn = lines[0];
+          vi = lines[1];
+        } else if (lines.length === 1) {
+          if (/[+＋]/.test(lines[0])) pattern = lines[0];
+          else cn = lines[0];
+        }
+      }
+
+      if (cn && !py && typeof getAutoPinyin === "function") {
+        py = getAutoPinyin(cn) || "";
+      }
+      return { pattern, patternVi, cn, py, vi };
+    }
+
+    function updateGsPastePreview() {
+      const box = document.getElementById("gs-paste-preview");
+      const ta = document.getElementById("gs-paste-input");
+      if (!box || !ta) return;
+      const raw = ta.value.trim();
+      if (!raw) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+      const parsed = parseGoodSentencePaste(raw);
+      box.classList.remove("hidden");
+      box.innerHTML = `
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 mb-1.5">Xem trước thẻ mẫu câu</div>
+        <div class="rounded-xl overflow-hidden border border-amber-200 dark:border-slate-600 bg-white dark:bg-slate-900 shadow-sm">
+          ${parsed.pattern || parsed.patternVi ? `
+            <div class="px-3 py-2 bg-gradient-to-r from-red-50 to-amber-50 dark:from-red-950/40 dark:to-slate-800 border-b border-amber-200/70 dark:border-slate-700">
+              ${parsed.pattern ? `<div class="font-cn font-black text-sm sm:text-base text-red-800 dark:text-amber-300">${escapeHtml(parsed.pattern)}</div>` : ""}
+              ${parsed.patternVi ? `<div class="text-xs font-semibold text-amber-900/90 dark:text-amber-200/90">${escapeHtml(parsed.patternVi)}</div>` : ""}
+            </div>
+          ` : ""}
+          ${parsed.cn || parsed.vi ? `
+            <div class="px-3 py-2 space-y-0.5">
+              ${parsed.cn ? `<div class="font-cn font-semibold text-sm sm:text-base text-slate-900 dark:text-white">${escapeHtml(parsed.cn)}</div>` : ""}
+              ${parsed.py ? `<div class="text-[11px] text-amber-700 dark:text-amber-400">${escapeHtml(parsed.py)}</div>` : ""}
+              ${parsed.vi ? `<div class="text-xs text-slate-600 dark:text-slate-300 italic">${escapeHtml(parsed.vi)}</div>` : ""}
+            </div>
+          ` : ""}
+        </div>
+      `;
     }
 
     function openAddGoodSentence(lid) {
       window.__gsEditState = { lid: Number(lid), idx: -1 };
       renderGrammar();
-      setTimeout(() => document.getElementById("gs-input-cn")?.focus(), 40);
+      setTimeout(() => document.getElementById("gs-paste-input")?.focus(), 40);
     }
 
     function openEditGoodSentence(lid, idx) {
       window.__gsEditState = { lid: Number(lid), idx: Number(idx) };
       renderGrammar();
-      setTimeout(() => document.getElementById("gs-input-cn")?.focus(), 40);
+      setTimeout(() => {
+        const el = document.getElementById("gs-input-pattern") || document.getElementById("gs-input-cn");
+        el?.focus();
+      }, 40);
     }
 
     function cancelGoodSentenceEdit() {
@@ -4066,23 +4165,44 @@
       renderGrammar();
     }
 
+    function saveGoodSentencePaste(lid) {
+      const raw = (document.getElementById("gs-paste-input")?.value || "").trim();
+      if (!raw) {
+        showToast("Hãy dán nội dung mẫu câu trước khi lưu nhé.");
+        return;
+      }
+      const parsed = parseGoodSentencePaste(raw);
+      if (!parsed.pattern && !parsed.cn) {
+        showToast("Chưa nhận diện được mẫu câu hoặc câu ví dụ.");
+        return;
+      }
+      const arr = ensureGoodSentOverride(lid);
+      arr.push(parsed);
+      window.__gsEditState = { lid: null, idx: null };
+      saveState();
+      renderGrammar();
+      showToast(`Đã thêm mẫu câu mới vào Bài ${lid}!`);
+    }
+
     function saveGoodSentenceForm(lid, idx) {
+      const pattern = (document.getElementById("gs-input-pattern")?.value || "").trim();
+      const patternVi = (document.getElementById("gs-input-pattern-vi")?.value || "").trim();
       const cn = (document.getElementById("gs-input-cn")?.value || "").trim();
-      if (!cn) {
-        showToast("Hãy nhập câu tiếng Trung trước khi lưu nhé.");
+      if (!pattern && !cn) {
+        showToast("Hãy nhập cấu trúc mẫu câu hoặc câu ví dụ trước khi lưu nhé.");
         return;
       }
       let py = (document.getElementById("gs-input-py")?.value || "").trim();
-      if (!py && typeof getAutoPinyin === "function") {
+      if (cn && !py && typeof getAutoPinyin === "function") {
         py = getAutoPinyin(cn) || "";
       }
       const vi = (document.getElementById("gs-input-vi")?.value || "").trim();
       const arr = ensureGoodSentOverride(lid);
       if (Number(idx) === -1) {
-        arr.push({ cn, py, vi });
+        arr.push({ pattern, patternVi, cn, py, vi });
         showToast(`Đã thêm mẫu câu mới vào Bài ${lid}!`);
       } else if (arr[idx]) {
-        arr[idx] = { cn, py, vi };
+        arr[idx] = { pattern, patternVi, cn, py, vi };
         showToast(`Đã cập nhật mẫu câu Bài ${lid}!`);
       }
       window.__gsEditState = { lid: null, idx: null };
@@ -4366,31 +4486,37 @@
           </div>
 
           ${isAddingHere ? `
-            <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-slate-800 border border-emerald-300 dark:border-emerald-700 space-y-2">
-              <div class="text-xs font-extrabold text-emerald-800 dark:text-emerald-300">➕ Thêm mẫu câu mới (Bài ${gsEdit.lid || lesson.id})</div>
-              <input id="gs-input-cn" type="text" placeholder="Câu tiếng Trung (chữ Hán) *" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-cn text-sm focus:outline-none focus:border-emerald-500" />
-              <input id="gs-input-py" type="text" placeholder="Pinyin (để trống sẽ tự động tạo)" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-emerald-500" />
-              <input id="gs-input-vi" type="text" placeholder="Nghĩa tiếng Việt" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-emerald-500" />
+            <div class="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-slate-800 border border-emerald-300 dark:border-emerald-700 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <div class="text-xs font-extrabold text-emerald-800 dark:text-emerald-300">📋 Dán nhanh mẫu câu mới (Bài ${gsEdit.lid || lesson.id})</div>
+                <span class="text-[10px] font-semibold text-emerald-700/80 dark:text-emerald-300/80">Tự động tách cấu trúc, nghĩa &amp; ví dụ</span>
+              </div>
+              <textarea id="gs-paste-input" rows="5" oninput="updateGsPastePreview()" placeholder="A + 得不得了&#10;Cực kỳ, vô cùng A&#10;&#10;今天热得不得了。&#10;Hôm nay nóng kinh khủng." class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-slate-700 font-cn text-sm leading-relaxed focus:outline-none focus:border-emerald-500"></textarea>
+              <div id="gs-paste-preview" class="hidden"></div>
               <div class="flex items-center justify-end gap-1.5">
                 <button type="button" onclick="cancelGoodSentenceEdit()" class="px-3 py-1.5 rounded-lg bg-stone-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold">Hủy</button>
-                <button type="button" onclick="saveGoodSentenceForm(${gsEdit.lid || lesson.id}, -1)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">💾 Lưu</button>
+                <button type="button" onclick="saveGoodSentencePaste(${gsEdit.lid || lesson.id})" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">💾 Lưu mẫu câu</button>
               </div>
             </div>
           ` : ""}
 
           ${goodSents.length === 0 ? `
-            <div class="p-4 text-center text-xs text-slate-400 italic">Chưa có mẫu câu hay nào. Bấm <b>"➕ Thêm mẫu câu"</b> để thêm mới.</div>
+            <div class="p-4 text-center text-xs text-slate-400 italic">Chưa có mẫu câu hay nào. Bấm <b>"➕ Thêm mẫu câu"</b> để dán nhanh mẫu mới.</div>
           ` : `
-            <div class="space-y-2">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               ${goodSents.map((s) => {
                 const isEditingThis = Number(gsEdit.lid) === Number(s._lid) && Number(gsEdit.idx) === Number(s._idx);
                 if (isEditingThis) {
                   return `
-                    <div class="p-3 rounded-xl bg-blue-50/70 dark:bg-slate-800 border border-blue-300 dark:border-blue-700 space-y-2">
+                    <div class="p-3 rounded-xl bg-blue-50/70 dark:bg-slate-800 border border-blue-300 dark:border-blue-700 space-y-2 md:col-span-2">
                       <div class="text-xs font-extrabold text-blue-800 dark:text-blue-300">✏️ Sửa mẫu câu (Bài ${s._lid})</div>
-                      <input id="gs-input-cn" type="text" value="${escapeHtml(s.cn || "")}" placeholder="Câu tiếng Trung (chữ Hán) *" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-cn text-sm focus:outline-none focus:border-blue-500" />
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input id="gs-input-pattern" type="text" value="${escapeHtml(s.pattern || "")}" placeholder="Cấu trúc (vd: A + 得不得了)" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-cn text-sm focus:outline-none focus:border-blue-500" />
+                        <input id="gs-input-pattern-vi" type="text" value="${escapeHtml(s.patternVi || "")}" placeholder="Nghĩa cấu trúc (vd: Cực kỳ, vô cùng A)" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-blue-500" />
+                      </div>
+                      <input id="gs-input-cn" type="text" value="${escapeHtml(s.cn || "")}" placeholder="Câu ví dụ tiếng Trung (chữ Hán)" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-cn text-sm focus:outline-none focus:border-blue-500" />
                       <input id="gs-input-py" type="text" value="${escapeHtml(s.py || "")}" placeholder="Pinyin (để trống sẽ tự động tạo)" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-blue-500" />
-                      <input id="gs-input-vi" type="text" value="${escapeHtml(s.vi || "")}" placeholder="Nghĩa tiếng Việt" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-blue-500" />
+                      <input id="gs-input-vi" type="text" value="${escapeHtml(s.vi || "")}" placeholder="Nghĩa tiếng Việt của câu ví dụ" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-blue-500" />
                       <div class="flex items-center justify-end gap-1.5">
                         <button type="button" onclick="cancelGoodSentenceEdit()" class="px-3 py-1.5 rounded-lg bg-stone-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold">Hủy</button>
                         <button type="button" onclick="saveGoodSentenceForm(${s._lid}, ${s._idx})" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">💾 Cập nhật</button>
@@ -4398,19 +4524,43 @@
                     </div>
                   `;
                 }
+                const speakText = escapeHtml(s.cn || s.pattern || "").replace(/'/g, "\'");
+                const hasPattern = Boolean(s.pattern || s.patternVi);
                 return `
-                  <div class="p-3 rounded-xl bg-amber-50/50 dark:bg-slate-800/60 border border-amber-200/60 dark:border-slate-700 space-y-1">
-                    <div class="flex items-start justify-between gap-2">
-                      <span class="font-cn font-semibold text-base text-slate-900 dark:text-white flex-1 min-w-0 break-words">${escapeHtml(s.cn)}</span>
-                      <div class="flex items-center gap-1 shrink-0">
-                        ${viewMode === "all" ? `<span class="px-1.5 py-0.5 rounded bg-stone-200/80 dark:bg-slate-700 text-[10px] font-bold">B${s._lid}</span>` : ""}
-                        <button type="button" onclick="speakChinese('${escapeHtml(s.cn).replace(/'/g, "\\'")}')" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-xs text-red-700 dark:text-amber-300 font-bold shadow-sm" title="Nghe">🔊</button>
-                        <button type="button" onclick="openEditGoodSentence(${s._lid}, ${s._idx})" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-xs text-blue-700 dark:text-blue-300 font-bold shadow-sm" title="Sửa mẫu câu">✏️</button>
-                        <button type="button" onclick="deleteGoodSentence(${s._lid}, ${s._idx})" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-xs text-red-600 dark:text-red-400 font-bold shadow-sm" title="Xóa mẫu câu">🗑️</button>
+                  <div class="rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-amber-200/80 dark:border-slate-700 shadow-sm flex flex-col">
+                    ${hasPattern ? `
+                      <div class="px-3.5 py-2.5 bg-gradient-to-r from-red-50 to-amber-50/90 dark:from-red-950/40 dark:to-slate-800 border-b border-amber-200/70 dark:border-slate-700 flex items-start justify-between gap-2">
+                        <div class="min-w-0 flex-1 space-y-0.5">
+                          ${s.pattern ? `<div class="font-cn font-black text-base text-red-800 dark:text-amber-300 break-words">${escapeHtml(s.pattern)}</div>` : ""}
+                          ${s.patternVi ? `<div class="text-xs font-semibold text-amber-900 dark:text-amber-200/90 break-words">${escapeHtml(s.patternVi)}</div>` : ""}
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                          ${viewMode === "all" ? `<span class="px-1.5 py-0.5 rounded bg-white/80 dark:bg-slate-700 text-[10px] font-bold">B${s._lid}</span>` : ""}
+                          <button type="button" onclick="speakChinese('${speakText}')" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-xs text-red-700 dark:text-amber-300 font-bold shadow-sm" title="Nghe">🔊</button>
+                          <button type="button" onclick="openEditGoodSentence(${s._lid}, ${s._idx})" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-xs text-blue-700 dark:text-blue-300 font-bold shadow-sm" title="Sửa mẫu câu">✏️</button>
+                          <button type="button" onclick="deleteGoodSentence(${s._lid}, ${s._idx})" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-xs text-red-600 dark:text-red-400 font-bold shadow-sm" title="Xóa mẫu câu">🗑️</button>
+                        </div>
                       </div>
-                    </div>
-                    ${state.showPinyin && s.py ? `<div class="text-xs text-amber-700 dark:text-amber-400">${escapeHtml(s.py)}</div>` : ""}
-                    ${state.showTranslation && s.vi ? `<div class="text-xs text-slate-600 dark:text-slate-300 italic">${escapeHtml(s.vi)}</div>` : ""}
+                      <div class="px-3.5 py-2.5 bg-amber-50/25 dark:bg-slate-800/40 space-y-1 flex-1">
+                        ${s.cn ? `<div class="font-cn font-semibold text-base text-slate-900 dark:text-white break-words">${escapeHtml(s.cn)}</div>` : ""}
+                        ${state.showPinyin && s.py ? `<div class="text-xs text-amber-700 dark:text-amber-400 break-words">${escapeHtml(s.py)}</div>` : ""}
+                        ${state.showTranslation && s.vi ? `<div class="text-xs text-slate-600 dark:text-slate-300 italic break-words">${escapeHtml(s.vi)}</div>` : ""}
+                      </div>
+                    ` : `
+                      <div class="p-3 bg-amber-50/50 dark:bg-slate-800/60 space-y-1 flex-1">
+                        <div class="flex items-start justify-between gap-2">
+                          <span class="font-cn font-semibold text-base text-slate-900 dark:text-white flex-1 min-w-0 break-words">${escapeHtml(s.cn)}</span>
+                          <div class="flex items-center gap-1 shrink-0">
+                            ${viewMode === "all" ? `<span class="px-1.5 py-0.5 rounded bg-stone-200/80 dark:bg-slate-700 text-[10px] font-bold">B${s._lid}</span>` : ""}
+                            <button type="button" onclick="speakChinese('${speakText}')" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-xs text-red-700 dark:text-amber-300 font-bold shadow-sm" title="Nghe">🔊</button>
+                            <button type="button" onclick="openEditGoodSentence(${s._lid}, ${s._idx})" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-xs text-blue-700 dark:text-blue-300 font-bold shadow-sm" title="Sửa mẫu câu">✏️</button>
+                            <button type="button" onclick="deleteGoodSentence(${s._lid}, ${s._idx})" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-xs text-red-600 dark:text-red-400 font-bold shadow-sm" title="Xóa mẫu câu">🗑️</button>
+                          </div>
+                        </div>
+                        ${state.showPinyin && s.py ? `<div class="text-xs text-amber-700 dark:text-amber-400">${escapeHtml(s.py)}</div>` : ""}
+                        ${state.showTranslation && s.vi ? `<div class="text-xs text-slate-600 dark:text-slate-300 italic">${escapeHtml(s.vi)}</div>` : ""}
+                      </div>
+                    `}
                   </div>
                 `;
               }).join("")}
@@ -5703,6 +5853,13 @@
       renderVocabReview();
     }
 
+    function selectReviewCnOption(lessonId, cn, opt) {
+      if (!state.reviewCnChoice) state.reviewCnChoice = {};
+      state.reviewCnChoice[`${lessonId}_${cn}`] = opt;
+      saveState();
+      renderVocabReview();
+    }
+
     function checkReviewFlashcard(lessonId, cn, mode) {
       const lesson = LESSONS.find((l) => l.id === lessonId) || getCurrentLesson();
       const allWords = getVocabTabWords(lesson, "all");
@@ -5724,6 +5881,13 @@
         const cnOk = normalizeChineseStr(userCn) === normalizeChineseStr(word.cn);
         passed = cnOk && pyOk;
         detail = { mode, userCn, userPy, cnOk, pyOk, expectedCn: word.cn, expectedPy, passed };
+      } else if (mode === "listen_to_mc") {
+        const chosenCn = (state.reviewCnChoice || {})[`${lessonId}_${cn}`] || "";
+        const chosenVi = (state.reviewMcChoice || {})[`${lessonId}_${cn}`] || "";
+        const cnOk = chosenCn === word.cn;
+        const viOk = chosenVi === word.vi;
+        passed = cnOk && viOk;
+        detail = { mode, chosenCn, chosenVi, cnOk, viOk, expectedCn: word.cn, expectedPy, expectedVi: word.vi, passed };
       } else {
         const chosenVi = (state.reviewMcChoice || {})[`${lessonId}_${cn}`] || "";
         const viOk = chosenVi === word.vi;
@@ -5747,6 +5911,7 @@
     function clearReviewCardResult(lessonId, cn, mode) {
       if (state.reviewCardResults) delete state.reviewCardResults[`${lessonId}_${mode}_${cn}`];
       if (state.reviewMcChoice) delete state.reviewMcChoice[`${lessonId}_${cn}`];
+      if (state.reviewCnChoice) delete state.reviewCnChoice[`${lessonId}_${cn}`];
       saveState();
       renderVocabReview();
     }
@@ -5759,7 +5924,7 @@
       if (state.reviewCardResults) {
         for (const k of Object.keys(state.reviewCardResults)) {
           if (k.startsWith(`${lesson.id}_`)) {
-            const cn = k.replace(new RegExp(`^${lesson.id}_(vi_to_cn_py|cn_to_py_mc)_`), "");
+            const cn = k.replace(new RegExp(`^${lesson.id}_(vi_to_cn_py|cn_to_py_mc|listen_to_mc)_`), "");
             if (partFilter === "all" || wordSet.has(cn)) {
               delete state.reviewCardResults[k];
             }
@@ -5772,6 +5937,16 @@
             const cn = k.slice(`${lesson.id}_`.length);
             if (partFilter === "all" || wordSet.has(cn)) {
               delete state.reviewMcChoice[k];
+            }
+          }
+        }
+      }
+      if (state.reviewCnChoice) {
+        for (const k of Object.keys(state.reviewCnChoice)) {
+          if (k.startsWith(`${lesson.id}_`)) {
+            const cn = k.slice(`${lesson.id}_`.length);
+            if (partFilter === "all" || wordSet.has(cn)) {
+              delete state.reviewCnChoice[k];
             }
           }
         }
@@ -5824,6 +5999,16 @@
         const mcOpts = [card.vi, ...distractors].sort((a, b) => a.localeCompare(b));
         const chosenVi = (state.reviewMcChoice || {})[`${lesson.id}_${card.cn}`] || "";
 
+        // Deterministic 4-option Chinese choices for mode listen_to_mc
+        const cnPool = allWords.filter((x) => x.cn && x.cn !== card.cn);
+        const cnDistractors = [];
+        for (let k = 0; k < cnPool.length && cnDistractors.length < 3; k++) {
+          const pick = cnPool[(idx * 5 + k + 1) % cnPool.length];
+          if (pick && pick.cn !== card.cn && !cnDistractors.includes(pick.cn)) cnDistractors.push(pick.cn);
+        }
+        const cnOpts = [card.cn, ...cnDistractors].sort((a, b) => a.localeCompare(b, "zh-CN"));
+        const chosenCn = (state.reviewCnChoice || {})[`${lesson.id}_${card.cn}`] || "";
+
         cardHtml = `
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-6 border-2 ${res ? (res.passed ? "border-emerald-400" : "border-amber-400") : "border-red-200 dark:border-slate-700"} shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
@@ -5857,6 +6042,60 @@
                 <div class="p-3 rounded-xl ${res.passed ? "bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200" : "bg-amber-50 dark:bg-amber-950/30 border border-amber-200"} space-y-1 text-xs">
                   <div>Chữ Hán: ${res.cnOk ? '<b class="text-emerald-700">✓ Đúng</b>' : `<b class="text-red-600">✗ Sai</b> → Đáp án: <span class="font-cn font-black text-base">${escapeHtml(res.expectedCn)}</span>`}</div>
                   <div>Pinyin: ${res.pyOk ? '<b class="text-emerald-700">✓ Đúng</b>' : `<b class="text-red-600">✗ Sai</b> → Đáp án: <b>${escapeHtml(res.expectedPy)}</b>`}</div>
+                </div>
+              ` : ""}
+            ` : mode === "listen_to_mc" ? `
+              <div class="text-center py-3 space-y-2.5">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Nghe phát âm — Chọn Chữ Hán &amp; Nghĩa tiếng Việt</div>
+                <div>
+                  <button type="button" onclick="speakChinese('${escCn}')" class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-red-700 hover:bg-red-800 active:scale-[0.98] text-white text-sm sm:text-base font-extrabold shadow-md transition">
+                    <span>🔊</span><span>Nghe từ</span>
+                  </button>
+                </div>
+                ${res ? `
+                  <div class="pt-1 flex flex-wrap items-center justify-center gap-2">
+                    <span class="font-cn text-2xl sm:text-3xl font-black text-red-800 dark:text-amber-300">${escapeHtml(card.cn)}</span>
+                    <span class="text-sm font-bold text-slate-500 dark:text-slate-300">(${escapeHtml(expectedPy)})</span>
+                  </div>
+                ` : `<p class="text-[11px] text-slate-400">Bấm nút loa để nghe lại nhiều lần trước khi chọn đáp án.</p>`}
+              </div>
+              <div>
+                <div class="text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">1. Trắc nghiệm chọn Chữ Hán</div>
+                <div class="grid grid-cols-2 gap-2">
+                  ${cnOpts.map((opt) => {
+                    const escOpt = escapeHtml(opt).replace(/'/g, "\'");
+                    let cls = "bg-stone-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-red-400 text-slate-900 dark:text-slate-100";
+                    if (res) {
+                      if (opt === card.cn) cls = "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-800 dark:text-emerald-300";
+                      else if (chosenCn === opt) cls = "bg-red-50 dark:bg-red-950/40 border-red-500 text-red-700 dark:text-red-300";
+                    } else if (chosenCn === opt) {
+                      cls = "bg-red-50 dark:bg-red-950/40 border-red-600 text-red-800 dark:text-amber-300";
+                    }
+                    return `<button type="button" onclick="selectReviewCnOption(${lesson.id}, '${escCn}', '${escOpt}')" class="px-3 py-3 rounded-xl border font-cn text-xl sm:text-2xl font-bold text-center transition ${cls}">${escapeHtml(opt)}</button>`;
+                  }).join("")}
+                </div>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">2. Trắc nghiệm chọn nghĩa tiếng Việt</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${mcOpts.map((opt) => {
+                    const escOpt = escapeHtml(opt).replace(/'/g, "\'");
+                    let cls = "bg-stone-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-red-400";
+                    if (res) {
+                      if (opt === card.vi) cls = "bg-emerald-50 border-emerald-500 text-emerald-800 font-bold";
+                      else if (chosenVi === opt) cls = "bg-red-50 border-red-500 text-red-700";
+                    } else if (chosenVi === opt) {
+                      cls = "bg-red-50 dark:bg-red-950/40 border-red-600 text-red-800 dark:text-amber-300 font-bold";
+                    }
+                    return `<button type="button" onclick="selectReviewMcOption(${lesson.id}, '${escCn}', '${escOpt}')" class="text-left px-3 py-2.5 rounded-xl border text-xs transition ${cls}">${escapeHtml(opt)}</button>`;
+                  }).join("")}
+                </div>
+              </div>
+              ${res ? `
+                <div class="p-3 rounded-xl ${res.passed ? "bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200" : "bg-amber-50 dark:bg-amber-950/30 border border-amber-200"} space-y-1 text-xs">
+                  <div>Chữ Hán: ${res.cnOk ? '<b class="text-emerald-700">✓ Đúng</b>' : `<b class="text-red-600">✗ Sai</b> → Đáp án: <span class="font-cn font-black text-base">${escapeHtml(res.expectedCn)}</span>`}</div>
+                  <div>Pinyin: <b>${escapeHtml(res.expectedPy)}</b></div>
+                  <div>Nghĩa: ${res.viOk ? '<b class="text-emerald-700">✓ Đúng</b>' : `<b class="text-red-600">✗ Sai</b> → Đáp án: <b>${escapeHtml(res.expectedVi)}</b>`}</div>
                 </div>
               ` : ""}
             ` : `
@@ -5916,6 +6155,7 @@
             <div class="flex flex-wrap items-center gap-1.5">
               <button type="button" onclick="setReviewMode('vi_to_cn_py')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${mode === "vi_to_cn_py" ? "bg-red-700 text-white shadow-sm" : "bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"}">🇻🇳 Nghĩa → Hán &amp; Pinyin</button>
               <button type="button" onclick="setReviewMode('cn_to_py_mc')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${mode === "cn_to_py_mc" ? "bg-red-700 text-white shadow-sm" : "bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"}">🀄 Hán → Pinyin &amp; Trắc nghiệm</button>
+              <button type="button" onclick="setReviewMode('listen_to_mc')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${mode === "listen_to_mc" ? "bg-red-700 text-white shadow-sm" : "bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"}">🎧 Nghe → Nghĩa &amp; Hán tự</button>
               <button type="button" onclick="resetReviewRound(${lesson.id})" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">🔄 Làm lại lượt mới</button>
             </div>
           </div>
@@ -6179,7 +6419,7 @@
 
             ${partTracks.length ? `
               <div class="${mode === "dictation" && listenLimitMode === "unlimited" ? "p-2 rounded-xl bg-amber-50/70 dark:bg-slate-800/70 border border-amber-200/70 dark:border-slate-700" : "hidden"}">
-                <audio id="tr-part-aud-${lesson.id}-${block.kind}-0" data-sync-rate="true" ${mode === "dictation" && listenLimitMode === "unlimited" ? "controls" : ""} preload="metadata" src="${partTracks[0].playUrl}" onloadedmetadata="this.playbackRate = Number(state.speechRate) || 0.92" onplay="this.playbackRate = Number(state.speechRate) || 0.92" class="w-full h-8"></audio>
+                <audio id="tr-part-aud-${lesson.id}-${block.kind}-0" data-sync-rate="true" ${mode === "dictation" && listenLimitMode === "unlimited" ? "controls controlsList=\"nodownload noplaybackrate\"" : ""} preload="metadata" src="${partTracks[0].playUrl}" onloadedmetadata="this.playbackRate = Number(state.speechRate) || 0.92" onplay="this.playbackRate = Number(state.speechRate) || 0.92" class="w-full h-8"></audio>
               </div>
             ` : ""}
 
@@ -6333,14 +6573,14 @@
 
       if (isCorrect) {
         item.correctCount += 1;
-        if (item.correctCount >= 3) {
+        if (item.correctCount >= 2) {
           item.resolved = true;
-          showToast("🎉 Xuất sắc! Bạn đã làm đúng đủ 3/3 lần — câu này đã được gỡ khỏi Error Log.");
+          showToast("🎉 Xuất sắc! Bạn đã làm đúng đủ 2/2 lần — câu này đã được gỡ khỏi Error Log.");
         } else {
-          showToast(`✓ Chính xác! Tiến độ: ${item.correctCount}/3 lần (còn ${3 - item.correctCount} lần đúng nữa để gỡ khỏi Error Log).`);
+          showToast(`✓ Chính xác! Tiến độ: ${item.correctCount}/2 lần (còn ${2 - item.correctCount} lần đúng nữa để gỡ khỏi Error Log).`);
         }
       } else {
-        showToast(`Chưa đúng! Tiến độ vẫn là ${item.correctCount}/3 lần — hãy thử lại nhé.`);
+        showToast(`Chưa đúng! Tiến độ vẫn là ${item.correctCount}/2 lần — hãy thử lại nhé.`);
       }
       saveState();
       renderErrorLog();
@@ -6817,7 +7057,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="font-extrabold text-sm text-red-800 dark:text-amber-300">🐞 Error Log — Lỗi sai Bài ${curLesson.id}</h3>
-              <p class="text-xs text-slate-500">Mỗi câu sai từ <b>Phiếu bài tập</b>, <b>Dịch &amp; Nghe viết</b> và <b>Bài tập cô giao</b> sẽ nằm tại đây cho đến khi bạn <b>làm đúng đủ 3 lần</b> thì tự động biến mất.</p>
+              <p class="text-xs text-slate-500">Mỗi câu sai từ <b>Phiếu bài tập</b>, <b>Dịch &amp; Nghe viết</b> và <b>Bài tập cô giao</b> sẽ nằm tại đây cho đến khi bạn <b>làm đúng đủ 2 lần</b> thì tự động biến mất.</p>
             </div>
             <button type="button" onclick="openAiSettingsModal()" class="px-3 py-1.5 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-800 dark:text-purple-200 hover:bg-purple-200 text-xs font-extrabold shrink-0">⚙️ Cài đặt AI</button>
           </div>
@@ -6835,7 +7075,7 @@
 
         ${visibleLogs.length === 0 ? `
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-8 border border-slate-200 dark:border-slate-800 text-center text-xs text-slate-400">
-            Chưa có lỗi sai nào cần ôn trong mục này. Các câu làm đúng đủ <b>3/3 lần</b> sẽ tự động được gỡ khỏi Error Log!
+            Chưa có lỗi sai nào cần ôn trong mục này. Các câu làm đúng đủ <b>2/2 lần</b> sẽ tự động được gỡ khỏi Error Log!
           </div>
         ` : `
           <div class="space-y-3">
@@ -6851,7 +7091,7 @@
                       <span class="px-2 py-0.5 rounded-lg bg-stone-100 dark:bg-slate-800 text-[11px] font-extrabold">Bài ${item.lessonId}</span>
                       <span class="px-2 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300 text-[11px] font-bold">${escapeHtml(item.sourceType || "Phiếu bài tập")}</span>
                       <span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold ${correctCount > 0 ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300" : "bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300"}">
-                        ✓ Đúng: ${correctCount}/3 lần
+                        ✓ Đúng: ${correctCount}/2 lần
                       </span>
                     </div>
                     <span class="text-[11px] text-red-600 dark:text-red-400 font-semibold">Lỗi ban đầu: ${escapeHtml(item.wrongAns)}</span>
@@ -7332,7 +7572,7 @@ ${lessonHomeworks.length === 0 ? `
               ${a.sourceType !== "embedded" ? `<button type="button" onclick="deleteAudioTrack('${a.id}')" class="px-2.5 py-1.5 rounded-xl bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300 text-xs font-bold">Xóa</button>` : ""}
             </div>
           </div>
-          <audio data-sync-rate="true" controls preload="none" src="${a.playUrl}" onloadedmetadata="this.playbackRate = Number(state.speechRate) || 0.92" onplay="this.playbackRate = Number(state.speechRate) || 0.92" class="w-full h-9"></audio>
+          <audio data-sync-rate="true" controls controlsList="nodownload noplaybackrate" preload="none" src="${a.playUrl}" onloadedmetadata="this.playbackRate = Number(state.speechRate) || 0.92" onplay="this.playbackRate = Number(state.speechRate) || 0.92" class="w-full h-9"></audio>
         </div>
       `;
       }).join("");
