@@ -6075,10 +6075,64 @@
       `;
     }
 
+    function findErrorLogAudioMatch(item) {
+      if (!item || typeof audioTracks === "undefined" || !Array.isArray(audioTracks)) return null;
+      const lid = Number(item.lessonId);
+      const pk = item.partKind;
+      const lIdx = item.lineIdx;
+      if (!lid || !pk) return null;
+      const sentTrack = audioTracks.find((t) =>
+        Number(t.lessonId) === lid &&
+        t.partKind === pk &&
+        t.lineIdx !== null && t.lineIdx !== undefined &&
+        Number(t.lineIdx) === Number(lIdx)
+      );
+      if (sentTrack) return { kind: "sentence", track: sentTrack, seg: null };
+      const partTrack = audioTracks.find((t) =>
+        Number(t.lessonId) === lid &&
+        t.partKind === pk &&
+        (t.lineIdx === null || t.lineIdx === undefined)
+      );
+      if (partTrack) {
+        const seg = (typeof LINE_AUDIO_SEGMENTS !== "undefined" && lIdx !== null && lIdx !== undefined)
+          ? LINE_AUDIO_SEGMENTS[`${lid}_${pk}_${lIdx}`]
+          : null;
+        return { kind: "part", track: partTrack, seg };
+      }
+      return null;
+    }
+
+    function playErrorLogAudio(errId) {
+      const item = (state.errorLog || []).find((e) => e.id === errId);
+      if (!item) return;
+      const match = findErrorLogAudioMatch(item);
+      if (match && match.kind === "sentence" && typeof playTrackDirect === "function") {
+        playTrackDirect(match.track.id);
+        return;
+      }
+      if (match && match.kind === "part") {
+        const elId = "err-audio-player";
+        let audEl = document.getElementById(elId);
+        if (audEl && audEl.getAttribute("src") !== match.track.playUrl) {
+          audEl.setAttribute("src", match.track.playUrl);
+        }
+        if (match.seg && typeof playAudioSegment === "function") {
+          playAudioSegment(elId, match.track.id, match.seg[0], match.seg[1]);
+          return;
+        }
+        if (typeof playInlineAudioEl === "function") {
+          playInlineAudioEl(elId, match.track.id);
+          return;
+        }
+      }
+      const fallbackText = item.cnPrompt || item.correctAns || "";
+      if (fallbackText && typeof speakChinese === "function") speakChinese(fallbackText);
+    }
+
     function retryErrorLogItem(errId, chosen) {
       if (!Array.isArray(state.errorLog)) return;
       const item = state.errorLog.find((e) => e.id === errId);
-      if (!item || item.resolved || (item.retryCount || 0) >= 2) return;
+      if (!item || item.resolved) return;
 
       let answerVal = chosen;
       if (item.type === "typing" && chosen === "__FROM_INPUT__") {
@@ -6091,6 +6145,7 @@
       }
 
       item.retryCount = (item.retryCount || 0) + 1;
+      item.correctCount = Number(item.correctCount || 0);
       item.retryHistory = item.retryHistory || [];
       item.retryHistory.push(answerVal);
 
@@ -6099,12 +6154,15 @@
         : answerVal === item.correctAns;
 
       if (isCorrect) {
-        item.resolved = true;
-        showToast("✓ Tuyệt vời! Bạn đã sửa đúng lỗi sai này.");
-      } else if (item.retryCount >= 2) {
-        showToast("Đã hết 2 lượt làm lại cho câu này.");
+        item.correctCount += 1;
+        if (item.correctCount >= 3) {
+          item.resolved = true;
+          showToast("🎉 Xuất sắc! Bạn đã làm đúng đủ 3/3 lần — câu này đã được gỡ khỏi Error Log.");
+        } else {
+          showToast(`✓ Chính xác! Tiến độ: ${item.correctCount}/3 lần (còn ${3 - item.correctCount} lần đúng nữa để gỡ khỏi Error Log).`);
+        }
       } else {
-        showToast(`Chưa đúng! Bạn còn ${2 - item.retryCount} lượt làm lại.`);
+        showToast(`Chưa đúng! Tiến độ vẫn là ${item.correctCount}/3 lần — hãy thử lại nhé.`);
       }
       saveState();
       renderErrorLog();
@@ -6225,16 +6283,16 @@
     function renderErrorLog() {
       const container = document.getElementById("lesson-errorlog-container");
       const badge = document.getElementById("errorlog-badge-count");
-      const logs = Array.isArray(state.errorLog) ? state.errorLog : [];
-      const unresolvedCount = logs.filter((e) => !e.resolved).length;
+      const allLogs = Array.isArray(state.errorLog) ? state.errorLog : [];
+      const activeLogs = allLogs.filter((e) => !e.resolved && Number(e.correctCount || 0) < 3);
       if (badge) {
-        badge.textContent = unresolvedCount;
-        badge.classList.toggle("hidden", unresolvedCount === 0);
+        badge.textContent = activeLogs.length;
+        badge.classList.toggle("hidden", activeLogs.length === 0);
       }
       if (!container) return;
 
       const filter = state.errorLogFilter || "all";
-      const visibleLogs = logs.filter((item) => {
+      const visibleLogs = activeLogs.filter((item) => {
         if (filter === "homework") return item.category === "homework";
         if (filter === "worksheet") return item.category !== "homework" && item.type !== "typing";
         if (filter === "translate") return item.category !== "homework" && item.type === "typing";
@@ -6242,20 +6300,20 @@
       });
 
       container.innerHTML = `
+        <audio id="err-audio-player" data-sync-rate="true" preload="metadata" class="hidden"></audio>
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="font-extrabold text-sm text-red-800 dark:text-amber-300">🐞 Error Log — Tổng hợp lỗi sai</h3>
-              <p class="text-xs text-slate-500">Mỗi câu sai từ <b>Phiếu bài tập</b>, <b>Dịch &amp; Nghe viết</b> và <b>Bài tập cô giao</b> được lưu tại đây và cho phép <b>làm lại tối đa 2 lần</b>.</p>
+              <p class="text-xs text-slate-500">Mỗi câu sai từ <b>Phiếu bài tập</b>, <b>Dịch &amp; Nghe viết</b> và <b>Bài tập cô giao</b> sẽ nằm tại đây cho đến khi bạn <b>làm đúng đủ 3 lần</b> thì tự động biến mất.</p>
             </div>
-            ${logs.some((e) => e.resolved) ? `<button type="button" onclick="clearResolvedErrors()" class="px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200">🧹 Xóa câu đã sửa đúng</button>` : ""}
           </div>
           <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
             ${[
-              { k: "all", l: `Tất cả (${logs.length})` },
-              { k: "worksheet", l: `✍️ Phiếu bài tập (${logs.filter((x) => x.category !== "homework" && x.type !== "typing").length})` },
-              { k: "translate", l: `🌐 Dịch & Nghe viết (${logs.filter((x) => x.category !== "homework" && x.type === "typing").length})` },
-              { k: "homework", l: `👩‍🏫 Bài tập cô giao (${logs.filter((x) => x.category === "homework").length})` }
+              { k: "all", l: `Tất cả (${activeLogs.length})` },
+              { k: "worksheet", l: `✍️ Phiếu bài tập (${activeLogs.filter((x) => x.category !== "homework" && x.type !== "typing").length})` },
+              { k: "translate", l: `🌐 Dịch & Nghe viết (${activeLogs.filter((x) => x.category !== "homework" && x.type === "typing").length})` },
+              { k: "homework", l: `👩‍🏫 Bài tập cô giao (${activeLogs.filter((x) => x.category === "homework").length})` }
             ].map((t) => `
               <button type="button" onclick="setErrorLogFilter('${t.k}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${filter === t.k ? "bg-red-700 text-white" : "bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"}">${t.l}</button>
             `).join("")}
@@ -6264,24 +6322,23 @@
 
         ${visibleLogs.length === 0 ? `
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-8 border border-slate-200 dark:border-slate-800 text-center text-xs text-slate-400">
-            Chưa có lỗi sai nào trong mục này. Khi bạn làm sai ở tab <b>✍️ Phiếu bài tập</b> hoặc <b>🌐 Dịch &amp; Nghe viết</b>, câu sai sẽ tự động xuất hiện ở đây!
+            Chưa có lỗi sai nào cần ôn trong mục này. Các câu làm đúng đủ <b>3/3 lần</b> sẽ tự động được gỡ khỏi Error Log!
           </div>
         ` : `
           <div class="space-y-3">
             ${visibleLogs.map((item) => {
-              const retriesLeft = Math.max(0, 2 - (item.retryCount || 0));
-              const locked = item.resolved || retriesLeft === 0;
+              const correctCount = Number(item.correctCount || 0);
               const lastTry = (item.retryHistory || []).slice(-1)[0];
               const isTyping = item.type === "typing";
-              const escCn = escapeHtml(item.cnPrompt || item.correctAns || "").replace(/'/g, "\\'");
+              const audioMatch = isTyping ? findErrorLogAudioMatch(item) : null;
               return `
-                <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border ${item.resolved ? "border-emerald-300 dark:border-emerald-800" : "border-red-200 dark:border-red-900/60"} shadow-sm space-y-2.5">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-red-200 dark:border-red-900/60 shadow-sm space-y-2.5">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2 flex-wrap">
                       <span class="px-2 py-0.5 rounded-lg bg-stone-100 dark:bg-slate-800 text-[11px] font-extrabold">Bài ${item.lessonId}</span>
                       <span class="px-2 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300 text-[11px] font-bold">${escapeHtml(item.sourceType || "Phiếu bài tập")}</span>
-                      <span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold ${item.resolved ? "bg-emerald-100 text-emerald-800" : retriesLeft === 0 ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-900"}">
-                        ${item.resolved ? "✓ Đã sửa đúng" : `Lượt làm lại: ${item.retryCount || 0}/2`}
+                      <span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold ${correctCount > 0 ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300" : "bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300"}">
+                        ✓ Đúng: ${correctCount}/3 lần
                       </span>
                     </div>
                     <span class="text-[11px] text-red-600 dark:text-red-400 font-semibold">Lỗi ban đầu: ${escapeHtml(item.wrongAns)}</span>
@@ -6289,29 +6346,23 @@
 
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <p class="font-semibold text-sm text-slate-900 dark:text-white">${escapeHtml(item.q)}</p>
-                    ${isTyping ? `<button type="button" onclick="speakChinese('${escCn}')" class="px-2.5 py-1 rounded-lg bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-amber-300 text-xs font-bold shrink-0">🔊 Nghe lại</button>` : ""}
+                    ${isTyping ? `<button type="button" onclick="playErrorLogAudio('${item.id}')" class="px-2.5 py-1 rounded-lg ${audioMatch ? "bg-emerald-600 hover:bg-emerald-700 text-white" : "bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-amber-300"} text-xs font-bold shrink-0">${audioMatch ? "🎧 Nghe MP3" : "🔊 Nghe lại"}</button>` : ""}
                   </div>
 
                   ${isTyping ? `
                     <div class="flex flex-col sm:flex-row gap-2">
-                      <input id="err-input-${item.id}" type="text" ${locked ? "disabled" : ""} value="${lastTry ? escapeHtml(lastTry) : ""}" placeholder="Gõ lại đáp án tiếng Trung..." class="flex-1 px-3 py-2 rounded-xl bg-stone-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-cn text-sm focus:outline-none focus:border-red-500" />
-                      <button type="button" ${locked ? "disabled" : ""} onclick="retryErrorLogItem('${item.id}', '__FROM_INPUT__')" class="px-4 py-2 rounded-xl bg-red-700 hover:bg-red-800 disabled:opacity-50 text-white text-xs font-bold shrink-0">✓ Sửa lại</button>
+                      <input id="err-input-${item.id}" type="text" value="" placeholder="Gõ lại đáp án tiếng Trung..." class="flex-1 px-3 py-2 rounded-xl bg-stone-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-cn text-sm focus:outline-none focus:border-red-500" />
+                      <button type="button" onclick="retryErrorLogItem('${item.id}', '__FROM_INPUT__')" class="px-4 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-bold shrink-0">✓ Kiểm tra</button>
                     </div>
-                    ${locked ? `<div class="text-xs px-3 py-2 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-300"><b>Đáp án chuẩn:</b> <span class="font-cn font-bold text-sm">${escapeHtml(item.correctAns)}</span> ${item.exp ? `· ${escapeHtml(item.exp)}` : ""}</div>` : ""}
                   ` : `
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                       ${(item.opts || []).map((opt) => {
-                        let cls = "bg-stone-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-red-400";
-                        if (locked) {
-                          if (opt === item.correctAns) cls = "bg-emerald-50 border-emerald-500 text-emerald-800 font-bold";
-                          else if (lastTry === opt) cls = "bg-red-50 border-red-500 text-red-700";
-                        } else if (lastTry === opt) {
-                          cls = "bg-red-50 border-red-400 text-red-700";
-                        }
-                        return `<button type="button" ${locked ? "disabled" : ""} onclick="retryErrorLogItem('${item.id}', '${escapeHtml(opt).replace(/'/g, "\\'")}')" class="text-left px-3 py-2 rounded-xl border text-xs font-cn transition ${cls}">${escapeHtml(opt)}</button>`;
+                        const cls = lastTry === opt && opt !== item.correctAns
+                          ? "bg-red-50 border-red-400 text-red-700"
+                          : "bg-stone-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-red-400";
+                        return `<button type="button" onclick="retryErrorLogItem('${item.id}', '${escapeHtml(opt).replace(/'/g, "\\'")}')" class="text-left px-3 py-2 rounded-xl border text-xs font-cn transition ${cls}">${escapeHtml(opt)}</button>`;
                       }).join("")}
                     </div>
-                    ${locked && item.exp ? `<div class="text-xs px-3 py-2 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 text-amber-900 dark:text-amber-300"><b>Giải thích:</b> ${escapeHtml(item.exp)}</div>` : ""}
                   `}
                 </div>
               `;
