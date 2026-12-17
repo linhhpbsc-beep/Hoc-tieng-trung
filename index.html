@@ -2329,6 +2329,94 @@
       captureHomeworkHtmlState(iframe, hwId, true);
     }
 
+    function saveHwResultText(hwId, val) {
+      if (!state.hwResultTexts || typeof state.hwResultTexts !== "object") state.hwResultTexts = {};
+      state.hwResultTexts[hwId] = val;
+      const hw = homeworkFiles.find((h) => h.id === hwId);
+      if (hw) state.hwResultTexts[getHwSyncKey(hw)] = val;
+      saveState();
+    }
+
+    function extractHomeworkHtmlResult(hwId) {
+      const hw = homeworkFiles.find((h) => h.id === hwId);
+      const box = document.getElementById(`hw-result-box-${hwId}`);
+      const iframe = document.getElementById(`hw-iframe-${hwId}`);
+      if (!hw || !box) return;
+      const lines = [`黄芳玲`, `Bài làm: ${hw.name}`, `Thời gian: ${new Date().toLocaleString("vi-VN")}`, ""];
+      let capturedCount = 0;
+      try {
+        if (iframe) {
+          const doc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
+          if (doc) {
+            const controls = doc.querySelectorAll("input, textarea, select");
+            controls.forEach((el, idx) => {
+              const type = (el.type || "").toLowerCase();
+              if (type === "button" || type === "submit" || type === "reset" || type === "file" || type === "password") return;
+              const label = el.getAttribute("aria-label") || el.getAttribute("placeholder") || el.name || el.id || `Câu ${idx + 1}`;
+              if (type === "checkbox" || type === "radio") {
+                if (el.checked) {
+                  lines.push(`- ${label}: ${el.value || "Đã chọn"}`);
+                  capturedCount++;
+                }
+              } else if (String(el.value || "").trim()) {
+                lines.push(`- ${label}: ${String(el.value).trim()}`);
+                capturedCount++;
+              }
+            });
+          }
+        }
+      } catch (e) {
+        console.warn("extractHomeworkHtmlResult error:", e);
+      }
+      if (capturedCount === 0) {
+        const snap = findHwHtmlSnapshot(hw);
+        if (snap && Array.isArray(snap.inputs)) {
+          snap.inputs.forEach((entry, idx) => {
+            if (entry.type === "checkbox" || entry.type === "radio") {
+              if (entry.checked) {
+                lines.push(`- ${entry.name || entry.id || `Câu ${idx + 1}`}: Đã chọn`);
+                capturedCount++;
+              }
+            } else if (String(entry.value || "").trim()) {
+              lines.push(`- ${entry.name || entry.id || `Câu ${idx + 1}`}: ${String(entry.value).trim()}`);
+              capturedCount++;
+            }
+          });
+        }
+      }
+      if (capturedCount === 0) {
+        lines.push("(Chưa có câu trả lời nào được điền trong file HTML — bạn có thể dán trực tiếp kết quả vào ô này.)");
+      }
+      const resultText = lines.join("\n");
+      box.value = resultText;
+      saveHwResultText(hwId, resultText);
+      showToast(capturedCount > 0 ? `✓ Đã trích xuất ${capturedCount} mục kết quả từ file HTML!` : "Chưa thấy ô nhập liệu có nội dung trong file HTML.");
+    }
+
+    async function copyHomeworkResultBox(hwId) {
+      const box = document.getElementById(`hw-result-box-${hwId}`);
+      if (!box) return;
+      const val = (box.value || "").trim();
+      if (!val) {
+        showToast("Ô kết quả đang trống. Hãy bấm 'Lấy kết quả' hoặc dán nội dung trước.");
+        return;
+      }
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          await navigator.clipboard.writeText(val);
+        } else {
+          box.focus();
+          box.select();
+          document.execCommand("copy");
+        }
+        showToast("📋 Đã sao chép kết quả bài làm HTML!");
+      } catch (e) {
+        box.focus();
+        box.select();
+        showToast("Đã chọn toàn bộ kết quả — hãy nhấn Ctrl+C để sao chép.");
+      }
+    }
+
     async function syncMissingHomeworksDown(remoteHomeworks) {
       const url = getSyncUrl();
       if (!url || !Array.isArray(remoteHomeworks) || !remoteHomeworks.length) return 0;
@@ -6331,20 +6419,20 @@ ${lessonHomeworks.length === 0 ? `
                   const b = badgeMap[hw.fileKind] || badgeMap.other;
                   return `
                     <div class="rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-stone-50 dark:bg-slate-800/40">
-                      <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700">
-                        <div class="flex items-center gap-2 min-w-0">
-                          <span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold shrink-0 ${b.cls}">${b.label}</span>
-                          <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(hw.name)}</span>
+                      <div class="flex flex-col gap-2 px-3 sm:px-3.5 py-2.5 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700">
+                        <div class="flex items-center gap-2 min-w-0 w-full">
+                          <span class="px-2 py-0.5 rounded-lg text-[10px] sm:text-[11px] font-extrabold shrink-0 ${b.cls}">${b.label}</span>
+                          <span class="text-xs font-bold text-slate-800 dark:text-slate-100 break-all sm:truncate flex-1 min-w-0">${escapeHtml(hw.name)}</span>
                         </div>
-                        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-                          <span class="px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">💾 Đã tự lưu</span>
+                        <div class="flex flex-wrap items-center gap-1.5 w-full">
+                          <span class="px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[10.5px] sm:text-[11px] font-bold whitespace-nowrap">💾 Đã tự lưu</span>
                           ${hw.driveId
-                            ? `<span class="px-2 py-0.5 rounded-lg bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 text-[11px] font-bold">☁️ Đã lên Drive</span>`
-                            : `<button type="button" onclick="retryUploadHomework('${hw.id}')" class="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[11px] font-bold hover:bg-amber-200 transition" title="Bấm để đẩy file này lên Google Drive">⏳ Chưa lên Drive (Đẩy ngay)</button>`}
-                          ${hw.fileKind === "html" ? `<button type="button" onclick="syncSingleHomeworkHtmlNow('${hw.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-xs font-bold hover:bg-emerald-200 transition" title="Lưu & đồng bộ kết quả đang làm trong file HTML sang các thiết bị khác">💾 Lưu &amp; Đồng bộ HTML</button>` : ""}
-                          <a href="${hw.previewUrl}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-stone-200 transition">↗ Mở tab mới</a>
-                          <a href="${hw.previewUrl}" download="${escapeHtml(hw.name)}" class="px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-stone-200 transition">⬇️ Tải về</a>
-                          <button type="button" onclick="deleteHomeworkFile('${hw.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300 text-xs font-bold">Xóa</button>
+                            ? `<span class="px-2 py-0.5 rounded-lg bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 text-[10.5px] sm:text-[11px] font-bold whitespace-nowrap">☁️ Đã lên Drive</span>`
+                            : `<button type="button" onclick="retryUploadHomework('${hw.id}')" class="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10.5px] sm:text-[11px] font-bold hover:bg-amber-200 transition whitespace-nowrap" title="Bấm để đẩy file này lên Google Drive">⏳ Chưa lên Drive</button>`}
+                          ${hw.fileKind === "html" ? `<button type="button" onclick="syncSingleHomeworkHtmlNow('${hw.id}')" class="px-2 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold hover:bg-emerald-200 transition whitespace-nowrap" title="Lưu & đồng bộ kết quả đang làm trong file HTML sang các thiết bị khác">💾 Lưu &amp; Đồng bộ</button>` : ""}
+                          <a href="${hw.previewUrl}" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg bg-stone-100 dark:bg-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-stone-200 transition whitespace-nowrap">↗ Mở tab mới</a>
+                          <a href="${hw.previewUrl}" download="${escapeHtml(hw.name)}" class="px-2 py-1 rounded-lg bg-stone-100 dark:bg-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-stone-200 transition whitespace-nowrap">⬇️ Tải về</a>
+                          <button type="button" onclick="deleteHomeworkFile('${hw.id}')" class="px-2 py-1 rounded-lg bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300 text-[11px] font-bold whitespace-nowrap">Xóa</button>
                         </div>
                       </div>
                       <div class="p-2">
@@ -6354,19 +6442,29 @@ ${lessonHomeworks.length === 0 ? `
                           <iframe src="${hw.previewUrl}" class="w-full h-[70vh] rounded-xl bg-white border border-slate-200 dark:border-slate-700" title="${escapeHtml(hw.name)}"></iframe>
                         ` : hw.fileKind === "html" ? `
                           <iframe id="hw-iframe-${hw.id}" onload="attachHomeworkHtmlSync(this, '${hw.id}')" src="${hw.previewUrl}" sandbox="allow-scripts allow-same-origin allow-forms" class="w-full h-[72vh] rounded-xl bg-white border border-slate-200 dark:border-slate-700" title="${escapeHtml(hw.name)}"></iframe>
+                          <div class="mt-2 p-2.5 sm:p-3 rounded-xl bg-sky-50/70 dark:bg-slate-900/70 border border-sky-200/80 dark:border-slate-700 space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                              <span class="text-[11px] font-extrabold text-sky-900 dark:text-sky-300">📋 Box sao chép kết quả HTML</span>
+                              <div class="flex flex-wrap items-center gap-1.5">
+                                <button type="button" onclick="extractHomeworkHtmlResult('${hw.id}')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-sky-200 dark:border-slate-600 text-sky-800 dark:text-sky-300 text-[11px] font-bold hover:bg-sky-50 transition">🔄 Lấy kết quả</button>
+                                <button type="button" onclick="copyHomeworkResultBox('${hw.id}')" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold transition">📋 Sao chép kết quả</button>
+                              </div>
+                            </div>
+                            <textarea id="hw-result-box-${hw.id}" rows="3" oninput="saveHwResultText('${hw.id}', this.value)" placeholder="Bấm '🔄 Lấy kết quả' để gom toàn bộ đáp án từ file HTML, hoặc dán kết quả của bạn vào đây rồi bấm '📋 Sao chép kết quả'..." class="w-full px-2.5 py-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs font-cn focus:outline-none focus:border-sky-500">${escapeHtml((state.hwResultTexts && (state.hwResultTexts[getHwSyncKey(hw)] || state.hwResultTexts[hw.id])) || "")}</textarea>
+                          </div>
                         ` : `
                           <p class="p-4 text-xs text-slate-500 text-center">Bấm "Mở tab mới" để xem tệp này.</p>
                         `}
                       </div>
                       <div class="px-3.5 pb-3.5 pt-1 border-t border-slate-200/70 dark:border-slate-700/70 bg-amber-50/40 dark:bg-slate-900/50 space-y-1.5">
-                        <div class="flex items-center justify-between gap-2">
-                          <label class="text-xs font-extrabold text-amber-900 dark:text-amber-300">✍️ Ghi chú / Bài làm cho file: ${escapeHtml(hw.name)}</label>
-                          <span id="hw-note-saved-${hw.id}" class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">💾 Tự động lưu khi gõ</span>
+                        <div class="flex flex-wrap items-center justify-between gap-1.5">
+                          <label class="text-xs font-extrabold text-amber-900 dark:text-amber-300 break-words">✍️ Ghi chú / Bài làm cho file: ${escapeHtml(hw.name)}</label>
+                          <span id="hw-note-saved-${hw.id}" class="text-[10.5px] sm:text-[11px] font-bold text-emerald-700 dark:text-emerald-300 shrink-0">💾 Tự động lưu khi gõ</span>
                         </div>
                         <textarea rows="3" oninput="saveTeacherFileNote('${hw.id}', this.value); updateTextareaStats(this, 'hw-note-stats-${hw.id}')" onkeyup="updateTextareaStats(this, 'hw-note-stats-${hw.id}')" onmouseup="updateTextareaStats(this, 'hw-note-stats-${hw.id}')" onselect="updateTextareaStats(this, 'hw-note-stats-${hw.id}')" placeholder="Gõ đáp án hoặc ghi chú riêng cho file ${escapeHtml(hw.name)} tại đây (tự động lưu)..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-cn focus:outline-none focus:ring-2 focus:ring-red-500">${escapeHtml((state.teacherFileNotes && state.teacherFileNotes[hw.id]) || "")}</textarea>
                         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                           <span id="hw-note-stats-${hw.id}" class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Tổng: ${countWordsAndHanzi((state.teacherFileNotes && state.teacherFileNotes[hw.id]) || "").hanzi} chữ Hán (${((state.teacherFileNotes && state.teacherFileNotes[hw.id]) || "").length} ký tự) | Bôi đen: 0</span>
-                          <div class="flex items-center gap-1.5">
+                          <div class="flex flex-wrap items-center gap-1.5">
                             <button type="button" onclick="exportTeacherHwNote('${hw.id}', '${escapeHtml(hw.name).replace(/'/g, "\\'")}', 'copy')" class="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold">📋 Copy ảnh</button>
                             <button type="button" onclick="exportTeacherHwNote('${hw.id}', '${escapeHtml(hw.name).replace(/'/g, "\\'")}', 'png')" class="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 text-[11px] font-bold">🖼️ Xuất Ảnh</button>
                             <button type="button" onclick="exportTeacherHwNote('${hw.id}', '${escapeHtml(hw.name).replace(/'/g, "\\'")}', 'pdf')" class="px-2.5 py-1 rounded-lg bg-blue-100 dark:bg-blue-950/60 text-blue-900 dark:text-blue-300 text-[11px] font-bold">📄 Xuất PDF</button>
