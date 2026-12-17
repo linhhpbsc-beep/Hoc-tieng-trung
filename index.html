@@ -7129,6 +7129,68 @@
       `;
     }
 
+      const HW_TRACKER_ITEMS = [
+        { key: "vocab", icon: "📚", label: "Học từ" },
+        { key: "speaking", icon: "🎙️", label: "Luyện nói" },
+        { key: "html_hw", icon: "💻", label: "Làm bài HTML" },
+        { key: "web_review", icon: "🌐", label: "Ôn bài web tự học" },
+        { key: "hsk4", icon: "📘", label: "HSK 4" },
+        { key: "hskk", icon: "🗣️", label: "HSKK" }
+      ];
+
+      function ensureHwTrackerState(lid) {
+        if (!state.hwActivityTracker || typeof state.hwActivityTracker !== "object") {
+          state.hwActivityTracker = {};
+        }
+        const k = String(lid);
+        if (!state.hwActivityTracker[k] || typeof state.hwActivityTracker[k] !== "object") {
+          state.hwActivityTracker[k] = {};
+        }
+        return state.hwActivityTracker[k];
+      }
+
+      function formatHwTrackerTime(ts) {
+        if (!ts) return "";
+        const d = new Date(ts);
+        if (isNaN(d.getTime())) return "";
+        const pad = (n) => String(n).padStart(2, "0");
+        return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      function toggleHwTrackerItem(lid, key) {
+        const rec = ensureHwTrackerState(lid);
+        const cur = rec[key] || {};
+        if (cur.done) {
+          rec[key] = { ...cur, done: false, completedAt: null };
+        } else {
+          rec[key] = { ...cur, done: true, completedAt: Date.now() };
+          if (typeof recordStudyActivity === "function") recordStudyActivity("homework");
+        }
+        saveState();
+        renderWorksheet();
+      }
+
+      function updateHwTrackerMinutes(lid, key, val) {
+        const rec = ensureHwTrackerState(lid);
+        const cur = rec[key] || {};
+        const mins = Math.max(0, parseInt(val, 10) || 0);
+        rec[key] = { ...cur, minutes: mins };
+        saveState();
+        const totalEl = document.getElementById(`hw-tracker-total-mins-${lid}`);
+        if (totalEl) {
+          const totalMins = HW_TRACKER_ITEMS.reduce((sum, it) => sum + (Number((rec[it.key] || {}).minutes) || 0), 0);
+          totalEl.textContent = `${totalMins} phút`;
+        }
+      }
+
+      function resetHwTracker(lid) {
+        if (!confirmDeleteAction(`Bạn có chắc chắn muốn đặt lại checklist hoạt động của Bài ${lid} không?`)) return;
+        if (state.hwActivityTracker) delete state.hwActivityTracker[String(lid)];
+        saveState();
+        renderWorksheet();
+        showToast(`Đã đặt lại checklist Bài ${lid}.`);
+      }
+
     function renderWorksheet() {
       const container = document.getElementById("lesson-worksheet-container");
       if (!container) return;
@@ -7181,6 +7243,75 @@
             </div>
 
             
+
+            ${(() => {
+              const rec = ensureHwTrackerState(lesson.id);
+              const doneItems = HW_TRACKER_ITEMS.filter((it) => rec[it.key] && rec[it.key].done);
+              const missingItems = HW_TRACKER_ITEMS.filter((it) => !(rec[it.key] && rec[it.key].done));
+              const pct = Math.round((doneItems.length / HW_TRACKER_ITEMS.length) * 100);
+              const allDone = doneItems.length === HW_TRACKER_ITEMS.length;
+              const totalMins = HW_TRACKER_ITEMS.reduce((sum, it) => sum + (Number((rec[it.key] || {}).minutes) || 0), 0);
+              const lastDoneTs = doneItems.reduce((mx, it) => Math.max(mx, Number((rec[it.key] || {}).completedAt) || 0), 0);
+              return `
+                <div class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-emerald-50/60 via-white to-amber-50/50 dark:from-slate-800 dark:via-slate-900 dark:to-slate-800/80 border ${allDone ? "border-emerald-300 dark:border-emerald-700" : "border-amber-200 dark:border-slate-700"} space-y-3">
+                  <div class="flex flex-wrap items-start justify-between gap-2">
+                    <div class="space-y-0.5 min-w-0">
+                      <h4 class="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white flex items-center gap-1.5">
+                        ✅ Theo dõi hoạt động hoàn thành (Bài ${lesson.id})
+                      </h4>
+                      <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                        Tích vào từng mục đã làm để lưu <b>thời điểm hoàn thành</b>, nhập số phút và kiểm tra đã đủ 6 hoạt động chưa.
+                      </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                      <span class="px-2.5 py-1 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-extrabold text-slate-700 dark:text-slate-200">
+                        ⏱️ Tổng: <span id="hw-tracker-total-mins-${lesson.id}">${totalMins} phút</span>
+                      </span>
+                      <button type="button" onclick="resetHwTracker(${lesson.id})" class="px-2.5 py-1 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 text-slate-600 dark:text-slate-300 text-[11px] font-bold" title="Đặt lại checklist Bài ${lesson.id}">↺ Đặt lại</button>
+                    </div>
+                  </div>
+
+                  <div class="space-y-1.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span class="font-extrabold ${allDone ? "text-emerald-700 dark:text-emerald-300" : "text-amber-800 dark:text-amber-300"}">
+                        ${allDone
+                          ? `🎉 Đã hoàn thành đủ ${doneItems.length}/${HW_TRACKER_ITEMS.length} hoạt động!${lastDoneTs ? ` (Xong lúc ${formatHwTrackerTime(lastDoneTs)})` : ""}`
+                          : `⏳ Chưa đủ (${doneItems.length}/${HW_TRACKER_ITEMS.length} — ${pct}%) · Còn thiếu: ${missingItems.map((m) => m.label).join(", ")}`}
+                      </span>
+                    </div>
+                    <div class="w-full h-2.5 rounded-full bg-slate-200/80 dark:bg-slate-700 overflow-hidden">
+                      <div class="h-full rounded-full transition-all duration-300 ${allDone ? "bg-emerald-500" : "bg-amber-500"}" style="width: ${pct}%"></div>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                    ${HW_TRACKER_ITEMS.map((it) => {
+                      const st = rec[it.key] || {};
+                      const checked = Boolean(st.done);
+                      const timeStr = checked ? formatHwTrackerTime(st.completedAt) : "";
+                      const minsVal = st.minutes ? String(st.minutes) : "";
+                      return `
+                        <div class="p-2.5 rounded-xl border transition ${checked ? "bg-emerald-50/90 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-700" : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700"} space-y-1.5">
+                          <div class="flex items-center justify-between gap-2">
+                            <label class="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
+                              <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleHwTrackerItem(${lesson.id}, '${it.key}')" class="w-4 h-4 rounded accent-emerald-600 cursor-pointer shrink-0" />
+                              <span class="text-xs font-extrabold ${checked ? "text-emerald-900 dark:text-emerald-200" : "text-slate-800 dark:text-slate-100"} truncate">${it.icon} ${it.label}</span>
+                            </label>
+                            <div class="flex items-center gap-1 shrink-0">
+                              <input type="number" min="0" max="999" value="${minsVal}" placeholder="phút" oninput="updateHwTrackerMinutes(${lesson.id}, '${it.key}', this.value)" class="w-14 px-1.5 py-0.5 rounded-lg bg-stone-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-right text-slate-700 dark:text-slate-200 focus:outline-none focus:border-emerald-500" />
+                              <span class="text-[10px] text-slate-400 font-semibold">p</span>
+                            </div>
+                          </div>
+                          <div class="text-[10.5px] ${checked ? "text-emerald-700 dark:text-emerald-300 font-semibold" : "text-slate-400 italic"} pl-6">
+                            ${checked ? `✓ Hoàn thành: ${timeStr || "Đã tích"}` : "Chưa thực hiện"}
+                          </div>
+                        </div>
+                      `;
+                    }).join("")}
+                  </div>
+                </div>
+              `;
+            })()}
 
             <div class="p-3.5 rounded-2xl bg-gradient-to-br from-red-50/70 to-amber-50/70 dark:from-slate-800 dark:to-slate-800/70 border border-red-200/70 dark:border-slate-700 space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
