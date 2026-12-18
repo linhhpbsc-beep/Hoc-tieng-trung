@@ -2578,6 +2578,13 @@
         const nowIso = state.localUpdatedAt || new Date().toISOString();
         const payload = { ...state, localUpdatedAt: nowIso };
         const bodyStr = JSON.stringify({ updatedAt: nowIso, data: payload });
+        window._lastSyncBodyLen = bodyStr.length;
+        window._lastSyncTopKeys = Object.entries(payload)
+          .map(([k, v]) => [k, JSON.stringify(v || "").length])
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 3)
+          .map(([k, n]) => `${k}: ${n.toLocaleString("vi-VN")}`)
+          .join(", ");
         const sizeWarn = bodyStr.length > 45000
           ? ` — ⚠️ JSON lớn (${bodyStr.length.toLocaleString("vi-VN")} ký tự), lưu ý giới hạn 50.000 ký tự/ô Google Sheet`
           : "";
@@ -2586,6 +2593,7 @@
         }
         const res = await fetch(url, {
           method: "POST",
+          redirect: "follow",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: bodyStr
         });
@@ -2628,8 +2636,10 @@
         console.warn("Cloud push error:", e);
         if (!silent) {
           const detail = (e && e.message) ? e.message : String(e);
-          updateSyncStatusUI(`⚠️ Đẩy lên thất bại: ${detail}`);
-          showToast(`⚠️ Lỗi đồng bộ: ${detail.slice(0, 90)}`);
+          const sz = window._lastSyncBodyLen ? ` · JSON: ${window._lastSyncBodyLen.toLocaleString("vi-VN")} ký tự` : "";
+          const top = window._lastSyncTopKeys ? ` · Lớn nhất: [${window._lastSyncTopKeys}]` : "";
+          updateSyncStatusUI(`⚠️ Đẩy lên thất bại: ${detail}${sz}${top}`);
+          showToast(`⚠️ Lỗi đồng bộ: ${detail.slice(0, 60)}${sz}`);
         }
         return false;
       } finally {
@@ -6371,6 +6381,18 @@
       if (limitMode === "limit2") renderTranslate();
     }
 
+    function autoGrowTextarea(el) {
+      if (!el) return;
+      el.style.height = "auto";
+      const minH = Number(el.dataset.minHeight || 64);
+      el.style.height = `${Math.max(el.scrollHeight, minH)}px`;
+    }
+
+    function autoGrowAllVisible(rootEl) {
+      const scope = rootEl || document;
+      scope.querySelectorAll('textarea[data-autogrow="true"]').forEach(autoGrowTextarea);
+    }
+
     function renderTranslate() {
       const container = document.getElementById("lesson-translate-container");
       if (!container) return;
@@ -6502,8 +6524,8 @@
 
                     ${hintOpen && line.py ? `<div class="text-xs text-amber-700 dark:text-amber-400 font-semibold">Pinyin: ${escapeHtml(line.py)}</div>` : ""}
 
-                    <div class="flex flex-col sm:flex-row gap-2">
-                      <input id="tr-input-${key}" type="text" value="${escapeHtml(val)}" oninput="if(!state.translateAnswers) state.translateAnswers={}; state.translateAnswers['${key}']=this.value;" placeholder="Gõ câu tiếng Trung..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-cn text-sm focus:outline-none focus:border-red-500" />
+                    <div class="flex flex-col sm:flex-row sm:items-start gap-2">
+                      <textarea id="tr-input-${key}" rows="2" data-autogrow="true" data-min-height="68" oninput="autoGrowTextarea(this); if(!state.translateAnswers) state.translateAnswers={}; state.translateAnswers['${key}']=this.value;" placeholder="Gõ câu tiếng Trung..." class="w-full sm:flex-1 min-h-[68px] px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-cn text-sm sm:text-base leading-relaxed resize-y focus:outline-none focus:border-red-500">${escapeHtml(val)}</textarea>
                       <button type="button" onclick="checkTranslateSentence(${lesson.id}, ${block._idx}, ${lIdx}, '${mode}')" class="px-4 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-bold shrink-0">✓ Kiểm tra</button>
                     </div>
 
@@ -6525,6 +6547,7 @@
           </div>
         `; }).join("")}
       `;
+      setTimeout(() => autoGrowAllVisible(container), 0);
     }
 
     function findErrorLogAudioMatch(item) {
@@ -7141,9 +7164,9 @@
                   </div>
 
                   ${isTyping ? `
-                    <div class="flex flex-col sm:flex-row gap-2">
-                      <input id="err-input-${item.id}" type="text" value="${escapeHtml(lastTry !== undefined ? String(lastTry) : (item.wrongAns || ""))}" oninput="const _it=(state.errorLog||[]).find(e=>e.id==='${item.id}'); if(_it) _it.draftAns=this.value;" placeholder="Gõ lại hoặc sửa trực tiếp trên câu sai cũ..." class="flex-1 px-3 py-2 rounded-xl bg-stone-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-cn text-sm focus:outline-none focus:border-red-500" />
-                      <button type="button" onclick="retryErrorLogItem('${item.id}', '__FROM_INPUT__')" class="px-4 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-bold shrink-0">✓ Kiểm tra</button>
+                    <div class="flex flex-col sm:flex-row sm:items-start gap-2">
+                      <textarea id="err-input-${item.id}" rows="2" data-autogrow="true" data-min-height="68" oninput="autoGrowTextarea(this); const _it=(state.errorLog||[]).find(e=>e.id==='${item.id}'); if(_it) _it.draftAns=this.value;" placeholder="Gõ lại hoặc sửa trực tiếp trên câu sai cũ..." class="w-full sm:flex-1 min-h-[68px] px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-cn text-sm sm:text-base leading-relaxed resize-y focus:outline-none focus:border-red-500">${escapeHtml(lastTry !== undefined ? String(lastTry) : (item.wrongAns || ""))}</textarea>
+                      <button type="button" onclick="retryErrorLogItem('${item.id}', '__FROM_INPUT__')" class="px-4 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-bold shrink-0">✓ Kiểm tra</button>
                     </div>
                   ` : `
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
@@ -7162,6 +7185,7 @@
           </div>
         `}
       `;
+      setTimeout(() => autoGrowAllVisible(container), 0);
     }
 
       const HW_TRACKER_ITEMS = [
@@ -7491,7 +7515,7 @@ ${lessonHomeworks.length === 0 ? `
                           <label class="text-xs font-extrabold text-amber-900 dark:text-amber-300 break-words">✍️ Ghi chú / Bài làm cho file: ${escapeHtml(hw.name)}</label>
                           <span id="hw-note-saved-${hw.id}" class="text-[10.5px] sm:text-[11px] font-bold text-emerald-700 dark:text-emerald-300 shrink-0">💾 Tự động lưu khi gõ</span>
                         </div>
-                        <textarea rows="3" oninput="saveTeacherFileNote('${hw.id}', this.value); updateTextareaStats(this, 'hw-note-stats-${hw.id}')" onkeyup="updateTextareaStats(this, 'hw-note-stats-${hw.id}')" onmouseup="updateTextareaStats(this, 'hw-note-stats-${hw.id}')" onselect="updateTextareaStats(this, 'hw-note-stats-${hw.id}')" placeholder="Gõ đáp án hoặc ghi chú riêng cho file ${escapeHtml(hw.name)} tại đây (tự động lưu)..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-cn focus:outline-none focus:ring-2 focus:ring-red-500">${escapeHtml((state.teacherFileNotes && state.teacherFileNotes[hw.id]) || "")}</textarea>
+                        <textarea rows="8" data-autogrow="true" data-min-height="190" oninput="autoGrowTextarea(this); saveTeacherFileNote('${hw.id}', this.value); updateTextareaStats(this, 'hw-note-stats-${hw.id}')" onkeyup="updateTextareaStats(this, 'hw-note-stats-${hw.id}')" onmouseup="updateTextareaStats(this, 'hw-note-stats-${hw.id}')" onselect="updateTextareaStats(this, 'hw-note-stats-${hw.id}')" placeholder="Gõ đáp án hoặc ghi chú riêng cho file ${escapeHtml(hw.name)} tại đây (tự động lưu)..." class="w-full min-h-[190px] sm:min-h-[220px] px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-cn leading-relaxed resize-y focus:outline-none focus:ring-2 focus:ring-red-500">${escapeHtml((state.teacherFileNotes && state.teacherFileNotes[hw.id]) || "")}</textarea>
                         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                           <span id="hw-note-stats-${hw.id}" class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Tổng: ${countWordsAndHanzi((state.teacherFileNotes && state.teacherFileNotes[hw.id]) || "").hanzi} chữ Hán (${((state.teacherFileNotes && state.teacherFileNotes[hw.id]) || "").length} ký tự) | Bôi đen: 0</span>
                           <div class="flex flex-wrap items-center gap-1.5">
@@ -7524,6 +7548,7 @@ ${lessonHomeworks.length === 0 ? `
           </div>
         `;
         container.innerHTML = tabBar + hwHtml;
+        setTimeout(() => autoGrowAllVisible(container), 0);
         return;
       }
 
