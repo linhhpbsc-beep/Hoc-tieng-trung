@@ -77,51 +77,27 @@
 </head>
 <body class="bg-stone-100 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-amber-200 selection:text-red-900">
   <div id="app" class="min-h-screen flex flex-col">
-    <!-- HEADER (Gọn trên mobile, đầy đủ trên desktop) -->
-    <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 shadow-sm w-full">
-      <div class="max-w-[1440px] mx-auto px-2 sm:px-4 py-2 sm:py-3 flex items-center justify-between gap-1.5 sm:gap-3 relative">
+    <!-- HEADER (Tự động co giãn phù hợp mọi màn hình: Mobile / Tablet / Laptop / Desktop) -->
+    <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 shadow-sm w-full overflow-x-clip">
+      <!-- Hàng 1: Logo + Thanh công cụ -->
+      <div class="max-w-[1440px] w-full mx-auto px-2.5 sm:px-4 py-2 sm:py-2.5 flex flex-wrap items-center justify-between gap-2 relative box-border">
         <!-- Brand -->
-        <button type="button" onclick="switchMainTab('home')" class="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1 lg:flex-initial text-left group">
-          <div class="w-[30px] h-[30px] sm:w-11 sm:h-11 rounded-lg sm:rounded-2xl bg-gradient-to-br from-red-800 via-red-700 to-amber-600 text-white flex items-center justify-center font-cn font-black text-[16px] sm:text-2xl shadow-md shrink-0 group-hover:scale-105 transition">
+        <button type="button" onclick="switchMainTab('home')" class="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1 sm:flex-initial text-left group">
+          <div class="w-[30px] h-[30px] sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-gradient-to-br from-red-800 via-red-700 to-amber-600 text-white flex items-center justify-center font-cn font-black text-[16px] sm:text-xl shadow-md shrink-0 group-hover:scale-105 transition">
             汉
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 sm:gap-2">
-              <h1 class="font-black text-[13px] sm:text-lg tracking-tight text-slate-900 dark:text-white truncate">
+              <h1 class="font-black text-[13px] sm:text-base lg:text-lg tracking-tight text-slate-900 dark:text-white truncate">
                 Chinese Mastery Hub
               </h1>
-              <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-extrabold uppercase rounded-full bg-amber-100 text-amber-900 dark:bg-amber-950/70 dark:text-amber-300 border border-amber-200 dark:border-amber-900 shrink-0">
+              <span class="hidden md:inline-block px-2 py-0.5 text-[10px] font-extrabold uppercase rounded-full bg-amber-100 text-amber-900 dark:bg-amber-950/70 dark:text-amber-300 border border-amber-200 dark:border-amber-900 shrink-0 whitespace-nowrap">
                 Học Tiếng Trung
               </span>
             </div>
             <p class="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400 truncate">Tổng hợp · Msutong · HSK 3.0 · Công sở</p>
           </div>
         </button>
-
-        <!-- Main Navigation (Desktop) -->
-        <nav class="hidden lg:flex items-center gap-1 bg-stone-100 dark:bg-slate-800/90 p-1 rounded-2xl border border-slate-200/70 dark:border-slate-700">
-          <button type="button" data-main-tab="home" class="main-tab-btn px-3 py-2 rounded-xl text-xs font-bold transition bg-red-700 text-white shadow-sm">
-            🏠 Tổng quan
-          </button>
-          <button type="button" data-main-tab="textbook" class="main-tab-btn px-3 py-2 rounded-xl text-xs font-bold transition text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-700">
-            📚 Msutong Trung cấp
-          </button>
-          <button type="button" data-main-tab="hsk" class="main-tab-btn px-3 py-2 rounded-xl text-xs font-bold transition text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-700">
-            🎯 HSK 3.0
-          </button>
-          <button type="button" data-main-tab="shadowing" class="main-tab-btn px-3 py-2 rounded-xl text-xs font-bold transition text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-700">
-            🎙️ Shadowing
-          </button>
-          <button type="button" data-main-tab="business" class="main-tab-btn px-3 py-2 rounded-xl text-xs font-bold transition text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-700">
-            💼 Công sở
-          </button>
-          <button type="button" data-main-tab="notebook" class="main-tab-btn px-3 py-2 rounded-xl text-xs font-bold transition text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-700">
-            🔖 Sổ từ
-          </button>
-          <button type="button" data-main-tab="audio" class="main-tab-btn px-3 py-2 rounded-xl text-xs font-bold transition text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-700">
-            🎧 Kho MP3
-          </button>
-        </nav>
 
         <!-- Mobile Icon Controls (< sm): Mỗi cấu phần 1 biểu tượng + thanh rơi riêng -->
         <div class="flex sm:hidden items-center gap-[4px] shrink-0">
@@ -187,37 +163,64 @@
           </div>
         </div>
 
-        <!-- Desktop Controls (>= sm): Giữ nguyên thanh ngang đầy đủ -->
-        <div class="hidden sm:flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <div class="flex items-center bg-stone-100 dark:bg-slate-800 p-0.5 rounded-xl border border-slate-200/70 dark:border-slate-700" title="Chỉnh cỡ chữ">
+        <!-- Tablet & Desktop Controls (>= sm): Tự xuống dòng gọn nếu màn hình hẹp, không bao giờ tràn cạnh -->
+        <div class="hidden sm:flex flex-wrap items-center justify-end gap-1.5 min-w-0">
+          <div class="flex items-center bg-stone-100 dark:bg-slate-800 p-0.5 rounded-xl border border-slate-200/70 dark:border-slate-700 shrink-0" title="Chỉnh cỡ chữ">
             <button type="button" onclick="setFontScale('normal')" data-fscale="normal" class="fscale-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 dark:text-slate-300 transition">A-</button>
             <button type="button" onclick="setFontScale('large')" data-fscale="large" class="fscale-btn px-2 py-1 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-red-700 dark:text-amber-300 shadow-sm transition">A</button>
             <button type="button" onclick="setFontScale('xlarge')" data-fscale="xlarge" class="fscale-btn px-2 py-1 rounded-lg text-sm font-bold text-slate-600 dark:text-slate-300 transition">A+</button>
           </div>
-          <span id="autosave-status-pill" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 text-[11px] font-bold text-emerald-700 dark:text-emerald-300" title="Tự động lưu Flashcard, Từ tự học & Phiếu bài tập">
+          <span id="autosave-status-pill" class="hidden xl:inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 whitespace-nowrap shrink-0" title="Tự động lưu Flashcard, Từ tự học & Phiếu bài tập">
             💾 Đã tự lưu
           </span>
-          <button id="open-sync-modal-btn" type="button" onclick="openSyncModal()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:border-emerald-500 transition flex items-center gap-1" title="Đồng bộ dữ liệu học tập qua Google Sheets">
+          <button id="open-sync-modal-btn" type="button" onclick="openSyncModal()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:border-emerald-500 transition flex items-center gap-1 whitespace-nowrap shrink-0" title="Đồng bộ dữ liệu học tập qua Google Sheets">
             ☁️ <span>Đồng bộ</span>
           </button>
-          <div class="flex items-center gap-1 bg-stone-100 dark:bg-slate-800 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs">
-            <span class="text-slate-500 font-medium">Tốc độ:</span>
+          <div class="flex items-center gap-1 bg-stone-100 dark:bg-slate-800 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs whitespace-nowrap shrink-0">
+            <span class="text-slate-500 font-medium hidden md:inline">Tốc độ:</span>
             <select id="speech-rate-select" class="bg-transparent font-bold text-red-700 dark:text-amber-400 focus:outline-none">
               <option value="0.75">0.75x</option>
               <option value="0.92" selected>1.0x</option>
               <option value="1.15">1.2x</option>
             </select>
           </div>
-          <button id="toggle-pinyin-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-red-500 transition">
+          <button id="toggle-pinyin-btn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-red-500 transition whitespace-nowrap shrink-0">
             Pinyin: BẬT
           </button>
-          <button id="toggle-vi-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-red-500 transition">
+          <button id="toggle-vi-btn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-red-500 transition whitespace-nowrap shrink-0">
             Dịch: BẬT
           </button>
-          <button id="toggle-theme-btn" type="button" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs hover:border-red-500 transition" title="Đổi giao diện Sáng/Tối">
+          <button id="toggle-theme-btn" type="button" class="p-1.5 sm:p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs hover:border-red-500 transition shrink-0" title="Đổi giao diện Sáng/Tối">
             🌓
           </button>
         </div>
+      </div>
+
+      <!-- Hàng 2: Thanh điều hướng chính (Desktop >= lg) — tách riêng dòng để hiện trọn vẹn 100% trên mọi cỡ laptop & màn hình -->
+      <div class="hidden lg:block border-t border-slate-100 dark:border-slate-800/80 bg-stone-50/70 dark:bg-slate-900/70">
+        <nav class="max-w-[1440px] w-full mx-auto px-4 py-1.5 flex flex-wrap items-center justify-center gap-1.5 box-border">
+          <button type="button" data-main-tab="home" class="main-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap bg-red-700 text-white shadow-sm">
+            🏠 Tổng quan
+          </button>
+          <button type="button" data-main-tab="textbook" class="main-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-700">
+            📚 Msutong Trung cấp
+          </button>
+          <button type="button" data-main-tab="hsk" class="main-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-700">
+            🎯 HSK 3.0
+          </button>
+          <button type="button" data-main-tab="shadowing" class="main-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-700">
+            🎙️ Shadowing
+          </button>
+          <button type="button" data-main-tab="business" class="main-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-700">
+            💼 Công sở
+          </button>
+          <button type="button" data-main-tab="notebook" class="main-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-700">
+            🔖 Sổ từ
+          </button>
+          <button type="button" data-main-tab="audio" class="main-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-700">
+            🎧 Kho MP3
+          </button>
+        </nav>
       </div>
     </header>
 
@@ -6870,11 +6873,61 @@
         lines.push(`**2. Giải thích sẵn có:** ${ctx.baseExp}`);
       }
 
-      // Match grammar points from current lesson
+      // Analyze grammar & sentence structure specifically of THIS sentence
+      const targetSent = String(ctx.correctAns || ctx.question || "").trim();
       const fullText = `${ctx.question || ""} ${ctx.correctAns || ""} ${ctx.userAns || ""}`;
-      if (lesson && Array.isArray(lesson.grammar) && lesson.grammar.length) {
-        const gPts = lesson.grammar.slice(0, 2).map((g) => `• ${g.point}: ${g.explain}`).join("\n");
-        lines.push(`**3. Ngữ pháp liên quan (Bài ${lesson.id}):**\n${gPts}`);
+      const sentPatterns = [];
+      const rules = [
+        { re: /把.+/, label: "Câu chữ 把", formula: "Chủ ngữ + 把 + Tân ngữ + Động từ + Thành phần khác", note: "Nhấn mạnh việc tác động/xử lý làm thay đổi trạng thái hoặc vị trí của đối tượng." },
+        { re: /被/, label: "Câu bị động chữ 被", formula: "Đối tượng chịu tác động + 被 + (Tác nhân) + Động từ + ...", note: "Diễn đạt ý bị động, thường gắn với kết quả hoặc sự việc không mong muốn." },
+        { re: /越来越/, label: "越来越 + Tính từ / Động từ tâm lý", formula: "Chủ ngữ + 越来越 + Adj/V", note: "Biểu thị mức độ tăng dần theo thời gian (càng ngày càng...)." },
+        { re: /越.+越/, label: "越 A 越 B", formula: "Chủ ngữ + 越 + A + 越 + B", note: "Biểu thị sự biến đổi tỷ lệ thuận (càng... càng...)." },
+        { re: /一边.+一边/, label: "一边……一边……", formula: "Chủ ngữ + 一边 + V1 + 一边 + V2", note: "Hai hành động xảy ra đồng thời (vừa... vừa...)." },
+        { re: /(不但|不仅).+(而且|还|也)/, label: "不但/不仅……而且/还……", formula: "不但/不仅 + A，而且/还 + B", note: "Quan hệ tăng tiến (không những... mà còn...)." },
+        { re: /因为.+所以/, label: "因为……所以……", formula: "因为 + Nguyên nhân，所以 + Kết quả", note: "Cấu trúc nhân quả." },
+        { re: /虽然.+(但是|可是)/, label: "虽然……但是/可是……", formula: "虽然 + Mệnh đề 1，但是/可是 + Mệnh đề 2", note: "Cấu trúc tương phản (tuy... nhưng...)." },
+        { re: /(如果|要是).+就/, label: "如果/要是……就……", formula: "如果/要是 + Giả thiết，就 + Kết quả", note: "Câu điều kiện giả thiết (nếu... thì...)." },
+        { re: /只要.+就/, label: "只要……就……", formula: "只要 + Điều kiện đủ，就 + Kết quả", note: "Chỉ cần... là/thì..." },
+        { re: /只有.+才/, label: "只有……才……", formula: "只有 + Điều kiện cần，才 + Kết quả", note: "Chỉ có... mới..." },
+        { re: /除了.+(以外|之外)/, label: "除了……以外/之外", formula: "除了 + A + 以外，还/也/都 + B", note: "Loại trừ hoặc bổ sung ngoài đối tượng A." },
+        { re: /是.+的/, label: "Cấu trúc nhấn mạnh 是……的", formula: "Chủ ngữ + 是 + (thời gian/nơi chốn/cách thức) + Động từ + 的", note: "Nhấn mạnh chi tiết (khi nào, ở đâu, bằng cách nào) của sự việc đã xảy ra." },
+        { re: /比/, label: "Câu so sánh chữ 比", formula: "A + 比 + B + Tính từ / (một số V)", note: "So sánh hơn giữa A và B; lưu ý không dùng 很 trước tính từ." },
+        { re: /得不得了/, label: "A + 得不得了", formula: "Tính từ/V tâm lý + 得不得了", note: "Nhấn mạnh mức độ cực kỳ, vô cùng." },
+        { re: /对.+来说/, label: "对……来说", formula: "对 + Đối tượng + 来说，...", note: "Nêu góc nhìn/nhận định (đối với... mà nói)." },
+        { re: /关于/, label: "Giới từ 关于", formula: "关于 + Chủ đề，...", note: "Đưa ra chủ đề/phạm vi đề cập (về việc...)." },
+        { re: /为了/, label: "为了……", formula: "为了 + Mục đích，Hành động", note: "Chỉ mục đích (để/vì mục đích...)." },
+        { re: /(快要|就要|要).+了/, label: "快要/就要……了", formula: "Chủ ngữ + 快要/就要 + V/Adj + 了", note: "Sự việc sắp sửa xảy ra." },
+        { re: /正在|在.+呢/, label: "Đang diễn ra (在/正在……呢)", formula: "Chủ ngữ + (正)在 + V + O + (呢)", note: "Diễn tả hành động đang xảy ra tại thời điểm nói." },
+        { re: /有点儿/, label: "有点儿 + Tính từ", formula: "有点儿 + Adj (thường mang nghĩa không hài lòng)", note: "Mức độ hơi/có chút (đứng trước tính từ)." },
+        { re: /一点儿/, label: "一点儿", formula: "Adj + 一点儿 / 一点儿 + Danh từ", note: "Một chút (đứng sau tính từ để so sánh, hoặc trước danh từ)." },
+        { re: /过/, label: "Trợ từ động thái 过", formula: "Chủ ngữ + V + 过 + (O)", note: "Nhấn mạnh kinh nghiệm từng trải qua trong quá khứ." },
+        { re: /着/, label: "Trợ từ động thái 着", formula: "V + 着", note: "Biểu thị trạng thái đang duy trì hoặc động tác kèm theo." },
+        { re: /得/, label: "Bổ ngữ trình độ / khả năng với 得", formula: "V + 得 + Tính từ/Cụm đánh giá", note: "Đánh giá mức độ, kết quả hoặc khả năng thực hiện động tác." },
+        { re: /了/, label: "Trợ từ 了", formula: "V + 了 + O  hoặc  Cuối câu + 了", note: "Chỉ hành động đã hoàn thành hoặc sự thay đổi trạng thái." },
+        { re: /应该|可以|会|能|需要|必须/, label: "Động từ năng nguyện", formula: "Chủ ngữ + Động từ năng nguyện + V", note: "Biểu đạt khả năng, sự cần thiết, lời khuyên hoặc phán đoán." },
+        { re: /吗[？?]?$|吧[？?]?$|呢[？?]?$/, label: "Trợ từ ngữ khí cuối câu", formula: "Câu trần thuật + 吗/吧/呢", note: "吗: hỏi có/không · 吧: gợi ý/suy đoán · 呢: hỏi lại/nhấn mạnh trạng thái." }
+      ];
+      for (const r of rules) {
+        if (r.re.test(targetSent)) {
+          sentPatterns.push(`• **${r.label}** — Cấu trúc: \`${r.formula}\`\n  ${r.note}`);
+          if (sentPatterns.length >= 3) break;
+        }
+      }
+      // Also include any lesson grammar point ONLY if its Chinese keyword actually appears in targetSent
+      if (lesson && Array.isArray(lesson.grammar) && sentPatterns.length < 3) {
+        for (const g of lesson.grammar) {
+          const cnKeys = (String(g.point || "").match(/[\u4e00-\u9fff]{1,}/g) || []).filter((w) => w.length >= 1);
+          if (cnKeys.length && cnKeys.some((kw) => targetSent.includes(kw))) {
+            const line = `• **${g.point}**: ${g.explain}`;
+            if (!sentPatterns.some((s) => s.includes(g.point))) sentPatterns.push(line);
+            if (sentPatterns.length >= 3) break;
+          }
+        }
+      }
+      if (sentPatterns.length) {
+        lines.push(`**2. Cấu trúc câu & ngữ pháp nổi trội của câu này:**\n${sentPatterns.join("\n")}`);
+      } else if (targetSent) {
+        lines.push(`**2. Cấu trúc câu:** Câu trần thuật cơ bản **Chủ ngữ + (Trạng ngữ thời gian/địa điểm) + Vị ngữ + (Tân ngữ)** — chú ý trật tự từ và đúng chữ Hán.`);
       }
 
       // Match vocab/collocations present in target answer or question
@@ -6882,12 +6935,12 @@
         const hits = lesson.vocab.filter((v) => v.cn && fullText.includes(v.cn)).slice(0, 4);
         if (hits.length) {
           const vText = hits.map((v) => `• ${v.cn} (${v.py}): ${v.vi}${v.colloc ? ` — cụm từ: ${v.colloc}` : ""}`).join("\n");
-          lines.push(`**4. Từ vựng & cụm từ tự nhiên trong câu:**\n${vText}`);
+          lines.push(`**3. Từ vựng & cụm từ xuất hiện trong câu:**\n${vText}`);
         }
       }
 
       if (ctx.pinyin) lines.push(`• Pinyin tham khảo: ${ctx.pinyin}`);
-      lines.push("\n💡 *Đây là phân tích nhanh offline. Nhấn **⚙️ Cài đặt AI** để nhập Gemini API Key và xem AI giải thích sâu về ngữ pháp, cấu trúc câu & văn phong Trung Quốc tự nhiên.*");
+      lines.push("\n💡 *Đây là phân tích nhanh offline bám sát đúng câu này. Nhấn **⚙️ Cài đặt AI** để nhập Gemini API Key và xem phân tích sâu hơn.*");
       return lines.join("\n");
     }
 
@@ -6963,11 +7016,12 @@
         ctx.isCorrect === true ? "- Kết quả chấm: ĐÚNG" : (ctx.isCorrect === false ? "- Kết quả chấm: SAI / CHƯA KHỚP HOÀN TOÀN" : ""),
         ctx.baseExp ? `- Ghi chú sách/hệ thống: ${ctx.baseExp}` : "",
         "",
+        "YÊU CẦU QUAN TRỌNG: KHÔNG liệt kê hay tóm tắt ngữ pháp chung của bài học. CHỈ tập trung phân tích ngữ pháp của CHÍNH CÂU NÀY.",
         "Trình bày gọn gàng theo 4 ý (không dài dòng):",
         "**1. Nhận xét đúng/sai:** Chỉ rõ điểm đúng hoặc lỗi sai cụ thể giữa bài làm và đáp án chuẩn.",
-        "**2. Ngữ pháp & cấu trúc câu:** Phân tích trật tự từ, hư từ, bổ ngữ, hoặc cấu trúc ngữ pháp trọng điểm.",
-        "**3. Từ vựng & văn phong Trung Quốc:** Giải thích cách kết hợp từ (collocation) và cách người Trung Quốc nói tự nhiên hơn (nếu có).",
-        "**4. Gợi ý ghi nhớ:** 1 mẹo ngắn hoặc 1 câu ví dụ tương tự."
+        "**2. Cấu trúc câu sử dụng:** Viết rõ công thức/mẫu câu mà chính câu này đang dùng (ví dụ: Chủ ngữ + 把 + Tân ngữ + Động từ + Kết quả) và chỉ ra từng thành phần trong câu.",
+        "**3. Điểm ngữ pháp nổi trội của câu:** Phân tích trọng tâm ngữ pháp xuất hiện ngay trong câu này (hư từ, bổ ngữ, liên từ, trật tự từ, cách dùng đặc biệt).",
+        "**4. Văn phong & mẹo nhớ:** Giải thích cách kết hợp từ tự nhiên như người Trung Quốc và cho 1 câu ví dụ ngắn cùng cấu trúc."
       ].filter(Boolean).join("\n");
 
       try {
