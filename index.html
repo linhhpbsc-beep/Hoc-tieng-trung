@@ -598,14 +598,14 @@
   </div>
 
   <!-- MODAL FLASHCARD -->
-  <div id="flashcard-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-slate-700 shadow-2xl space-y-4">
+  <div id="flashcard-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-[calc(100vw-20px)] sm:max-w-md max-h-[94dvh] overflow-y-auto overscroll-contain rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-slate-200 dark:border-slate-700 shadow-2xl space-y-2.5 sm:space-y-3 box-border">
       <div class="flex items-center justify-between gap-2">
         <span id="fc-counter" class="text-xs font-extrabold text-red-700 dark:text-amber-400">Thẻ 1 / 10</span>
-        <button id="close-fc-btn" type="button" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold shrink-0">✕</button>
+        <button id="close-fc-btn" type="button" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold shrink-0 flex items-center justify-center">✕</button>
       </div>
-      <div class="space-y-2">
-        <select id="fc-part-filter" onchange="setFlashcardPartFilter(this.value)" class="w-full px-3 py-2 rounded-xl text-xs font-bold bg-stone-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 focus:outline-none">
+      <div class="space-y-1.5">
+        <select id="fc-part-filter" onchange="setFlashcardPartFilter(this.value)" class="w-full px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 focus:outline-none">
           <option value="all">Nguồn: Cả 3 phần Từ vựng</option>
           <option value="new">Nguồn: 1. Từ vựng mới</option>
           <option value="supp">Nguồn: 2. Từ vựng bổ sung</option>
@@ -616,33 +616,35 @@
           <button id="fc-mode-vi-btn" type="button" onclick="setFlashcardMode('vi_first')" class="px-2.5 py-2 rounded-xl text-[11px] font-bold transition bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">🇻🇳 Nghĩa → Chữ Hán &amp; Pinyin</button>
         </div>
       </div>
-      <div id="fc-card-box" class="min-h-[220px] rounded-2xl bg-gradient-to-br from-stone-50 to-amber-50/70 dark:from-slate-800 dark:to-slate-800/80 border border-amber-200/80 dark:border-slate-700 p-6 flex flex-col items-center justify-center text-center cursor-pointer select-none active:scale-[0.99] transition">
+      <div id="fc-card-box" class="min-h-[150px] sm:min-h-[190px] rounded-2xl bg-gradient-to-br from-stone-50 to-amber-50/70 dark:from-slate-800 dark:to-slate-800/80 border border-amber-200/80 dark:border-slate-700 p-4 sm:p-5 flex flex-col items-center justify-center text-center cursor-pointer select-none active:scale-[0.99] transition">
         <div class="flex items-center justify-center gap-2.5 flex-wrap">
           <div id="fc-front-cn" class="font-cn text-4xl font-black text-slate-900 dark:text-white"></div>
           <button id="fc-speak-btn" type="button" onclick="event.stopPropagation(); speakCurrentFlashcard();" title="Nghe phát âm" aria-label="Nghe phát âm" class="w-9 h-9 rounded-full bg-red-100 dark:bg-red-950/70 hover:bg-red-200 dark:hover:bg-red-900 text-red-700 dark:text-amber-300 text-base flex items-center justify-center shadow-sm transition shrink-0">🔊</button>
+                    <a id="fc-hanzii-link" href="https://hanzii.net" target="_blank" rel="noopener" onclick="event.stopPropagation();" title="Tra thêm trên Hanzii" aria-label="Tra thêm trên Hanzii" class="w-9 h-9 rounded-full bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center text-base font-bold hover:bg-stone-200 dark:hover:bg-slate-700 transition shadow-sm shrink-0">↗</a>
         </div>
         <div id="fc-back-details" class="hidden mt-4 space-y-1.5">
           <div id="fc-back-cn-row" class="hidden flex items-center justify-center gap-2 flex-wrap">
             <span id="fc-back-cn" class="font-cn text-3xl font-black text-red-800 dark:text-amber-300"></span>
             <button id="fc-back-speak-btn" type="button" onclick="event.stopPropagation(); speakCurrentFlashcard();" title="Nghe phát âm" aria-label="Nghe phát âm" class="w-8 h-8 rounded-full bg-red-100 dark:bg-red-950/70 hover:bg-red-200 dark:hover:bg-red-900 text-red-700 dark:text-amber-300 text-sm flex items-center justify-center shadow-sm transition shrink-0">🔊</button>
+                      <a id="fc-back-hanzii-link" href="https://hanzii.net" target="_blank" rel="noopener" onclick="event.stopPropagation();" title="Tra thêm trên Hanzii" aria-label="Tra thêm trên Hanzii" class="w-8 h-8 rounded-full bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center text-sm font-bold hover:bg-stone-200 dark:hover:bg-slate-700 transition shadow-sm shrink-0">↗</a>
           </div>
           <div id="fc-back-py" class="text-sm font-bold text-amber-700 dark:text-amber-400"></div>
           <div id="fc-back-vi" class="text-sm font-semibold text-slate-700 dark:text-slate-200"></div>
           <div id="fc-back-ex" class="font-cn text-xs text-slate-500 dark:text-slate-400 mt-2"></div>
         </div>
-        <p id="fc-hint" class="text-[11px] text-slate-400 mt-4">Chạm vào thẻ để lật xem Pinyin &amp; Nghĩa</p>
+        <p id="fc-hint" class="text-[11px] text-slate-400 mt-2.5 sm:mt-3">Chạm vào thẻ để lật xem Pinyin &amp; Nghĩa</p>
       </div>
       <div class="flex items-center justify-between text-xs px-1">
         <span id="fc-mastery-stats" class="font-bold text-slate-500 dark:text-slate-400">Đã thuộc: 0 / 0</span>
         <span class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">💾 Tự lưu tiến độ</span>
       </div>
-      <div class="grid grid-cols-2 gap-2">
-        <button id="fc-mark-review-btn" type="button" onclick="markCurrentFlashcard('review')" class="py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs font-extrabold hover:bg-amber-100 transition">🔁 Cần ôn lại</button>
-        <button id="fc-mark-known-btn" type="button" onclick="markCurrentFlashcard('known')" class="py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-extrabold hover:bg-emerald-100 transition">✓ Đã thuộc</button>
+      <div class="grid grid-cols-2 gap-1.5 sm:gap-2">
+        <button id="fc-mark-review-btn" type="button" onclick="markCurrentFlashcard('review')" class="py-2 sm:py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs font-extrabold hover:bg-amber-100 transition">🔁 Cần ôn lại</button>
+        <button id="fc-mark-known-btn" type="button" onclick="markCurrentFlashcard('known')" class="py-2 sm:py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-extrabold hover:bg-emerald-100 transition">✓ Đã thuộc</button>
       </div>
-      <div class="grid grid-cols-2 gap-2">
-        <button id="fc-prev-btn" type="button" class="py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">← Trước</button>
-        <button id="fc-next-btn" type="button" class="py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Tiếp →</button>
+      <div class="grid grid-cols-2 gap-1.5 sm:gap-2">
+        <button id="fc-prev-btn" type="button" class="py-2 sm:py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">← Trước</button>
+        <button id="fc-next-btn" type="button" class="py-2 sm:py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Tiếp →</button>
       </div>
     </div>
   </div>
@@ -779,229 +781,1050 @@
 
     const VOCAB_PATTERNS = {
       "家常菜": [
-        { cn: "做几道家常菜", py: "zuò jǐ dào jiāchángcài", vi: "nấu vài món cơm nhà" },
-        { cn: "来几个家常菜", py: "lái jǐ ge jiāchángcài", vi: "gọi vài món cơm nhà" },
-        { cn: "地道的家常菜", py: "dìdao de jiāchángcài", vi: "món cơm nhà chuẩn vị" }
+        {
+          "cn": "做几道家常菜",
+          "py": "zuò jǐ dào jiāchángcài",
+          "vi": "nấu vài món cơm nhà"
+        },
+        {
+          "cn": "来几个家常菜",
+          "py": "lái jǐ ge jiāchángcài",
+          "vi": "gọi vài món cơm nhà"
+        },
+        {
+          "cn": "地道的家常菜",
+          "py": "dìdao de jiāchángcài",
+          "vi": "món cơm nhà chuẩn vị"
+        }
       ],
       "下厨": [
-        { cn: "亲自下厨 + 做饭", py: "qīnzì xiàchú zuòfàn", vi: "đích thân vào bếp nấu ăn" },
-        { cn: "很少下厨", py: "hěn shǎo xiàchú", vi: "ít khi vào bếp" },
-        { cn: "轮流下厨", py: "lúnliú xiàchú", vi: "thay phiên nhau nấu nướng" }
+        {
+          "cn": "亲自下厨 + 做饭",
+          "py": "qīnzì xiàchú zuòfàn",
+          "vi": "đích thân vào bếp nấu ăn"
+        },
+        {
+          "cn": "很少下厨",
+          "py": "hěn shǎo xiàchú",
+          "vi": "ít khi vào bếp"
+        },
+        {
+          "cn": "轮流下厨",
+          "py": "lúnliú xiàchú",
+          "vi": "thay phiên nhau nấu nướng"
+        }
       ],
       "拿手菜": [
-        { cn: "一道拿手菜", py: "yī dào náshǒucài", vi: "một món tủ" },
-        { cn: "最棒的拿手菜", py: "zuì bàng de náshǒucài", vi: "món sở trường ngon nhất" },
-        { cn: "露一手拿手菜", py: "lòu yī shǒu náshǒucài", vi: "trổ tài món tủ" }
+        {
+          "cn": "一道拿手菜",
+          "py": "yī dào náshǒucài",
+          "vi": "một món tủ"
+        },
+        {
+          "cn": "最棒的拿手菜",
+          "py": "zuì bàng de náshǒucài",
+          "vi": "món sở trường ngon nhất"
+        },
+        {
+          "cn": "露一手拿手菜",
+          "py": "lòu yī shǒu náshǒucài",
+          "vi": "trổ tài món tủ"
+        }
       ],
       "胃口": [
-        { cn: "胃口很好 / 没胃口", py: "wèikǒu hěn hǎo / méi wèikǒu", vi: "ăn ngon miệng / không có khẩu vị" },
-        { cn: "让人胃口大开", py: "ràng rén wèikǒu dàkāi", vi: "khiến người ta ăn ngon miệng hẳn lên" },
-        { cn: "合胃口", py: "hé wèikǒu", vi: "hợp khẩu vị" }
+        {
+          "cn": "胃口很好 / 没胃口",
+          "py": "wèikǒu hěn hǎo / méi wèikǒu",
+          "vi": "ăn ngon miệng / không có khẩu vị"
+        },
+        {
+          "cn": "让人胃口大开",
+          "py": "ràng rén wèikǒu dàkāi",
+          "vi": "khiến người ta ăn ngon miệng hẳn lên"
+        },
+        {
+          "cn": "合胃口",
+          "py": "hé wèikǒu",
+          "vi": "hợp khẩu vị"
+        }
       ],
       "口福": [
-        { cn: "有口福", py: "yǒu kǒufú", vi: "có lộc ăn" },
-        { cn: "大饱口福", py: "dà bǎo kǒufú", vi: "được một bữa no nê ngon miệng" },
-        { cn: "真有口福", py: "zhēn yǒu kǒufú", vi: "thật có lộc ăn" }
+        {
+          "cn": "有口福",
+          "py": "yǒu kǒufú",
+          "vi": "có lộc ăn"
+        },
+        {
+          "cn": "大饱口福",
+          "py": "dà bǎo kǒufú",
+          "vi": "được một bữa no nê ngon miệng"
+        },
+        {
+          "cn": "真有口福",
+          "py": "zhēn yǒu kǒufú",
+          "vi": "thật có lộc ăn"
+        }
       ],
       "羡慕": [
-        { cn: "真让人羡慕", py: "zhēn ràng rén xiànmù", vi: "thật khiến người ta ngưỡng mộ" },
-        { cn: "羡慕 + A + B", py: "xiànmù...", vi: "ngưỡng mộ ai về điều gì" },
-        { cn: "用羡慕的眼光看", py: "yòng xiànmù de yǎnguāng kàn", vi: "nhìn bằng ánh mắt ngưỡng mộ" }
+        {
+          "cn": "真让人羡慕",
+          "py": "zhēn ràng rén xiànmù",
+          "vi": "thật khiến người ta ngưỡng mộ"
+        },
+        {
+          "cn": "羡慕 + A + B",
+          "py": "xiànmù...",
+          "vi": "ngưỡng mộ ai về điều gì"
+        },
+        {
+          "cn": "用羡慕的眼光看",
+          "py": "yòng xiànmù de yǎnguāng kàn",
+          "vi": "nhìn bằng ánh mắt ngưỡng mộ"
+        }
       ],
       "传": [
-        { cn: "把……传到网上", py: "bǎ... chuán dào wǎngshàng", vi: "đăng tải cái gì lên mạng" },
-        { cn: "一代代传下来", py: "yī dàidài chuán xiàlái", vi: "truyền từ đời này sang đời khác" },
-        { cn: "传给朋友", py: "chuán gěi péngyou", vi: "gửi/truyền cho bạn bè" }
+        {
+          "cn": "把……传到网上",
+          "py": "bǎ... chuán dào wǎngshàng",
+          "vi": "đăng tải cái gì lên mạng"
+        },
+        {
+          "cn": "一代代传下来",
+          "py": "yī dàidài chuán xiàlái",
+          "vi": "truyền từ đời này sang đời khác"
+        },
+        {
+          "cn": "传给朋友",
+          "py": "chuán gěi péngyou",
+          "vi": "gửi/truyền cho bạn bè"
+        }
       ],
       "抢": [
-        { cn: "抢着 + V (抢着吃)", py: "qiǎngzhe chī", vi: "tranh nhau làm gì (tranh nhau ăn)" },
-        { cn: "被大家抢光了", py: "bèi dàjiā qiǎngguāng le", vi: "bị mọi người tranh/gắp sạch" },
-        { cn: "抢票 / 抢红包", py: "qiǎngpiào / qiǎng hóngbāo", vi: "săn vé / giật lì xì" }
+        {
+          "cn": "抢着 + V (抢着吃)",
+          "py": "qiǎngzhe chī",
+          "vi": "tranh nhau làm gì (tranh nhau ăn)"
+        },
+        {
+          "cn": "被大家抢光了",
+          "py": "bèi dàjiā qiǎngguāng le",
+          "vi": "bị mọi người tranh/gắp sạch"
+        },
+        {
+          "cn": "抢票 / 抢红包",
+          "py": "qiǎngpiào / qiǎng hóngbāo",
+          "vi": "săn vé / giật lì xì"
+        }
       ],
       "甜品": [
-        { cn: "饭后甜品", py: "fànhòu tiánpǐn", vi: "món tráng miệng sau bữa ăn" },
-        { cn: "点一份甜品", py: "diǎn yī fèn tiánpǐn", vi: "gọi một phần đồ ngọt" },
-        { cn: "做甜品", py: "zuò tiánpǐn", vi: "làm bánh/đồ tráng miệng" }
+        {
+          "cn": "饭后甜品",
+          "py": "fànhòu tiánpǐn",
+          "vi": "món tráng miệng sau bữa ăn"
+        },
+        {
+          "cn": "点一份甜品",
+          "py": "diǎn yī fèn tiánpǐn",
+          "vi": "gọi một phần đồ ngọt"
+        },
+        {
+          "cn": "做甜品",
+          "py": "zuò tiánpǐn",
+          "vi": "làm bánh/đồ tráng miệng"
+        }
       ],
       "端": [
-        { cn: "把……端上桌", py: "bǎ... duān shàng zhuō", vi: "bưng món gì lên bàn" },
-        { cn: "端茶倒水", py: "duānchá dàoshuǐ", vi: "bưng trà rót nước (tiếp đón chu đáo)" },
-        { cn: "端过来 / 端上去", py: "duān guòlái / duān shàngqù", vi: "bưng lại đây / bưng lên" }
+        {
+          "cn": "把……端上桌",
+          "py": "bǎ... duān shàng zhuō",
+          "vi": "bưng món gì lên bàn"
+        },
+        {
+          "cn": "端茶倒水",
+          "py": "duānchá dàoshuǐ",
+          "vi": "bưng trà rót nước (tiếp đón chu đáo)"
+        },
+        {
+          "cn": "端过来 / 端上去",
+          "py": "duān guòlái / duān shàngqù",
+          "vi": "bưng lại đây / bưng lên"
+        }
       ],
       "聚": [
-        { cn: "聚一聚 / 聚聚", py: "jù yi jù / jùju", vi: "tụ họp một chút" },
-        { cn: "聚在一起 + V", py: "jù zài yīqǐ...", vi: "tụ tập cùng nhau làm gì" },
-        { cn: "朋友聚餐", py: "péngyou jùcān", vi: "bạn bè liên hoan ăn uống" }
+        {
+          "cn": "聚一聚 / 聚聚",
+          "py": "jù yi jù / jùju",
+          "vi": "tụ họp một chút"
+        },
+        {
+          "cn": "聚在一起 + V",
+          "py": "jù zài yīqǐ...",
+          "vi": "tụ tập cùng nhau làm gì"
+        },
+        {
+          "cn": "朋友聚餐",
+          "py": "péngyou jùcān",
+          "vi": "bạn bè liên hoan ăn uống"
+        }
       ],
       "地道": [
-        { cn: "味道非常地道", py: "wèidao fēicháng dìdao", vi: "hương vị rất chuẩn gốc" },
-        { cn: "说一口地道的汉语", py: "shuō yī kǒu dìdao de Hànyǔ", vi: "nói tiếng Trung chuẩn như người bản xứ" },
-        { cn: "地道的当地菜", py: "dìdao de dāngdìcài", vi: "món đặc sản địa phương chuẩn vị" }
+        {
+          "cn": "味道非常地道",
+          "py": "wèidao fēicháng dìdao",
+          "vi": "hương vị rất chuẩn gốc"
+        },
+        {
+          "cn": "说一口地道的汉语",
+          "py": "shuō yī kǒu dìdao de Hànyǔ",
+          "vi": "nói tiếng Trung chuẩn như người bản xứ"
+        },
+        {
+          "cn": "地道的当地菜",
+          "py": "dìdao de dāngdìcài",
+          "vi": "món đặc sản địa phương chuẩn vị"
+        }
       ],
       "拍": [
-        { cn: "拍几张照片", py: "pāi jǐ zhāng zhàopiàn", vi: "chụp vài tấm ảnh" },
-        { cn: "把……拍下来", py: "bǎ... pāi xiàlái", vi: "chụp/quay lại cái gì" },
-        { cn: "拍照留念", py: "pāizhào liúniàn", vi: "chụp ảnh kỷ niệm" }
+        {
+          "cn": "拍几张照片",
+          "py": "pāi jǐ zhāng zhàopiàn",
+          "vi": "chụp vài tấm ảnh"
+        },
+        {
+          "cn": "把……拍下来",
+          "py": "bǎ... pāi xiàlái",
+          "vi": "chụp/quay lại cái gì"
+        },
+        {
+          "cn": "拍照留念",
+          "py": "pāizhào liúniàn",
+          "vi": "chụp ảnh kỷ niệm"
+        }
       ],
       "冰镇": [
-        { cn: "冰镇饮料 / 西瓜", py: "bīngzhèn yǐnliào / xīguā", vi: "đồ uống / dưa hấu ướp lạnh" },
-        { cn: "喝一碗冰镇……", py: "hē yī wǎn bīngzhèn...", vi: "uống một bát ... ướp lạnh" }
+        {
+          "cn": "冰镇饮料 / 西瓜",
+          "py": "bīngzhèn yǐnliào / xīguā",
+          "vi": "đồ uống / dưa hấu ướp lạnh"
+        },
+        {
+          "cn": "喝一碗冰镇……",
+          "py": "hē yī wǎn bīngzhèn...",
+          "vi": "uống một bát ... ướp lạnh"
+        }
       ],
       "清淡": [
-        { cn: "吃得清淡一些", py: "chī de qīngdàn yīxiē", vi: "ăn thanh đạm một chút" },
-        { cn: "饮食清淡", py: "yǐnshí qīngdàn", vi: "chế độ ăn thanh đạm" },
-        { cn: "口味清淡", py: "kǒuwèi qīngdàn", vi: "khẩu vị nhẹ nhàng, ít gia vị" }
+        {
+          "cn": "吃得清淡一些",
+          "py": "chī de qīngdàn yīxiē",
+          "vi": "ăn thanh đạm một chút"
+        },
+        {
+          "cn": "饮食清淡",
+          "py": "yǐnshí qīngdàn",
+          "vi": "chế độ ăn thanh đạm"
+        },
+        {
+          "cn": "口味清淡",
+          "py": "kǒuwèi qīngdàn",
+          "vi": "khẩu vị nhẹ nhàng, ít gia vị"
+        }
       ],
       "消暑": [
-        { cn: "既消暑又解渴", py: "jì xiāoshǔ yòu jiěkě", vi: "vừa giải nhiệt vừa giải khát" },
-        { cn: "夏季消暑佳品", py: "xiàjì xiāoshǔ jiāpǐn", vi: "món giải nhiệt tuyệt vời mùa hè" }
+        {
+          "cn": "既消暑又解渴",
+          "py": "jì xiāoshǔ yòu jiěkě",
+          "vi": "vừa giải nhiệt vừa giải khát"
+        },
+        {
+          "cn": "夏季消暑佳品",
+          "py": "xiàjì xiāoshǔ jiāpǐn",
+          "vi": "món giải nhiệt tuyệt vời mùa hè"
+        }
       ],
       "解渴": [
-        { cn: "特别解渴", py: "tèbié jiěkě", vi: "đặc biệt giải khát" },
-        { cn: "用来解渴", py: "yònglái jiěkě", vi: "dùng để giải khát" }
+        {
+          "cn": "特别解渴",
+          "py": "tèbié jiěkě",
+          "vi": "đặc biệt giải khát"
+        },
+        {
+          "cn": "用来解渴",
+          "py": "yònglái jiěkě",
+          "vi": "dùng để giải khát"
+        }
       ],
       "季节": [
-        { cn: "顺应季节", py: "shùnyìng jìjié", vi: "thuận theo mùa" },
-        { cn: "一年四个季节", py: "yī nián sì ge jìjié", vi: "một năm bốn mùa" },
-        { cn: "……的季节", py: "...de jìjié", vi: "mùa của..." }
+        {
+          "cn": "顺应季节",
+          "py": "shùnyìng jìjié",
+          "vi": "thuận theo mùa"
+        },
+        {
+          "cn": "一年四个季节",
+          "py": "yī nián sì ge jìjié",
+          "vi": "một năm bốn mùa"
+        },
+        {
+          "cn": "……的季节",
+          "py": "...de jìjié",
+          "vi": "mùa của..."
+        }
       ],
       "火锅": [
-        { cn: "围在一起吃火锅", py: "wéi zài yīqǐ chī huǒguō", vi: "quây quần ăn lẩu" },
-        { cn: "涮火锅", py: "shuàn huǒguō", vi: "nhúng lẩu" },
-        { cn: "麻辣火锅", py: "málà huǒguō", vi: "lẩu cay tê" }
+        {
+          "cn": "围在一起吃火锅",
+          "py": "wéi zài yīqǐ chī huǒguō",
+          "vi": "quây quần ăn lẩu"
+        },
+        {
+          "cn": "涮火锅",
+          "py": "shuàn huǒguō",
+          "vi": "nhúng lẩu"
+        },
+        {
+          "cn": "麻辣火锅",
+          "py": "málà huǒguō",
+          "vi": "lẩu cay tê"
+        }
       ],
       "饮食": [
-        { cn: "健康的饮食习惯", py: "jiànkāng de yǐnshí xíguàn", vi: "thói quen ăn uống lành mạnh" },
-        { cn: "安排饮食", py: "ānpái yǐnshí", vi: "sắp xếp việc ăn uống" },
-        { cn: "饮食文化", py: "yǐnshí wénhuà", vi: "văn hóa ẩm thực" }
+        {
+          "cn": "健康的饮食习惯",
+          "py": "jiànkāng de yǐnshí xíguàn",
+          "vi": "thói quen ăn uống lành mạnh"
+        },
+        {
+          "cn": "安排饮食",
+          "py": "ānpái yǐnshí",
+          "vi": "sắp xếp việc ăn uống"
+        },
+        {
+          "cn": "饮食文化",
+          "py": "yǐnshí wénhuà",
+          "vi": "văn hóa ẩm thực"
+        }
       ],
       "打车": [
-        { cn: "用软件打车", py: "yòng ruǎnjiàn dǎchē", vi: "dùng app gọi xe" },
-        { cn: "在路边打车", py: "zài lùbiān dǎchē", vi: "bắt xe bên đường" },
-        { cn: "打车去 + 地点", py: "dǎchē qù...", vi: "bắt xe đi đâu đó" }
+        {
+          "cn": "用软件打车",
+          "py": "yòng ruǎnjiàn dǎchē",
+          "vi": "dùng app gọi xe"
+        },
+        {
+          "cn": "在路边打车",
+          "py": "zài lùbiān dǎchē",
+          "vi": "bắt xe bên đường"
+        },
+        {
+          "cn": "打车去 + 地点",
+          "py": "dǎchē qù...",
+          "vi": "bắt xe đi đâu đó"
+        }
       ],
       "醒": [
-        { cn: "准时醒来", py: "zhǔnshí xǐnglái", vi: "tỉnh dậy đúng giờ" },
-        { cn: "被吵醒", py: "bèi chǎoxǐng", vi: "bị làm ồn tỉnh giấc" },
-        { cn: "醒酒 / 提醒", py: "xǐngjiǔ / tíxǐng", vi: "giải rượu / nhắc nhở" }
+        {
+          "cn": "准时醒来",
+          "py": "zhǔnshí xǐnglái",
+          "vi": "tỉnh dậy đúng giờ"
+        },
+        {
+          "cn": "被吵醒",
+          "py": "bèi chǎoxǐng",
+          "vi": "bị làm ồn tỉnh giấc"
+        },
+        {
+          "cn": "醒酒 / 提醒",
+          "py": "xǐngjiǔ / tíxǐng",
+          "vi": "giải rượu / nhắc nhở"
+        }
       ],
       "面对面": [
-        { cn: "面对面交流 / 沟通", py: "miànduìmiàn jiāoliú / gōutōng", vi: "giao lưu / trao đổi trực tiếp" },
-        { cn: "面对面坐着", py: "miànduìmiàn zuòzhe", vi: "ngồi đối diện nhau" }
+        {
+          "cn": "面对面交流 / 沟通",
+          "py": "miànduìmiàn jiāoliú / gōutōng",
+          "vi": "giao lưu / trao đổi trực tiếp"
+        },
+        {
+          "cn": "面对面坐着",
+          "py": "miànduìmiàn zuòzhe",
+          "vi": "ngồi đối diện nhau"
+        }
       ],
       "低头族": [
-        { cn: "成为低头族", py: "chéngwéi dītóuzú", vi: "trở thành hội cúi đầu" },
-        { cn: "不做低头族", py: "bù zuò dītóuzú", vi: "không làm người nghiện điện thoại" }
+        {
+          "cn": "成为低头族",
+          "py": "chéngwéi dītóuzú",
+          "vi": "trở thành hội cúi đầu"
+        },
+        {
+          "cn": "不做低头族",
+          "py": "bù zuò dītóuzú",
+          "vi": "không làm người nghiện điện thoại"
+        }
       ],
       "移动支付": [
-        { cn: "普及移动支付", py: "pǔjí yídòng zhīfù", vi: "phổ cập thanh toán di động" },
-        { cn: "用移动支付结账", py: "yòng yídòng zhīfù jiézhàng", vi: "thanh toán bằng ví điện tử" }
+        {
+          "cn": "普及移动支付",
+          "py": "pǔjí yídòng zhīfù",
+          "vi": "phổ cập thanh toán di động"
+        },
+        {
+          "cn": "用移动支付结账",
+          "py": "yòng yídòng zhīfù jiézhàng",
+          "vi": "thanh toán bằng ví điện tử"
+        }
       ],
       "促销": [
-        { cn: "打折促销", py: "dǎzhé cùxiāo", vi: "giảm giá khuyến mãi" },
-        { cn: "搞促销活动", py: "gǎo cùxiāo huódòng", vi: "tổ chức chương trình khuyến mãi" }
+        {
+          "cn": "打折促销",
+          "py": "dǎzhé cùxiāo",
+          "vi": "giảm giá khuyến mãi"
+        },
+        {
+          "cn": "搞促销活动",
+          "py": "gǎo cùxiāo huódòng",
+          "vi": "tổ chức chương trình khuyến mãi"
+        }
       ],
       "尺寸": [
-        { cn: "尺寸合适 / 不合适", py: "chǐcùn héshì / bù héshì", vi: "kích cỡ vừa / không vừa" },
-        { cn: "量一下尺寸", py: "liáng yīxià chǐcùn", vi: "đo kích thước một chút" }
+        {
+          "cn": "尺寸合适 / 不合适",
+          "py": "chǐcùn héshì / bù héshì",
+          "vi": "kích cỡ vừa / không vừa"
+        },
+        {
+          "cn": "量一下尺寸",
+          "py": "liáng yīxià chǐcùn",
+          "vi": "đo kích thước một chút"
+        }
       ],
       "直播带货": [
-        { cn: "看直播带货", py: "kàn zhíbò dàihuò", vi: "xem livestream bán hàng" },
-        { cn: "通过直播带货销售", py: "tōngguò zhíbò dàihuò xiāoshòu", vi: "bán hàng qua livestream" }
+        {
+          "cn": "看直播带货",
+          "py": "kàn zhíbò dàihuò",
+          "vi": "xem livestream bán hàng"
+        },
+        {
+          "cn": "通过直播带货销售",
+          "py": "tōngguò zhíbò dàihuò xiāoshòu",
+          "vi": "bán hàng qua livestream"
+        }
       ],
       "消费者": [
-        { cn: "吸引消费者", py: "xīyǐn xiāofèizhě", vi: "thu hút người tiêu dùng" },
-        { cn: "赢得消费者的信任", py: "yíngdé xiāofèizhě de xìnrèn", vi: "giành được lòng tin của khách hàng" }
+        {
+          "cn": "吸引消费者",
+          "py": "xīyǐn xiāofèizhě",
+          "vi": "thu hút người tiêu dùng"
+        },
+        {
+          "cn": "赢得消费者的信任",
+          "py": "yíngdé xiāofèizhě de xìnrèn",
+          "vi": "giành được lòng tin của khách hàng"
+        }
       ],
       "预防": [
-        { cn: "有效预防 + 疾病", py: "yǒuxiào yùfáng...", vi: "phòng ngừa hiệu quả bệnh gì" },
-        { cn: "提前预防", py: "tíqián yùfáng", vi: "đề phòng từ trước" }
+        {
+          "cn": "有效预防 + 疾病",
+          "py": "yǒuxiào yùfáng...",
+          "vi": "phòng ngừa hiệu quả bệnh gì"
+        },
+        {
+          "cn": "提前预防",
+          "py": "tíqián yùfáng",
+          "vi": "đề phòng từ trước"
+        }
       ],
       "心态": [
-        { cn: "保持乐观的心态", py: "bǎochí lèguān de xīntài", vi: "giữ tâm thế lạc quan" },
-        { cn: "调整心态", py: "tiáozhěng xīntài", vi: "điều chỉnh tâm lý" }
+        {
+          "cn": "保持乐观的心态",
+          "py": "bǎochí lèguān de xīntài",
+          "vi": "giữ tâm thế lạc quan"
+        },
+        {
+          "cn": "调整心态",
+          "py": "tiáozhěng xīntài",
+          "vi": "điều chỉnh tâm lý"
+        }
       ],
       "循序渐进": [
-        { cn: "循序渐进地 + V", py: "xúnxù jiànjìn de...", vi: "làm gì một cách tuần tự từng bước" },
-        { cn: "讲究循序渐进", py: "jiǎngjiu xúnxù jiànjìn", vi: "coi trọng sự tiến bộ từng bước" }
+        {
+          "cn": "循序渐进地 + V",
+          "py": "xúnxù jiànjìn de...",
+          "vi": "làm gì một cách tuần tự từng bước"
+        },
+        {
+          "cn": "讲究循序渐进",
+          "py": "jiǎngjiu xúnxù jiànjìn",
+          "vi": "coi trọng sự tiến bộ từng bước"
+        }
       ],
       "盲目": [
-        { cn: "盲目跟风", py: "mángmù gēnfēng", vi: "chạy theo phong trào mù quáng" },
-        { cn: "不要盲目 + V", py: "bù yào mángmù...", vi: "đừng làm gì một cách mù quáng" }
+        {
+          "cn": "盲目跟风",
+          "py": "mángmù gēnfēng",
+          "vi": "chạy theo phong trào mù quáng"
+        },
+        {
+          "cn": "不要盲目 + V",
+          "py": "bù yào mángmù...",
+          "vi": "đừng làm gì một cách mù quáng"
+        }
       ],
       "茶具": [
-        { cn: "一套茶具", py: "yī tào chájù", vi: "một bộ ấm chén" },
-        { cn: "精美的紫砂茶具", py: "jīngměi de zǐshā chájù", vi: "bộ trà cụ tử sa tinh xảo" }
+        {
+          "cn": "一套茶具",
+          "py": "yī tào chájù",
+          "vi": "một bộ ấm chén"
+        },
+        {
+          "cn": "精美的紫砂茶具",
+          "py": "jīngměi de zǐshā chájù",
+          "vi": "bộ trà cụ tử sa tinh xảo"
+        }
       ],
       "悠闲": [
-        { cn: "过着悠闲的生活", py: "guòzhe yōuxián de shēnghuó", vi: "sống cuộc sống thảnh thơi" },
-        { cn: "感觉十分悠闲", py: "gǎnjué shífēn yōuxián", vi: "cảm thấy vô cùng nhàn nhã" }
+        {
+          "cn": "过着悠闲的生活",
+          "py": "guòzhe yōuxián de shēnghuó",
+          "vi": "sống cuộc sống thảnh thơi"
+        },
+        {
+          "cn": "感觉十分悠闲",
+          "py": "gǎnjué shífēn yōuxián",
+          "vi": "cảm thấy vô cùng nhàn nhã"
+        }
       ],
       "叩指礼": [
-        { cn: "行叩指礼", py: "xíng kòuzhǐlǐ", vi: "làm lễ gõ ngón tay cảm ơn" },
-        { cn: "茶桌上的叩指礼", py: "cházhuō shàng de kòuzhǐlǐ", vi: "nghi lễ gõ ngón tay trên bàn trà" }
+        {
+          "cn": "行叩指礼",
+          "py": "xíng kòuzhǐlǐ",
+          "vi": "làm lễ gõ ngón tay cảm ơn"
+        },
+        {
+          "cn": "茶桌上的叩指礼",
+          "py": "cházhuō shàng de kòuzhǐlǐ",
+          "vi": "nghi lễ gõ ngón tay trên bàn trà"
+        }
       ],
       "环保袋": [
-        { cn: "自带环保袋", py: "zìdài huánbǎodài", vi: "tự mang túi bảo vệ môi trường" },
-        { cn: "使用环保袋", py: "shǐyòng huánbǎodài", vi: "sử dụng túi vải môi trường" }
+        {
+          "cn": "自带环保袋",
+          "py": "zìdài huánbǎodài",
+          "vi": "tự mang túi bảo vệ môi trường"
+        },
+        {
+          "cn": "使用环保袋",
+          "py": "shǐyòng huánbǎodài",
+          "vi": "sử dụng túi vải môi trường"
+        }
       ],
       "细节": [
-        { cn: "注意小细节", py: "zhùyì xiǎo xìjié", vi: "chú ý tiểu tiết" },
-        { cn: "细节决定成败", py: "xìjié juédìng chéngbài", vi: "chi tiết quyết định thành bại" }
+        {
+          "cn": "注意小细节",
+          "py": "zhùyì xiǎo xìjié",
+          "vi": "chú ý tiểu tiết"
+        },
+        {
+          "cn": "细节决定成败",
+          "py": "xìjié juédìng chéngbài",
+          "vi": "chi tiết quyết định thành bại"
+        }
       ],
       "循环利用": [
-        { cn: "得到循环利用", py: "dédào xúnhuán lìyòng", vi: "được tái sử dụng tuần hoàn" },
-        { cn: "资源循环利用", py: "zīyuán xúnhuán lìyòng", vi: "tái sử dụng tài nguyên" }
+        {
+          "cn": "得到循环利用",
+          "py": "dédào xúnhuán lìyòng",
+          "vi": "được tái sử dụng tuần hoàn"
+        },
+        {
+          "cn": "资源循环利用",
+          "py": "zīyuán xúnhuán lìyòng",
+          "vi": "tái sử dụng tài nguyên"
+        }
       ],
       "开阔": [
-        { cn: "开阔眼界", py: "kāikuò yǎnjiè", vi: "mở mang tầm mắt" },
-        { cn: "视野开阔", py: "shìyě kāikuò", vi: "tầm nhìn rộng mở" }
+        {
+          "cn": "开阔眼界",
+          "py": "kāikuò yǎnjiè",
+          "vi": "mở mang tầm mắt"
+        },
+        {
+          "cn": "视野开阔",
+          "py": "shìyě kāikuò",
+          "vi": "tầm nhìn rộng mở"
+        }
       ],
       "预订": [
-        { cn: "提前预订 + 机票/酒店", py: "tíqián yùdìng...", vi: "đặt trước vé máy bay / khách sạn" },
-        { cn: "网上预订", py: "wǎngshàng yùdìng", vi: "đặt trực tuyến" }
+        {
+          "cn": "提前预订 + 机票/酒店",
+          "py": "tíqián yùdìng...",
+          "vi": "đặt trước vé máy bay / khách sạn"
+        },
+        {
+          "cn": "网上预订",
+          "py": "wǎngshàng yùdìng",
+          "vi": "đặt trực tuyến"
+        }
       ],
       "名胜古迹": [
-        { cn: "参观名胜古迹", py: "cānguān míngshèng gǔjì", vi: "tham quan danh lam thắng cảnh" },
-        { cn: "著名的名胜古迹", py: "zhùmíng de míngshèng gǔjì", vi: "di tích danh thắng nổi tiếng" }
+        {
+          "cn": "参观名胜古迹",
+          "py": "cānguān míngshèng gǔjì",
+          "vi": "tham quan danh lam thắng cảnh"
+        },
+        {
+          "cn": "著名的名胜古迹",
+          "py": "zhùmíng de míngshèng gǔjì",
+          "vi": "di tích danh thắng nổi tiếng"
+        }
       ],
       "着装": [
-        { cn: "着装得体 / 整洁", py: "zhuózhuāng détǐ / zhěngjié", vi: "ăn mặc chỉnh tề / gọn gàng" },
-        { cn: "注意着装要求", py: "zhùyì zhuózhuāng yāoqiú", vi: "chú ý quy định trang phục" }
+        {
+          "cn": "着装得体 / 整洁",
+          "py": "zhuózhuāng détǐ / zhěngjié",
+          "vi": "ăn mặc chỉnh tề / gọn gàng"
+        },
+        {
+          "cn": "注意着装要求",
+          "py": "zhùyì zhuózhuāng yāoqiú",
+          "vi": "chú ý quy định trang phục"
+        }
       ],
       "坦诚": [
-        { cn: "坦诚沟通 / 回答", py: "tǎnchéng gōutōng / huídá", vi: "trao đổi / trả lời thẳng thắn" },
-        { cn: "态度坦诚", py: "tàidù tǎnchéng", vi: "thái độ chân thành" }
+        {
+          "cn": "坦诚沟通 / 回答",
+          "py": "tǎnchéng gōutōng / huídá",
+          "vi": "trao đổi / trả lời thẳng thắn"
+        },
+        {
+          "cn": "态度坦诚",
+          "py": "tàidù tǎnchéng",
+          "vi": "thái độ chân thành"
+        }
       ],
       "融入": [
-        { cn: "更快地融入团队", py: "gèng kuài de róngrù tuánduì", vi: "nhanh chóng hòa nhập đội ngũ" },
-        { cn: "融入当地生活", py: "róngrù dāngdì shēnghuó", vi: "hòa nhập đời sống địa phương" }
+        {
+          "cn": "更快地融入团队",
+          "py": "gèng kuài de róngrù tuánduì",
+          "vi": "nhanh chóng hòa nhập đội ngũ"
+        },
+        {
+          "cn": "融入当地生活",
+          "py": "róngrù dāngdì shēnghuó",
+          "vi": "hòa nhập đời sống địa phương"
+        }
       ],
       "角度": [
-        { cn: "站在对方的角度", py: "zhàn zài duìfāng de jiǎodù", vi: "đứng từ góc độ đối phương" },
-        { cn: "换个角度看问题", py: "huàn ge jiǎodù kàn wèntí", vi: "đổi góc độ nhìn vấn đề" }
+        {
+          "cn": "站在对方的角度",
+          "py": "zhàn zài duìfāng de jiǎodù",
+          "vi": "đứng từ góc độ đối phương"
+        },
+        {
+          "cn": "换个角度看问题",
+          "py": "huàn ge jiǎodù kàn wèntí",
+          "vi": "đổi góc độ nhìn vấn đề"
+        }
       ],
       "倾诉": [
-        { cn: "向朋友倾诉", py: "xiàng péngyou qīngsù", vi: "tâm sự với bạn bè" },
-        { cn: "倾诉心声 / 烦恼", py: "qīngsù xīnshēng / fánnǎo", vi: "giãi bày nỗi lòng / phiền muộn" }
+        {
+          "cn": "向朋友倾诉",
+          "py": "xiàng péngyou qīngsù",
+          "vi": "tâm sự với bạn bè"
+        },
+        {
+          "cn": "倾诉心声 / 烦恼",
+          "py": "qīngsù xīnshēng / fánnǎo",
+          "vi": "giãi bày nỗi lòng / phiền muộn"
+        }
       ],
       "赞美": [
-        { cn: "给予真诚的赞美", py: "jǐyǔ zhēnchéng de zànměi", vi: "dành lời khen chân thành" },
-        { cn: "赞美别人", py: "zànměi biérén", vi: "khen ngợi người khác" }
+        {
+          "cn": "给予真诚的赞美",
+          "py": "jǐyǔ zhēnchéng de zànměi",
+          "vi": "dành lời khen chân thành"
+        },
+        {
+          "cn": "赞美别人",
+          "py": "zànměi biérén",
+          "vi": "khen ngợi người khác"
+        }
       ],
       "捷径": [
-        { cn: "走捷径", py: "zǒu jiéjìng", vi: "đi đường tắt" },
-        { cn: "没有捷径可走", py: "méiyǒu jiéjìng kě zǒu", vi: "không có đường tắt nào để đi" }
+        {
+          "cn": "走捷径",
+          "py": "zǒu jiéjìng",
+          "vi": "đi đường tắt"
+        },
+        {
+          "cn": "没有捷径可走",
+          "py": "méiyǒu jiéjìng kě zǒu",
+          "vi": "không có đường tắt nào để đi"
+        }
       ],
       "持之以恒": [
-        { cn: "持之以恒地 + V", py: "chízhī yǐhéng de...", vi: "làm gì kiên trì bền bỉ" },
-        { cn: "唯有持之以恒", py: "wéiyǒu chízhī yǐhéng", vi: "duy chỉ có sự kiên trì bền bỉ" }
+        {
+          "cn": "持之以恒地 + V",
+          "py": "chízhī yǐhéng de...",
+          "vi": "làm gì kiên trì bền bỉ"
+        },
+        {
+          "cn": "唯有持之以恒",
+          "py": "wéiyǒu chízhī yǐhéng",
+          "vi": "duy chỉ có sự kiên trì bền bỉ"
+        }
       ],
       "教训": [
-        { cn: "从失败中吸取教训", py: "cóng shībài zhōng xīqǔ jiàoxun", vi: "rút ra bài học từ thất bại" },
-        { cn: "深刻的教训", py: "shēnkè de jiàoxun", vi: "bài học sâu sắc" }
+        {
+          "cn": "从失败中吸取教训",
+          "py": "cóng shībài zhōng xīqǔ jiàoxun",
+          "vi": "rút ra bài học từ thất bại"
+        },
+        {
+          "cn": "深刻的教训",
+          "py": "shēnkè de jiàoxun",
+          "vi": "bài học sâu sắc"
+        }
+      ],
+      "说曹操，曹操到": [
+        {
+          "cn": "真是 / 正是 + 说曹操，曹操到",
+          "py": "zhēn shì / zhèng shì + shuō Cáo Cāo, Cáo Cāo dào",
+          "vi": "dùng khi người vừa nhắc tới xuất hiện — VD: 真是说曹操，曹操到！"
+        },
+        {
+          "cn": "正说到 + sb，sb + 就来了",
+          "py": "zhèng shuō dào + sb, sb + jiù lái le",
+          "vi": "cách nói khẩu ngữ tương đương — VD: 正说到你，你就来了。"
+        },
+        {
+          "cn": "哎呀，说曹操，曹操到",
+          "py": "āiyā, shuō Cáo Cāo, Cáo Cāo dào",
+          "vi": "thường mở đầu bằng thán từ — VD: 哎呀，说曹操，曹操到！"
+        }
+      ],
+      "眼前": [
+        {
+          "cn": "出现在 + sb + 眼前",
+          "py": "chūxiàn zài + sb + yǎnqián",
+          "vi": "xuất hiện trước mắt ai — VD: 他出现在我们眼前。"
+        },
+        {
+          "cn": "就在 + 眼前",
+          "py": "jiù zài + yǎnqián",
+          "vi": "ngay trước mắt — VD: 手机就在眼前。"
+        },
+        {
+          "cn": "眼前 + 的 + 问题 / 困难",
+          "py": "yǎnqián + de + wèntí / kùnnan",
+          "vi": "vấn đề / khó khăn trước mắt — VD: 先解决眼前的问题。"
+        },
+        {
+          "cn": "远在天边，近在眼前",
+          "py": "yuǎn zài tiānbiān, jìn zài yǎnqián",
+          "vi": "thành ngữ: tưởng xa hóa gần — VD: 眼前的人就是他。"
+        }
+      ],
+      "呗": [
+        {
+          "cn": "Câu trần thuật + 呗",
+          "py": "… + bei",
+          "vi": "hiển nhiên thôi mà — VD: 想你了呗！"
+        },
+        {
+          "cn": "V + 就 + V + 呗",
+          "py": "V + jiù + V + bei",
+          "vi": "làm thì làm thôi — VD: 去就去呗。"
+        },
+        {
+          "cn": "不……就别……呗",
+          "py": "bù… jiù bié… bei",
+          "vi": "không... thì đừng... thôi — VD: 不想去就别去呗。"
+        },
+        {
+          "cn": "Câu đề nghị + 呗",
+          "py": "… + bei",
+          "vi": "giọng thoải mái, khuyên nhẹ — VD: 你问问老师呗。"
+        }
+      ],
+      "参加": [
+        {
+          "cn": "参加 + 活动 / 比赛 / 会议",
+          "py": "cānjiā + huódòng / bǐsài / huìyì",
+          "vi": "tham gia hoạt động / cuộc thi / hội nghị — VD: 我参加了汉语比赛。"
+        },
+        {
+          "cn": "参加 + sb + 的 + 婚礼 / 生日聚会",
+          "py": "cānjiā + sb + de + hūnlǐ / shēngrì jùhuì",
+          "vi": "dự đám cưới / sinh nhật của ai — VD: 去参加朋友的婚礼。"
+        },
+        {
+          "cn": "参加 + 过",
+          "py": "cānjiā + guo",
+          "vi": "đã từng tham gia — VD: 你参加过读书会吗？"
+        },
+        {
+          "cn": "参加 (sự kiện) / 参观 (tham quan)",
+          "py": "cānjiā / cānguān",
+          "vi": "dễ nhầm — VD: 参加比赛，参观博物馆。"
+        }
+      ],
+      "婚礼": [
+        {
+          "cn": "参加 + 婚礼",
+          "py": "cānjiā + hūnlǐ",
+          "vi": "dự đám cưới — VD: 我去参加婚礼了。"
+        },
+        {
+          "cn": "举行 + 婚礼",
+          "py": "jǔxíng + hūnlǐ",
+          "vi": "tổ chức đám cưới — VD: 他们下个月举行婚礼。"
+        },
+        {
+          "cn": "中式 / 西式 + 婚礼",
+          "py": "zhōngshì / xīshì + hūnlǐ",
+          "vi": "đám cưới kiểu Trung / Tây — VD: 这是一场中式婚礼。"
+        },
+        {
+          "cn": "婚礼 + 上 / 服装",
+          "py": "hūnlǐ + shàng / fúzhuāng",
+          "vi": "trong đám cưới / trang phục cưới — VD: 在婚礼上，新郎很激动 (jīdòng)。"
+        },
+        {
+          "cn": "结婚：A 跟 B 结婚 / 结了三次婚 / 结过婚",
+          "py": "jiéhūn / A gēn B jiéhūn / jié le sān cì hūn / jiéguo hūn",
+          "vi": "ghi chú mở rộng cách dùng động từ ly hợp 结婚"
+        }
+      ],
+      "深刻": [
+        {
+          "cn": "留下 + 深刻的印象",
+          "py": "liúxià + shēnkè de yìnxiàng",
+          "vi": "để lại ấn tượng sâu sắc — VD: 这次旅行给我留下了深刻的印象。"
+        },
+        {
+          "cn": "对……印象深刻",
+          "py": "duì… yìnxiàng shēnkè",
+          "vi": "có ấn tượng sâu sắc với... — VD: 我对他印象很深刻。"
+        },
+        {
+          "cn": "深刻 + 地 + V：深刻地认识 / 明白",
+          "py": "shēnkè + de + V",
+          "vi": "hiểu rõ một cách sâu sắc — VD: 我深刻地认识到了问题。"
+        },
+        {
+          "cn": "深刻 + 的 + 道理 / 意思 / 感情 / 影响",
+          "py": "shēnkè + de + dàolǐ / yìsi / gǎnqíng / yǐngxiǎng",
+          "vi": "đạo lý / ý nghĩa / tình cảm / ảnh hưởng sâu sắc — VD: 这句话有深刻的道理。"
+        }
+      ],
+      "服装": [
+        {
+          "cn": "N + 服装",
+          "py": "N + fúzhuāng",
+          "vi": "trang phục loại gì — VD: 婚礼服装、民族服装。"
+        },
+        {
+          "cn": "服装 + 店 / 设计",
+          "py": "fúzhuāng + diàn / shèjì",
+          "vi": "cửa hàng / thiết kế thời trang — VD: 她开了一家服装店。"
+        },
+        {
+          "cn": "穿 + ……的服装",
+          "py": "chuān + … de fúzhuāng",
+          "vi": "mặc trang phục... — VD: 穿传统服装。"
+        },
+        {
+          "cn": "服装 (trang trọng, chung) / 衣服",
+          "py": "fúzhuāng / yīfu",
+          "vi": "phân biệt mức độ trang trọng — VD: 买衣服 vs 服装设计。"
+        },
+        {
+          "cn": "服装店 / 冬装 / 夏装 / 服装设计师 / 传统服装",
+          "py": "fúzhuāngdiàn / dōngzhuāng / xiàzhuāng / fúzhuāng shèjìshī / chuántǒng fúzhuāng",
+          "vi": "từ mở rộng cô giáo ghi chú thêm"
+        }
+      ],
+      "式": [
+        {
+          "cn": "中 / 西 / 新 / 老 + 式",
+          "py": "zhōng / xī / xīn / lǎo + shì",
+          "vi": "kiểu Trung / Tây / mới / cũ — VD: 中式服装、西式早餐。"
+        },
+        {
+          "cn": "男 / 女 + 式",
+          "py": "nán / nǚ + shì",
+          "vi": "kiểu nam / nữ — VD: 这是女式手表。"
+        },
+        {
+          "cn": "N + 式 + 的",
+          "py": "N + shì + de",
+          "vi": "làm định ngữ — VD: 一座中式的房子。"
+        },
+        {
+          "cn": "法式建筑 / 男式西装 / 女式西装",
+          "py": "fǎshì jiànzhù / nánshì xīzhuāng / nǚshì xīzhuāng",
+          "vi": "ví dụ mở rộng cô giáo ghi chú thêm"
+        }
+      ],
+      "西装": [
+        {
+          "cn": "一套 + 西装",
+          "py": "yī tào + xīzhuāng",
+          "vi": "lượng từ: một bộ — VD: 买了一套西装。"
+        },
+        {
+          "cn": "穿 + 西装 + 打领带",
+          "py": "chuān + xīzhuāng + dǎ lǐngdài",
+          "vi": "mặc com-lê thắt cà vạt — VD: 他穿西装打领带。"
+        },
+        {
+          "cn": "黑色 / 正式 + 西装",
+          "py": "hēisè / zhèngshì + xīzhuāng",
+          "vi": "com-lê đen / trang trọng — VD: 面试要穿正式西装。"
+        }
+      ],
+      "中西合璧": [
+        {
+          "cn": "A + 是 + 中西合璧(的)",
+          "py": "A + shì + zhōngxī-hébì (de)",
+          "vi": "A là sự kết hợp Trung – Tây — VD: 他们的婚礼是中西合璧的。"
+        },
+        {
+          "cn": "中西合璧 + 的 + N",
+          "py": "zhōngxī-hébì + de + N",
+          "vi": "làm định ngữ — VD: 中西合璧的建筑。"
+        },
+        {
+          "cn": "中 + 西 + 合璧",
+          "py": "zhōng + xī + hébì",
+          "vi": "hiểu nghĩa gốc: 合璧 = hai nửa ngọc ghép lại"
+        }
+      ],
+      "合并": [
+        {
+          "cn": "A + 和 + B + 合并",
+          "py": "A + hé + B + hébìng",
+          "vi": "A và B sáp nhập — VD: 两家公司合并了。"
+        },
+        {
+          "cn": "把 + A + 和 + B + 合并 + 成 + N",
+          "py": "bǎ + A + hé + B + hébìng + chéng + N",
+          "vi": "gộp A và B thành... — VD: 把两个班合并成一个班。"
+        },
+        {
+          "cn": "合并 + 起来",
+          "py": "hébìng + qǐlái",
+          "vi": "gộp lại — VD: 把这些文件合并起来。"
+        },
+        {
+          "cn": "合并 ≠ 合璧",
+          "py": "hébìng ≠ hébì",
+          "vi": "dễ nhầm trong bài khóa — VD: 中西合璧，不是中西合并。"
+        }
+      ],
+      "成语": [
+        {
+          "cn": "一个 / 条 + 成语",
+          "py": "yī gè / tiáo + chéngyǔ",
+          "vi": "lượng từ — VD: 这是一个成语。"
+        },
+        {
+          "cn": "成语 + 词典 / 故事",
+          "py": "chéngyǔ + cídiǎn / gùshi",
+          "vi": "từ điển / câu chuyện thành ngữ — VD: 我买了一本成语词典。"
+        },
+        {
+          "cn": "学 / 用 + 成语",
+          "py": "xué / yòng + chéngyǔ",
+          "vi": "học / dùng thành ngữ — VD: 写作文要会用成语。"
+        },
+        {
+          "cn": "成语 + 一般 + 由四个字组成",
+          "py": "chéngyǔ + yībān + yóu sì gè zì zǔchéng",
+          "vi": "đặc điểm thành ngữ — VD: 成语一般是四个字。"
+        }
+      ],
+      "俗语": [
+        {
+          "cn": "一句 + 俗语",
+          "py": "yī jù + súyǔ",
+          "vi": "lượng từ: một câu — VD: 中国有句俗语……"
+        },
+        {
+          "cn": "……是 + 俗语",
+          "py": "… shì + súyǔ",
+          "vi": "xác định loại từ — VD: “说曹操，曹操到”是俗语。"
+        },
+        {
+          "cn": "常用 + 俗语",
+          "py": "chángyòng + súyǔ",
+          "vi": "tục ngữ thường dùng — VD: 学一些常用俗语。"
+        }
+      ],
+      "特殊": [
+        {
+          "cn": "比较 / 很 + 特殊",
+          "py": "bǐjiào / hěn + tèshū",
+          "vi": "khá / rất đặc biệt — VD: 他的情况比较特殊。"
+        },
+        {
+          "cn": "特殊 + 的 + N",
+          "py": "tèshū + de + N",
+          "vi": "làm định ngữ — VD: 今天是特殊的日子。"
+        },
+        {
+          "cn": "特殊 + 情况",
+          "py": "tèshū + qíngkuàng",
+          "vi": "trường hợp đặc biệt — VD: 有特殊情况请告诉老师。"
+        },
+        {
+          "cn": "特殊 (khác thường) / 特别 (đặc biệt, rất)",
+          "py": "tèshū / tèbié",
+          "vi": "phân biệt — VD: 特别好吃 ≠ 特殊好吃 (×)"
+        }
+      ],
+      "执子之手，与子偕老": [
+        {
+          "cn": "对 + sb + 说：“执子之手，与子偕老”",
+          "py": "duì + sb + shuō: zhí zǐ zhī shǒu, yǔ zǐ xiélǎo",
+          "vi": "lời thề nguyện trong hôn nhân — VD: 新郎对新娘说“执子之手，与子偕老”。"
+        },
+        {
+          "cn": "来自《诗经》",
+          "py": "láizì Shījīng",
+          "vi": "xuất xứ từ thơ cổ — VD: 这句话来自古代诗歌。"
+        },
+        {
+          "cn": "口语 = 跟你相爱到老",
+          "py": "gēn nǐ xiāng'ài dào lǎo",
+          "vi": "cách nói khẩu ngữ — VD: 一直相爱到老。"
+        }
+      ],
+      "广泛": [
+        {
+          "cn": "广泛 + 使用 / 应用",
+          "py": "guǎngfàn + shǐyòng / yìngyòng",
+          "vi": "sử dụng / ứng dụng rộng rãi — VD: 手机支付使用得很广泛。"
+        },
+        {
+          "cn": "(兴趣 / 范围) + 很广泛",
+          "py": "(xìngqù / fànwéi) + hěn guǎngfàn",
+          "vi": "sở thích / phạm vi rộng — VD: 他的兴趣很广泛。"
+        },
+        {
+          "cn": "广泛 + 地 + V",
+          "py": "guǎngfàn + de + V",
+          "vi": "làm trạng ngữ — VD: 这个说法被广泛地使用。"
+        },
+        {
+          "cn": "广泛 + 的 + N",
+          "py": "guǎngfàn + de + N",
+          "vi": "làm định ngữ — VD: 广泛的兴趣。"
+        }
       ]
-    };
+    };;
 
     function getVocabPatterns(w) {
       if (w.patterns && w.patterns.length) return w.patterns;
@@ -3370,6 +4193,7 @@
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="font-cn font-extrabold text-base text-slate-900 dark:text-slate-100">${escapeHtml(w.cn)}</span>
                 <button type="button" onclick="speakChinese('${escapeHtml(w.cn).replace(/'/g, "\\'")}')" class="w-7 h-7 rounded-full bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-amber-300 flex items-center justify-center text-xs hover:scale-110 transition">🔊</button>
+                <a href="https://hanzii.net/search/word/${encodeURIComponent(w.cn)}?hl=vi" target="_blank" rel="noopener" title="Tra thêm trên Hanzii" aria-label="Tra thêm trên Hanzii" class="w-7 h-7 rounded-full bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center text-xs font-bold hover:bg-stone-200 dark:hover:bg-slate-700 transition">↗</a>
                 ${(isCustom || w._isCustom) ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">✨ Tự thêm</span>` : ""}
               </div>
               ${state.showPinyin && w.py ? `<div class="text-xs font-semibold text-amber-700 dark:text-amber-400 mt-0.5">${escapeHtml(w.py)}</div>` : ""}
@@ -3423,6 +4247,7 @@
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 <button type="button" onclick="speakChinese('${escapeHtml(w.cn).replace(/'/g, "\\'")}')" class="w-8 h-8 rounded-full bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-amber-300 flex items-center justify-center text-xs">🔊</button>
+                <a href="https://hanzii.net/search/word/${encodeURIComponent(w.cn)}?hl=vi" target="_blank" rel="noopener" title="Tra thêm trên Hanzii" aria-label="Tra thêm trên Hanzii" class="w-8 h-8 rounded-full bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center text-xs font-bold hover:bg-stone-200 dark:hover:bg-slate-700 transition">↗</a>
                 ${(isCustom || w._isCustom) ? `<button type="button" onclick="openEditCustomVocabModal('${escapeHtml(w.cn).replace(/'/g, "\\'")}')" class="w-8 h-8 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 flex items-center justify-center text-xs font-bold" title="Sửa từ này">✏️</button><button type="button" onclick="removeCustomVocabByCn('${escapeHtml(w.cn).replace(/'/g, "\\'")}')" class="w-8 h-8 rounded-full bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-300 flex items-center justify-center text-xs font-bold" title="Xóa từ này">✕</button>` : ""}
               </div>
             </div>
@@ -7953,6 +8778,8 @@ ${lessonHomeworks.length === 0 ? `
       const statsEl = document.getElementById("fc-mastery-stats");
       const frontEl = document.getElementById("fc-front-cn");
       const speakFrontBtn = document.getElementById("fc-speak-btn");
+      const hanziiFront = document.getElementById("fc-hanzii-link");
+      const hanziiBack = document.getElementById("fc-back-hanzii-link");
       const backCnRow = document.getElementById("fc-back-cn-row");
       const backCnEl = document.getElementById("fc-back-cn");
       const backViEl = document.getElementById("fc-back-vi");
@@ -7964,6 +8791,8 @@ ${lessonHomeworks.length === 0 ? `
           frontEl.textContent = "(Chưa có từ)";
         }
         if (speakFrontBtn) speakFrontBtn.classList.add("hidden");
+        if (hanziiFront) hanziiFront.classList.add("hidden");
+        if (hanziiBack) hanziiBack.classList.add("hidden");
         if (backCnRow) backCnRow.classList.add("hidden");
         document.getElementById("fc-back-py").textContent = "";
         if (backViEl) { backViEl.textContent = ""; backViEl.classList.remove("hidden"); }
@@ -8002,6 +8831,7 @@ ${lessonHomeworks.length === 0 ? `
           frontEl.textContent = item.vi || "(Chưa có nghĩa tiếng Việt)";
         }
         if (speakFrontBtn) speakFrontBtn.classList.add("hidden");
+        if (hanziiFront) hanziiFront.classList.add("hidden");
         if (backCnRow) backCnRow.classList.remove("hidden");
         if (backCnEl) backCnEl.textContent = item.cn || "";
         if (backViEl) { backViEl.textContent = ""; backViEl.classList.add("hidden"); }
@@ -8011,10 +8841,17 @@ ${lessonHomeworks.length === 0 ? `
           frontEl.textContent = item.cn;
         }
         if (speakFrontBtn) speakFrontBtn.classList.remove("hidden");
+        if (hanziiFront) hanziiFront.classList.remove("hidden");
         if (backCnRow) backCnRow.classList.add("hidden");
         if (backViEl) { backViEl.textContent = item.vi || ""; backViEl.classList.remove("hidden"); }
       }
 
+      const hzUrl = `https://hanzii.net/search/word/${encodeURIComponent(item.cn)}?hl=vi`;
+      if (hanziiFront) hanziiFront.href = hzUrl;
+      if (hanziiBack) {
+        hanziiBack.href = hzUrl;
+        hanziiBack.classList.remove("hidden");
+      }
       document.getElementById("fc-back-py").textContent = item.py || "";
       document.getElementById("fc-back-ex").textContent = item.ex || "";
       document.getElementById("fc-back-details").classList.toggle("hidden", !fcFlipped);
@@ -9050,14 +9887,14 @@ ${lessonHomeworks.length === 0 ? `
   </script>
 
     <!-- GOOGLE SHEETS SYNC MODAL -->
-    <div id="sync-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-      <div class="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl w-full max-w-[calc(100vw-24px)] sm:max-w-md max-h-[88dvh] overflow-y-auto overscroll-contain p-4 sm:p-6 border border-slate-200 dark:border-slate-700 shadow-2xl space-y-3.5 sm:space-y-4 box-border">
-        <div class="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5 sm:pb-3">
+    <div id="sync-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl w-full max-w-[calc(100vw-20px)] sm:max-w-md max-h-[94dvh] overflow-y-auto overscroll-contain p-3.5 sm:p-5 border border-slate-200 dark:border-slate-700 shadow-2xl space-y-2.5 sm:space-y-3 box-border">
+        <div class="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2">
           <h3 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white flex items-center gap-2 min-w-0 leading-snug">☁️ Đồng bộ Google Sheets</h3>
           <button type="button" onclick="closeSyncModal()" class="w-8 h-8 rounded-full bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold hover:bg-stone-200 shrink-0 flex items-center justify-center" aria-label="Đóng">×</button>
         </div>
 
-        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed break-words">
+        <p class="text-[11.5px] sm:text-xs text-slate-500 dark:text-slate-400 leading-snug break-words">
           Đồng bộ toàn bộ tiến độ bài học, từ vựng tự thêm, Flashcard, Error Log, đáp án bài tập và ghi chú giữa máy tính &amp; điện thoại qua Google Sheet của bạn.
         </p>
 
@@ -9075,10 +9912,10 @@ ${lessonHomeworks.length === 0 ? `
           Trạng thái: Sẵn sàng đồng bộ
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-          <button type="button" onclick="saveSyncSettingsAndSync('smart')" class="px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">🔄 Đồng bộ ngay</button>
-          <button type="button" onclick="saveSyncSettingsAndSync('push')" class="px-3 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm">⬆️ Đẩy lên Sheet</button>
-          <button type="button" onclick="saveSyncSettingsAndSync('pull')" class="px-3 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm">⬇️ Tải từ Sheet</button>
+        <div class="grid grid-cols-3 gap-1.5 sm:gap-2 pt-0.5">
+          <button type="button" onclick="saveSyncSettingsAndSync('smart')" class="px-2 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] sm:text-xs font-bold shadow-sm leading-tight">🔄 Đồng bộ</button>
+          <button type="button" onclick="saveSyncSettingsAndSync('push')" class="px-2 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[11px] sm:text-xs font-bold shadow-sm leading-tight">⬆️ Đẩy lên</button>
+          <button type="button" onclick="saveSyncSettingsAndSync('pull')" class="px-2 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] sm:text-xs font-bold shadow-sm leading-tight">⬇️ Tải về</button>
         </div>
       </div>
     </div>
