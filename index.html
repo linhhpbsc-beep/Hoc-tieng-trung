@@ -389,11 +389,11 @@
               <button type="button" data-sub-tab="vocab" class="sub-tab-btn shrink-0 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold bg-white text-red-800 shadow-sm transition">
                 📖 Từ vựng (3 phần)
               </button>
-              <button type="button" data-sub-tab="text" class="sub-tab-btn shrink-0 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold bg-white/15 text-white hover:bg-white/25 transition">
-                📜 Bài khóa & Đọc
-              </button>
               <button type="button" data-sub-tab="grammar" class="sub-tab-btn shrink-0 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold bg-white/15 text-white hover:bg-white/25 transition">
                 🧩 Ngữ pháp
+              </button>
+              <button type="button" data-sub-tab="text" class="sub-tab-btn shrink-0 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold bg-white/15 text-white hover:bg-white/25 transition">
+                📜 Bài khóa & Đọc
               </button>
               <button type="button" data-sub-tab="worksheet" class="sub-tab-btn shrink-0 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold bg-white/15 text-white hover:bg-white/25 transition">
                 ✍️ Phiếu bài tập
@@ -8740,9 +8740,26 @@ ${lessonHomeworks.length === 0 ? `
                       <div class="px-3.5 pb-3.5 pt-1 border-t border-slate-200/70 dark:border-slate-700/70 bg-amber-50/40 dark:bg-slate-900/50 space-y-1.5">
                         <div class="flex flex-wrap items-center justify-between gap-1.5">
                           <label class="text-xs font-extrabold text-amber-900 dark:text-amber-300 break-words">✍️ Ghi chú / Bài làm cho file: ${escapeHtml(hw.name)}</label>
-                          <span id="hw-note-saved-${hw.id}" class="text-[10.5px] sm:text-[11px] font-bold text-emerald-700 dark:text-emerald-300 shrink-0">💾 Tự động lưu khi gõ</span>
+                          <div class="flex items-center gap-2 shrink-0">
+                            <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600 text-[11px] font-bold cursor-pointer shadow-sm transition">
+                              🖼️ Gắn ảnh
+                              <input type="file" accept="image/*" multiple class="hidden" onchange="handleTeacherFileNoteImageUpload(event, '${hw.id}')" />
+                            </label>
+                            <span id="hw-note-saved-${hw.id}" class="text-[10.5px] sm:text-[11px] font-bold text-emerald-700 dark:text-emerald-300 shrink-0">💾 Tự động lưu khi gõ</span>
+                          </div>
                         </div>
                         <textarea rows="8" data-autogrow="true" data-min-height="190" oninput="autoGrowTextarea(this); saveTeacherFileNote('${hw.id}', this.value); updateTextareaStats(this, 'hw-note-stats-${hw.id}')" onkeyup="updateTextareaStats(this, 'hw-note-stats-${hw.id}')" onmouseup="updateTextareaStats(this, 'hw-note-stats-${hw.id}')" onselect="updateTextareaStats(this, 'hw-note-stats-${hw.id}')" placeholder="Gõ đáp án hoặc ghi chú riêng cho file ${escapeHtml(hw.name)} tại đây (tự động lưu)..." class="w-full min-h-[190px] sm:min-h-[220px] px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-cn leading-relaxed resize-y focus:outline-none focus:ring-2 focus:ring-red-500">${escapeHtml((state.teacherFileNotes && state.teacherFileNotes[hw.id]) || "")}</textarea>
+                        ${(() => {
+                          const imgs = (state.teacherFileNoteImages && Array.isArray(state.teacherFileNoteImages[hw.id])) ? state.teacherFileNoteImages[hw.id] : [];
+                          if (!imgs.length) return "";
+                          return `<div class="mt-2 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">${imgs.map((im) => `
+                            <div class="relative group rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm">
+                              <img src="${im.dataUrl}" alt="${escapeHtml(im.name || "Ảnh bài làm")}" onclick="openTeacherFileNoteImagePreview('${hw.id}', '${im.id}')" class="w-full h-24 object-cover cursor-zoom-in hover:opacity-90 transition" />
+                              <button type="button" onclick="deleteTeacherFileNoteImage('${hw.id}', '${im.id}')" title="Xóa ảnh" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/65 hover:bg-red-600 text-white text-[11px] font-extrabold flex items-center justify-center shadow">✕</button>
+                              <div class="px-1.5 py-1 text-[10px] font-semibold text-slate-600 dark:text-slate-300 truncate">${escapeHtml(im.name || "Ảnh bài làm")}</div>
+                            </div>
+                          `).join("")}</div>`;
+                        })()}
                         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                           <span id="hw-note-stats-${hw.id}" class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Tổng: ${countWordsAndHanzi((state.teacherFileNotes && state.teacherFileNotes[hw.id]) || "").hanzi} chữ Hán (${((state.teacherFileNotes && state.teacherFileNotes[hw.id]) || "").length} ký tự) | Bôi đen: 0</span>
                           <div class="flex flex-wrap items-center gap-1.5">
@@ -10171,6 +10188,70 @@ ${lessonHomeworks.length === 0 ? `
         const now = new Date();
         el.textContent = `✓ Đã tự lưu ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
       }
+    }
+
+    async function handleTeacherFileNoteImageUpload(event, hwId) {
+      const files = Array.from((event.target && event.target.files) || []);
+      if (!files.length) return;
+      if (!state.teacherFileNoteImages) state.teacherFileNoteImages = {};
+      if (!Array.isArray(state.teacherFileNoteImages[hwId])) state.teacherFileNoteImages[hwId] = [];
+      let added = 0;
+      for (const file of files) {
+        if (!file.type || !file.type.startsWith("image/")) continue;
+        try {
+          const dataUrl = await compressSpeakingPromptImage(file);
+          state.teacherFileNoteImages[hwId].push({
+            id: `hw_nimg_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            name: file.name || "anh_bai_lam.jpg",
+            dataUrl,
+            createdAt: Date.now()
+          });
+          added++;
+        } catch (err) {
+          console.warn("Compress hw note image error:", err);
+        }
+      }
+      event.target.value = "";
+      if (added > 0) {
+        saveState();
+        renderWorksheet();
+        flashAutoSavePill("🖼️ Đã gắn ảnh bài làm");
+        showToast(`Đã gắn ${added} ảnh vào ghi chú bài làm!`);
+      } else {
+        showToast("Không thể đọc ảnh đã chọn. Vui lòng thử file ảnh khác.");
+      }
+    }
+
+    function deleteTeacherFileNoteImage(hwId, imgId) {
+      if (!state.teacherFileNoteImages || !Array.isArray(state.teacherFileNoteImages[hwId])) return;
+      if (!confirmDeleteAction("Bạn có chắc chắn muốn xóa ảnh này khỏi ghi chú bài làm không?")) return;
+      state.teacherFileNoteImages[hwId] = state.teacherFileNoteImages[hwId].filter((im) => im.id !== imgId);
+      saveState();
+      renderWorksheet();
+      showToast("Đã xóa ảnh khỏi ghi chú.");
+    }
+
+    function openTeacherFileNoteImagePreview(hwId, imgId) {
+      const list = (state.teacherFileNoteImages && state.teacherFileNoteImages[hwId]) || [];
+      const item = list.find((im) => im.id === imgId);
+      if (!item || !item.dataUrl) return;
+      let modal = document.getElementById("spk-img-preview-modal");
+      if (!modal) {
+        modal = document.createElement("div");
+        modal.id = "spk-img-preview-modal";
+        modal.className = "fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4";
+        modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+        document.body.appendChild(modal);
+      }
+      modal.innerHTML = `
+        <div class="relative max-w-4xl w-full max-h-[92vh] flex flex-col items-center gap-2">
+          <div class="w-full flex items-center justify-between text-white text-xs font-bold px-1">
+            <span class="truncate pr-3">${escapeHtml(item.name || "Ảnh bài làm")}</span>
+            <button type="button" onclick="document.getElementById('spk-img-preview-modal')?.remove()" class="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-white font-extrabold">✕ Đóng</button>
+          </div>
+          <img src="${item.dataUrl}" alt="${escapeHtml(item.name || "Ảnh bài làm")}" class="max-h-[84vh] max-w-full rounded-xl shadow-2xl object-contain bg-white" />
+        </div>
+      `;
     }
 
     function saveTeacherNote(lessonId, val) {
