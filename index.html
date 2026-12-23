@@ -9133,6 +9133,47 @@ ${lessonHomeworks.length === 0 ? `
       speakChinese(fallbackCn);
     }
 
+    function pickBestRecorderOptions() {
+      const candidates = [
+        "audio/webm;codecs=opus",
+        "audio/webm",
+        "audio/mp4;codecs=mp4a.40.2",
+        "audio/mp4"
+      ];
+      const opts = { audioBitsPerSecond: 128000 };
+      if (typeof MediaRecorder !== "undefined" && typeof MediaRecorder.isTypeSupported === "function") {
+        for (const mt of candidates) {
+          if (MediaRecorder.isTypeSupported(mt)) {
+            opts.mimeType = mt;
+            break;
+          }
+        }
+      }
+      return opts;
+    }
+
+    function updateShadowingFloatingStopBar() {
+      let bar = document.getElementById("shd-floating-stop-bar");
+      const isRec = !!(shdRecorder && shdRecorder.state === "recording");
+      if (!isRec) {
+        if (bar) bar.remove();
+        return;
+      }
+      if (!bar) {
+        bar = document.createElement("div");
+        bar.id = "shd-floating-stop-bar";
+        bar.className = "fixed bottom-4 left-1/2 -translate-x-1/2 z-[110] flex items-center gap-3 px-4 py-2.5 rounded-full bg-slate-900/95 text-white shadow-2xl border border-red-500/60";
+        document.body.appendChild(bar);
+      }
+      const m = String(Math.floor(shdSeconds / 60)).padStart(2, "0");
+      const s = String(shdSeconds % 60).padStart(2, "0");
+      bar.innerHTML = `
+        <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse shrink-0"></span>
+        <span class="text-xs font-extrabold whitespace-nowrap">Đang ghi âm Shadowing · <span id="shd-float-timer">${m}:${s}</span></span>
+        <button type="button" onclick="stopShadowingRecording()" class="px-3 py-1 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold whitespace-nowrap shadow">⏹️ Dừng & Lưu</button>
+      `;
+    }
+
     function stopShadowingRecording() {
       if (shdAutoStopTimer) { clearTimeout(shdAutoStopTimer); shdAutoStopTimer = null; }
       if (shdActiveAudioEl) {
@@ -9158,7 +9199,15 @@ ${lessonHomeworks.length === 0 ? `
         return;
       }
       try {
-        shdStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        shdStream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: false,
+            autoGainControl: false,
+            sampleRate: 48000,
+            channelCount: 1
+          }
+        });
         shdChunks = [];
         shdActiveKey = clipKey;
         shdSeconds = 0;
@@ -9166,14 +9215,21 @@ ${lessonHomeworks.length === 0 ? `
         const localLid = Number(lessonId);
         const localKind = partKind;
         const localLineIdx = isFullText ? null : Number(lineIdx);
+        const localIsFull = !!isFullText;
 
-        shdRecorder = new MediaRecorder(shdStream);
+        const recOpts = pickBestRecorderOptions();
+        try {
+          shdRecorder = new MediaRecorder(shdStream, recOpts);
+        } catch (_) {
+          shdRecorder = new MediaRecorder(shdStream);
+        }
         shdRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) shdChunks.push(ev.data); };
         shdRecorder.onstop = async () => {
           if (shdTimerId) { clearInterval(shdTimerId); shdTimerId = null; }
           if (shdAutoStopTimer) { clearTimeout(shdAutoStopTimer); shdAutoStopTimer = null; }
           if (shdStream) { shdStream.getTracks().forEach((t) => t.stop()); shdStream = null; }
-          const blob = new Blob(shdChunks, { type: (shdRecorder && shdRecorder.mimeType) || "audio/webm" });
+          const finalMime = (shdRecorder && shdRecorder.mimeType) || recOpts.mimeType || "audio/webm";
+          const blob = new Blob(shdChunks, { type: finalMime });
           const rec = {
             key: localKey,
             lessonId: localLid,
@@ -9200,23 +9256,29 @@ ${lessonHomeworks.length === 0 ? `
           } catch (_) {}
           shdRecorder = null;
           shdActiveKey = null;
+          updateShadowingFloatingStopBar();
           renderShadowing();
-          showToast("🎙️ Đã lưu bản ghi âm luyện Shadowing!");
+          showToast("🎙️ Đã lưu bản ghi âm chất lượng cao!");
+          // Tự động gọi Gemini AI chấm điểm ngay sau khi lưu nếu đã có API key
+          if (typeof getAiConfig === "function" && getAiConfig().apiKey && typeof evaluateShadowingClipAI === "function") {
+            evaluateShadowingClipAI(localKey, localLid, localKind, localLineIdx, localIsFull);
+          }
         };
 
-        shdRecorder.start();
+        shdRecorder.start(250);
+        updateShadowingFloatingStopBar();
         renderShadowing();
         shdTimerId = setInterval(() => {
           shdSeconds++;
+          const m = String(Math.floor(shdSeconds / 60)).padStart(2, "0");
+          const s = String(shdSeconds % 60).padStart(2, "0");
           const timerEl = document.getElementById(`shd-timer-${localKey}`);
-          if (timerEl) {
-            const m = String(Math.floor(shdSeconds / 60)).padStart(2, "0");
-            const s = String(shdSeconds % 60).padStart(2, "0");
-            timerEl.textContent = `${m}:${s}`;
-          }
+          if (timerEl) timerEl.textContent = `${m}:${s}`;
+          const floatEl = document.getElementById("shd-float-timer");
+          if (floatEl) floatEl.textContent = `${m}:${s}`;
         }, 1000);
 
-        // Simultaneously play reference audio (MP3 segment / full MP3 / TTS fallback)
+        // Phát audio mẫu song song nhưng KHÔNG tự động dừng ghi âm khi audio kết thúc
         const match = findShadowingTrack(lessonId, partKind, isFullText ? null : lineIdx);
         if (match && match.track && match.track.playUrl) {
           if (isFullText) {
@@ -9226,12 +9288,6 @@ ${lessonHomeworks.length === 0 ? `
               fullEl.playbackRate = Number(state.speechRate) || 0.92;
               fullEl.currentTime = 0;
               shdActiveAudioEl = fullEl;
-              fullEl.onended = () => {
-                fullEl.onended = null;
-                if (shdActiveKey === localKey) {
-                  shdAutoStopTimer = setTimeout(() => stopShadowingRecording(), 450);
-                }
-              };
               fullEl.play().catch(() => {});
             }
           } else if (match.type === "sentence") {
@@ -9249,12 +9305,6 @@ ${lessonHomeworks.length === 0 ? `
             el.playbackRate = Number(state.speechRate) || 0.92;
             el.currentTime = 0;
             shdActiveAudioEl = el;
-            el.onended = () => {
-              el.onended = null;
-              if (shdActiveKey === localKey) {
-                shdAutoStopTimer = setTimeout(() => stopShadowingRecording(), 450);
-              }
-            };
             el.play().catch(() => speakChinese(fallbackCn));
           } else if (match.type === "part" && match.seg) {
             const partEl = document.getElementById(`shd-part-audio-${lessonId}-${partKind}`);
@@ -9269,9 +9319,6 @@ ${lessonHomeworks.length === 0 ? `
                 if (partEl.currentTime >= endSec) {
                   partEl.pause();
                   if (typeof clearAudioSegStopper === "function") clearAudioSegStopper(partEl);
-                  if (shdActiveKey === localKey) {
-                    shdAutoStopTimer = setTimeout(() => stopShadowingRecording(), 450);
-                  }
                 }
               };
               partEl._segStopper = onStop;
