@@ -497,7 +497,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
             <div>
               <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">🎙️ Phòng luyện phát âm & Ngữ điệu Shadowing</h2>
-              <p class="text-xs text-slate-500">Nghe câu mẫu của bài học hiện tại, điều chỉnh tốc độ ở thanh trên cùng và luyện đọc đuổi theo.</p>
+              <p class="text-xs text-slate-500">Chọn bài học độc lập với tab Msutong. Nghe toàn bài hoặc từng câu bằng MP3 gốc và bấm ghi âm để luyện đọc đuổi theo (Shadowing).</p>
             </div>
             <span id="shadowing-lesson-tag" class="px-3 py-1 rounded-full bg-red-100 dark:bg-red-950 text-red-800 dark:text-amber-300 text-xs font-bold">第一课</span>
           </div>
@@ -1914,6 +1914,7 @@
       translateListenCounts: {},
       speakingCloudMeta: [],
       deletedSpeakingIds: [],
+      shadowingLessonId: 1,
       hwHtmlState: {}
     };
 
@@ -4503,7 +4504,7 @@
       setTxt("lesson-title-vi", lesson.vi);
       setTxt("mobile-lesson-badge", `${lesson.badge} · ${lesson.pages}`);
       setTxt("mobile-lesson-title", lesson.cn);
-      setTxt("shadowing-lesson-tag", `${lesson.badge}: ${lesson.cn}`);
+      /* shadowing-lesson-tag is managed independently by renderShadowing() */
     }
 
     function renderVocabPatternsHtml(w) {
@@ -9023,21 +9024,561 @@ ${lessonHomeworks.length === 0 ? `
 
     function answerHsk(idx, opt) { state.hskAnswers[idx] = opt; saveState(); renderHskQuiz(); }
 
+    let shadowingDb = null;
+    let shadowingClips = {}; // { [clipKey]: { key, lessonId, kind, lineIdx, duration, blob, playUrl, createdAt } }
+    let shdRecorder = null;
+    let shdStream = null;
+    let shdChunks = [];
+    let shdActiveKey = null;
+    let shdTimerId = null;
+    let shdSeconds = 0;
+    let shdAutoStopTimer = null;
+    let shdActiveAudioEl = null;
+
+    function openShadowingDB() {
+      return new Promise((resolve) => {
+        if (!("indexedDB" in window)) return resolve(null);
+        const req = indexedDB.open("ChineseMasteryShadowingDB", 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains("clips")) {
+            db.createObjectStore("clips", { keyPath: "key" });
+          }
+        };
+        req.onsuccess = (e) => { shadowingDb = e.target.result; resolve(shadowingDb); };
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function loadAllShadowingClipsFromDB() {
+      try {
+        const db = shadowingDb || await openShadowingDB();
+        if (!db) return;
+        const rows = await new Promise((resolve) => {
+          const tx = db.transaction("clips", "readonly");
+          const req = tx.objectStore("clips").getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        });
+        Object.values(shadowingClips).forEach((c) => { if (c && c.playUrl) URL.revokeObjectURL(c.playUrl); });
+        shadowingClips = {};
+        for (const r of rows) {
+          if (r && r.key && r.blob) {
+            shadowingClips[r.key] = { ...r, playUrl: URL.createObjectURL(r.blob) };
+          }
+        }
+      } catch (e) { console.warn("ShadowingDB load error:", e); }
+    }
+
+    function getShadowingLesson() {
+      const targetId = Number(state.shadowingLessonId || state.currentLessonId || 1);
+      return LESSONS.find((l) => Number(l.id) === targetId) || LESSONS[0];
+    }
+
+    function setShadowingLesson(lessonId) {
+      state.shadowingLessonId = Number(lessonId);
+      saveState();
+      renderShadowing();
+    }
+
+    function findShadowingTrack(lessonId, partKind, lineIdx = null) {
+      const lid = Number(lessonId);
+      if (lineIdx !== null && lineIdx !== undefined) {
+        const sentTrack = audioTracks.find((t) =>
+          Number(t.lessonId) === lid &&
+          t.partKind === partKind &&
+          t.lineIdx !== null && t.lineIdx !== undefined &&
+          Number(t.lineIdx) === Number(lineIdx)
+        );
+        if (sentTrack) return { type: "sentence", track: sentTrack, seg: null };
+      }
+      const partTrack = audioTracks.find((t) =>
+        Number(t.lessonId) === lid &&
+        t.partKind === partKind &&
+        (t.lineIdx === null || t.lineIdx === undefined)
+      );
+      if (partTrack) {
+        const seg = (lineIdx !== null && lineIdx !== undefined && typeof LINE_AUDIO_SEGMENTS !== "undefined")
+          ? LINE_AUDIO_SEGMENTS[`${lid}_${partKind}_${lineIdx}`] || null
+          : null;
+        return { type: "part", track: partTrack, seg };
+      }
+      return null;
+    }
+
+    function playShadowingLineAudio(lessonId, partKind, lineIdx, fallbackCn) {
+      const match = findShadowingTrack(lessonId, partKind, lineIdx);
+      if (match && match.type === "sentence" && match.track && match.track.playUrl) {
+        const elId = `shd-sent-audio-${lessonId}-${partKind}-${lineIdx}`;
+        let el = document.getElementById(elId);
+        if (!el) {
+          el = document.createElement("audio");
+          el.id = elId;
+          el.src = match.track.playUrl;
+          el.dataset.syncRate = "true";
+          el.className = "hidden";
+          document.body.appendChild(el);
+        }
+        pauseAllPageAudios(el);
+        el.playbackRate = Number(state.speechRate) || 0.92;
+        el.currentTime = 0;
+        el.play().catch(() => speakChinese(fallbackCn));
+        return;
+      }
+      if (match && match.type === "part" && match.track && match.track.playUrl && match.seg) {
+        const elId = `shd-part-audio-${lessonId}-${partKind}`;
+        playAudioSegment(elId, match.track.id, match.seg[0], match.seg[1]);
+        return;
+      }
+      speakChinese(fallbackCn);
+    }
+
+    function stopShadowingRecording() {
+      if (shdAutoStopTimer) { clearTimeout(shdAutoStopTimer); shdAutoStopTimer = null; }
+      if (shdActiveAudioEl) {
+        try {
+          shdActiveAudioEl.pause();
+          if (typeof clearAudioSegStopper === "function") clearAudioSegStopper(shdActiveAudioEl);
+        } catch (_) {}
+        shdActiveAudioEl = null;
+      }
+      if (shdRecorder && shdRecorder.state === "recording") {
+        shdRecorder.stop();
+      }
+    }
+
+    async function toggleShadowingRecord(clipKey, lessonId, partKind, lineIdx, fallbackCn, isFullText = false) {
+      if (shdRecorder && shdRecorder.state === "recording") {
+        const wasSame = (shdActiveKey === clipKey);
+        stopShadowingRecording();
+        if (wasSame) return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast("Trình duyệt chưa hỗ trợ ghi âm micro.");
+        return;
+      }
+      try {
+        shdStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        shdChunks = [];
+        shdActiveKey = clipKey;
+        shdSeconds = 0;
+        const localKey = clipKey;
+        const localLid = Number(lessonId);
+        const localKind = partKind;
+        const localLineIdx = isFullText ? null : Number(lineIdx);
+
+        shdRecorder = new MediaRecorder(shdStream);
+        shdRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) shdChunks.push(ev.data); };
+        shdRecorder.onstop = async () => {
+          if (shdTimerId) { clearInterval(shdTimerId); shdTimerId = null; }
+          if (shdAutoStopTimer) { clearTimeout(shdAutoStopTimer); shdAutoStopTimer = null; }
+          if (shdStream) { shdStream.getTracks().forEach((t) => t.stop()); shdStream = null; }
+          const blob = new Blob(shdChunks, { type: (shdRecorder && shdRecorder.mimeType) || "audio/webm" });
+          const rec = {
+            key: localKey,
+            lessonId: localLid,
+            kind: localKind,
+            lineIdx: localLineIdx,
+            duration: shdSeconds,
+            blob,
+            createdAt: Date.now()
+          };
+          if (shadowingClips[localKey] && shadowingClips[localKey].playUrl) {
+            URL.revokeObjectURL(shadowingClips[localKey].playUrl);
+          }
+          shadowingClips[localKey] = { ...rec, playUrl: URL.createObjectURL(blob) };
+          try {
+            const db = shadowingDb || await openShadowingDB();
+            if (db) {
+              await new Promise((resolve) => {
+                const tx = db.transaction("clips", "readwrite");
+                tx.objectStore("clips").put(rec);
+                tx.oncomplete = resolve;
+                tx.onerror = resolve;
+              });
+            }
+          } catch (_) {}
+          shdRecorder = null;
+          shdActiveKey = null;
+          renderShadowing();
+          showToast("🎙️ Đã lưu bản ghi âm luyện Shadowing!");
+        };
+
+        shdRecorder.start();
+        renderShadowing();
+        shdTimerId = setInterval(() => {
+          shdSeconds++;
+          const timerEl = document.getElementById(`shd-timer-${localKey}`);
+          if (timerEl) {
+            const m = String(Math.floor(shdSeconds / 60)).padStart(2, "0");
+            const s = String(shdSeconds % 60).padStart(2, "0");
+            timerEl.textContent = `${m}:${s}`;
+          }
+        }, 1000);
+
+        // Simultaneously play reference audio (MP3 segment / full MP3 / TTS fallback)
+        const match = findShadowingTrack(lessonId, partKind, isFullText ? null : lineIdx);
+        if (match && match.track && match.track.playUrl) {
+          if (isFullText) {
+            const fullEl = document.getElementById(`shd-full-audio-${lessonId}-${partKind}`);
+            if (fullEl) {
+              pauseAllPageAudios(fullEl);
+              fullEl.playbackRate = Number(state.speechRate) || 0.92;
+              fullEl.currentTime = 0;
+              shdActiveAudioEl = fullEl;
+              fullEl.onended = () => {
+                fullEl.onended = null;
+                if (shdActiveKey === localKey) {
+                  shdAutoStopTimer = setTimeout(() => stopShadowingRecording(), 450);
+                }
+              };
+              fullEl.play().catch(() => {});
+            }
+          } else if (match.type === "sentence") {
+            const elId = `shd-sent-audio-${lessonId}-${partKind}-${lineIdx}`;
+            let el = document.getElementById(elId);
+            if (!el) {
+              el = document.createElement("audio");
+              el.id = elId;
+              el.src = match.track.playUrl;
+              el.dataset.syncRate = "true";
+              el.className = "hidden";
+              document.body.appendChild(el);
+            }
+            pauseAllPageAudios(el);
+            el.playbackRate = Number(state.speechRate) || 0.92;
+            el.currentTime = 0;
+            shdActiveAudioEl = el;
+            el.onended = () => {
+              el.onended = null;
+              if (shdActiveKey === localKey) {
+                shdAutoStopTimer = setTimeout(() => stopShadowingRecording(), 450);
+              }
+            };
+            el.play().catch(() => speakChinese(fallbackCn));
+          } else if (match.type === "part" && match.seg) {
+            const partEl = document.getElementById(`shd-part-audio-${lessonId}-${partKind}`);
+            if (partEl) {
+              pauseAllPageAudios(partEl);
+              if (typeof clearAudioSegStopper === "function") clearAudioSegStopper(partEl);
+              const startSec = match.seg[0];
+              const endSec = match.seg[1];
+              partEl.playbackRate = Number(state.speechRate) || 0.92;
+              shdActiveAudioEl = partEl;
+              const onStop = () => {
+                if (partEl.currentTime >= endSec) {
+                  partEl.pause();
+                  if (typeof clearAudioSegStopper === "function") clearAudioSegStopper(partEl);
+                  if (shdActiveKey === localKey) {
+                    shdAutoStopTimer = setTimeout(() => stopShadowingRecording(), 450);
+                  }
+                }
+              };
+              partEl._segStopper = onStop;
+              partEl.addEventListener("timeupdate", onStop);
+              const go = () => {
+                try { partEl.currentTime = startSec; } catch (_) {}
+                partEl.play().catch(() => {});
+              };
+              if (partEl.readyState >= 1) go();
+              else partEl.addEventListener("loadedmetadata", go, { once: true });
+            }
+          }
+        } else if (!isFullText && fallbackCn) {
+          speakChinese(fallbackCn);
+        }
+      } catch (err) {
+        showToast("Không truy cập được micro. Vui lòng cấp quyền micro cho trình duyệt.");
+      }
+    }
+
+    async function deleteShadowingClip(clipKey) {
+      if (!shadowingClips[clipKey]) return;
+      if (!confirmDeleteAction("Bạn có chắc chắn muốn xóa bản ghi âm luyện Shadowing này không?")) return;
+      if (shadowingClips[clipKey].playUrl) URL.revokeObjectURL(shadowingClips[clipKey].playUrl);
+      delete shadowingClips[clipKey];
+      try {
+        const db = shadowingDb || await openShadowingDB();
+        if (db) {
+          await new Promise((resolve) => {
+            const tx = db.transaction("clips", "readwrite");
+            tx.objectStore("clips").delete(clipKey);
+            tx.oncomplete = resolve;
+            tx.onerror = resolve;
+          });
+        }
+      } catch (_) {}
+      renderShadowing();
+      showToast("Đã xóa bản ghi âm Shadowing.");
+    }
+
+    const _shdAiLoading = new Set();
+
+    async function evaluateShadowingClipAI(clipKey, lessonId, partKind, lineIdx = null, isFullText = false) {
+      const clip = shadowingClips[clipKey];
+      if (!clip || !clip.blob) {
+        showToast("Chưa có bản ghi âm để chấm điểm.");
+        return;
+      }
+      const cfg = (typeof getAiConfig === "function") ? getAiConfig() : { apiKey: "", model: "" };
+      if (!cfg.apiKey) {
+        showToast("Hãy nhập Gemini API Key trong mục ⚙️ Cài đặt AI để dùng AI chấm điểm phát âm.");
+        if (typeof openAiSettingsModal === "function") openAiSettingsModal();
+        return;
+      }
+      if (_shdAiLoading.has(clipKey)) return;
+
+      const lesson = LESSONS.find((l) => Number(l.id) === Number(lessonId)) || getShadowingLesson();
+      const block = (lesson.texts || []).find((t) => t.kind === partKind);
+      let refCn = "";
+      let refPy = "";
+      if (isFullText && block) {
+        refCn = (block.lines || []).map((ln) => ln.cn).join("\n");
+        refPy = (block.lines || []).map((ln) => ln.py || "").join("\n");
+      } else if (block && block.lines && block.lines[lineIdx]) {
+        refCn = block.lines[lineIdx].cn || "";
+        refPy = block.lines[lineIdx].py || "";
+      }
+
+      _shdAiLoading.add(clipKey);
+      renderShadowing();
+
+      try {
+        const base64 = await blobToBase64(clip.blob);
+        const rawMime = (clip.blob.type || "audio/webm").split(";")[0].trim();
+        const mimeType = rawMime || "audio/webm";
+        const prompt = [
+          "Bạn là giáo viên tiếng Trung bản ngữ chuyên sửa phát âm cho học viên Việt Nam (trình độ HSK 3–4).",
+          "Hãy nghe kỹ file ghi âm luyện Shadowing của học viên và so sánh với nội dung gốc tiếng Trung sau:",
+          `Nội dung gốc:\n${refCn}`,
+          refPy ? `Pinyin gốc:\n${refPy}` : "",
+          "",
+          "Yêu cầu chấm điểm & nhận xét ngắn gọn, dễ đọc bằng tiếng Việt (giữ nguyên chữ Hán + Pinyin có dấu khi dẫn chứng):",
+          "**Điểm tổng:** XX/100 (Thanh điệu: XX · Phát âm: XX · Trôi chảy & Ngữ điệu: XX)",
+          "**1. Chỗ đọc tốt:** 1 câu ngắn.",
+          "**2. Chỗ cần sửa:** Chỉ rõ chữ/từ đọc lệch thanh, thiếu/sai âm đầu/vần hoặc bị vấp (nếu nghe không rõ hãy nói thật là audio hơi nhỏ/nhiễu).",
+          "**3. Gợi ý luyện lại:** 1–2 mẹo ngắn gọn cụ thể để đọc giống người bản ngữ hơn."
+        ].filter(Boolean).join("\n");
+
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
+        const resp = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              role: "user",
+              parts: [
+                { inlineData: { mimeType, data: base64 } },
+                { text: prompt }
+              ]
+            }],
+            generationConfig: { temperature: 0.25, maxOutputTokens: 700 }
+          })
+        });
+        if (!resp.ok) {
+          const errData = await resp.json().catch(() => ({}));
+          throw new Error(errData?.error?.message || `HTTP ${resp.status}`);
+        }
+        const data = await resp.json();
+        const text = (data?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
+        if (!text) throw new Error("AI trả về nội dung trống.");
+
+        clip.aiFeedback = text;
+        clip.aiScoredAt = Date.now();
+        try {
+          const db = shadowingDb || await openShadowingDB();
+          if (db) {
+            await new Promise((resolve) => {
+              const tx = db.transaction("clips", "readwrite");
+              const store = tx.objectStore("clips");
+              const getReq = store.get(clipKey);
+              getReq.onsuccess = () => {
+                const row = getReq.result || { key: clipKey, lessonId: clip.lessonId, kind: clip.kind, lineIdx: clip.lineIdx, duration: clip.duration, blob: clip.blob, createdAt: clip.createdAt };
+                row.aiFeedback = text;
+                row.aiScoredAt = clip.aiScoredAt;
+                store.put(row);
+                resolve();
+              };
+              getReq.onerror = resolve;
+            });
+          }
+        } catch (_) {}
+        showToast("🤖 AI đã chấm điểm & nhận xét xong!");
+      } catch (err) {
+        console.warn("Shadowing AI score error:", err);
+        showToast(`Không chấm điểm được bằng AI: ${err.message || "lỗi kết nối"}`);
+      } finally {
+        _shdAiLoading.delete(clipKey);
+        renderShadowing();
+      }
+    }
+
+    function formatShadowingAiText(text) {
+      return escapeHtml(String(text || ""))
+        .replace(/\*\*(.*?)\*\*/g, "<b>$1</b>")
+        .replace(/\n/g, "<br>");
+    }
+
     function renderShadowing() {
       const container = document.getElementById("shadowing-container");
       if (!container) return;
-      const lesson = getCurrentLesson();
-      const lines = (lesson.texts || []).filter((t) => t.kind !== "practice").flatMap((t) => t.lines || []);
-      container.innerHTML = renderLessonAudioCard(lesson.id, "shd") + lines.map((l) => `
-        <div class="p-4 rounded-2xl bg-stone-50 dark:bg-slate-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <div class="font-cn font-bold text-base text-slate-900 dark:text-white leading-relaxed">${escapeHtml(l.cn)}</div>
-            <div class="text-xs text-amber-700 dark:text-amber-400 mt-0.5">${escapeHtml(l.py)}</div>
-            <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(l.vi)}</div>
+      const lesson = getShadowingLesson();
+      const tagEl = document.getElementById("shadowing-lesson-tag");
+      if (tagEl) tagEl.textContent = `${lesson.badge}: ${lesson.cn}`;
+
+      const lessonPickerHtml = `
+        <div class="p-3 rounded-2xl bg-stone-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-extrabold text-slate-600 dark:text-slate-300 mr-1">📚 Chọn bài luyện:</span>
+            ${LESSONS.map((l) => `
+              <button type="button" onclick="setShadowingLesson(${l.id})"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                  Number(l.id) === Number(lesson.id)
+                    ? "bg-red-700 text-white shadow-sm"
+                    : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-amber-50 dark:hover:bg-slate-700"
+                }">
+                Bài ${l.id}
+              </button>
+            `).join("")}
           </div>
-          <button type="button" onclick="speakChinese('${escapeHtml(l.cn)}')" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-red-700 text-white text-xs font-bold shadow hover:bg-red-800 shrink-0">🔊 Nghe & Nhại lại</button>
+          <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Độc lập với tab Msutong</span>
         </div>
-      `).join("");
+      `;
+
+      const blocks = (lesson.texts || []).filter((t) => t.kind !== "practice");
+
+      // Full-text (unsplit) shadowing cards
+      const fullTextCardsHtml = blocks.map((block) => {
+        const partMatch = findShadowingTrack(lesson.id, block.kind, null);
+        const fullKey = `shd_full_${lesson.id}_${block.kind}`;
+        const isRec = !!(shdRecorder && shdRecorder.state === "recording" && shdActiveKey === fullKey);
+        const clip = shadowingClips[fullKey];
+        const fullTextCn = (block.lines || []).map((ln) => ln.cn).join("\n");
+        const escFull = escapeHtml(fullTextCn).replace(/'/g, "\\'");
+        const partLabel = block.title || (block.kind === "listening" ? "Phần Nghe (Bài khóa)" : block.kind === "reading" ? "Phần Đọc (Bài khóa)" : "Bài khóa");
+
+        return `
+          <div class="p-4 rounded-2xl bg-gradient-to-br from-amber-50/80 to-red-50/60 dark:from-slate-800 dark:to-slate-800/70 border border-amber-200/80 dark:border-slate-700 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <h3 class="font-extrabold text-sm text-red-800 dark:text-amber-300">🎧 Shadowing toàn bộ — ${escapeHtml(partLabel)}</h3>
+                ${partMatch ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">🎵 MP3 gốc</span>` : `<span class="px-2 py-0.5 rounded-full bg-stone-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-[10px] font-bold">TTS</span>`}
+              </div>
+              <div class="flex items-center gap-2">
+                ${isRec ? `<span id="shd-timer-${fullKey}" class="px-2 py-0.5 rounded-lg bg-red-600 text-white text-xs font-extrabold animate-pulse">00:00</span>` : ""}
+                <button type="button" onclick="toggleShadowingRecord('${fullKey}', ${lesson.id}, '${block.kind}', null, '', true)"
+                  class="px-3.5 py-2 rounded-xl ${isRec ? "bg-slate-900 text-white" : "bg-amber-600 hover:bg-amber-700 text-white"} text-xs font-extrabold shadow-sm transition">
+                  ${isRec ? "⏹️ Dừng & Lưu" : "🎙️ Nghe + Nhại & Ghi âm toàn bài"}
+                </button>
+              </div>
+            </div>
+            ${partMatch && partMatch.track && partMatch.track.playUrl ? `
+              <audio id="shd-full-audio-${lesson.id}-${block.kind}" controls controlsList="nodownload noplaybackrate" data-sync-rate="true" src="${partMatch.track.playUrl}" class="w-full h-9"></audio>
+            ` : `<p class="text-[11px] text-slate-500 italic">Chưa có file MP3 cho phần này.</p>`}
+            <details class="bg-white/75 dark:bg-slate-900/60 rounded-xl border border-amber-200/60 dark:border-slate-700 p-3">
+              <summary class="text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer select-none">📄 Xem toàn bộ nội dung bài khóa (không tách câu)</summary>
+              <div class="mt-2.5 space-y-1.5 text-sm font-cn text-slate-900 dark:text-white leading-relaxed">
+                ${(block.lines || []).map((ln) => `
+                  <div>
+                    <div>${escapeHtml(ln.cn)}</div>
+                    ${state.showPinyin && ln.py ? `<div class="text-xs font-sans text-amber-700 dark:text-amber-400">${escapeHtml(ln.py)}</div>` : ""}
+                    ${state.showTranslation && ln.vi ? `<div class="text-xs font-sans text-slate-500 italic">${escapeHtml(ln.vi)}</div>` : ""}
+                  </div>
+                `).join("")}
+              </div>
+            </details>
+            ${clip ? `
+              <div class="space-y-2">
+                <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-900/50">
+                  <span class="text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300 shrink-0">🎧 Bản nhại toàn bài (${clip.duration || 0}s)</span>
+                  <audio controls src="${clip.playUrl}" class="flex-1 h-8 min-w-[180px]"></audio>
+                  <button type="button" onclick="evaluateShadowingClipAI('${fullKey}', ${lesson.id}, '${block.kind}', null, true)" class="px-2.5 py-1 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-[11px] font-bold shrink-0">${_shdAiLoading.has(fullKey) ? "⏳ Đang chấm..." : (clip.aiFeedback ? "🔄 Chấm lại" : "🤖 AI chấm điểm")}</button>
+                  <button type="button" onclick="deleteShadowingClip('${fullKey}')" title="Xóa ghi âm" class="px-2.5 py-1 rounded-lg bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300 text-xs font-bold shrink-0">✕</button>
+                </div>
+                ${clip.aiFeedback ? `
+                  <div class="p-3 rounded-xl bg-purple-50/80 dark:bg-purple-950/30 border border-purple-200/80 dark:border-purple-900/50 text-xs text-slate-800 dark:text-slate-100 leading-relaxed space-y-1">
+                    <div class="text-[11px] font-extrabold text-purple-800 dark:text-purple-300">🤖 Nhận xét & chấm điểm AI (toàn bài)</div>
+                    <div>${formatShadowingAiText(clip.aiFeedback)}</div>
+                  </div>
+                ` : ""}
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+
+      // Hidden shared part audio hosts for sentence-segment playback
+      const hiddenAudioHosts = blocks.map((block) => {
+        const partMatch = findShadowingTrack(lesson.id, block.kind, null);
+        if (!partMatch || !partMatch.track || !partMatch.track.playUrl) return "";
+        return `<audio id="shd-part-audio-${lesson.id}-${block.kind}" src="${partMatch.track.playUrl}" preload="metadata" data-sync-rate="true" class="hidden"></audio>`;
+      }).join("");
+
+      // Sentence-by-sentence shadowing cards
+      const sentenceSectionsHtml = blocks.map((block) => {
+        const partTitle = block.title || (block.kind === "listening" ? "Phần Nghe" : block.kind === "reading" ? "Phần Đọc" : "Bài khóa");
+        const linesHtml = (block.lines || []).map((l, lIdx) => {
+          const match = findShadowingTrack(lesson.id, block.kind, lIdx);
+          const hasMp3 = !!(match && (match.type === "sentence" || (match.type === "part" && match.seg)));
+          const clipKey = `shd_${lesson.id}_${block.kind}_${lIdx}`;
+          const isRec = !!(shdRecorder && shdRecorder.state === "recording" && shdActiveKey === clipKey);
+          const clip = shadowingClips[clipKey];
+          const escCn = escapeHtml(l.cn || "").replace(/'/g, "\\'");
+
+          return `
+            <div class="p-4 rounded-2xl bg-stone-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700 space-y-2.5">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="px-1.5 py-0.5 rounded bg-stone-200/80 dark:bg-slate-700 text-[10px] font-bold text-slate-600 dark:text-slate-300">Câu ${lIdx + 1}</span>
+                    ${hasMp3 ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">🎵 MP3 gốc</span>` : `<span class="px-1.5 py-0.5 rounded bg-stone-200 dark:bg-slate-700 text-slate-500 text-[10px] font-bold">TTS</span>`}
+                    ${isRec ? `<span id="shd-timer-${clipKey}" class="px-2 py-0.5 rounded-lg bg-red-600 text-white text-[10px] font-extrabold animate-pulse">00:00</span>` : ""}
+                  </div>
+                  <div class="font-cn font-bold text-base text-slate-900 dark:text-white leading-relaxed">${escapeHtml(l.cn)}</div>
+                  <div class="text-xs text-amber-700 dark:text-amber-400 mt-0.5">${escapeHtml(l.py || "")}</div>
+                  <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(l.vi || "")}</div>
+                </div>
+                <div class="flex flex-col gap-1.5 w-full sm:w-48 shrink-0">
+                  <button type="button" onclick="playShadowingLineAudio(${lesson.id}, '${block.kind}', ${lIdx}, '${escCn}')"
+                    class="w-full px-3.5 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-bold shadow-sm transition">
+                    🔊 Nghe & Nhại lại
+                  </button>
+                  <button type="button" onclick="toggleShadowingRecord('${clipKey}', ${lesson.id}, '${block.kind}', ${lIdx}, '${escCn}', false)"
+                    class="w-full px-3.5 py-2 rounded-xl ${isRec ? "bg-slate-900 text-white" : "bg-amber-600 hover:bg-amber-700 text-white"} text-xs font-bold shadow-sm transition">
+                    ${isRec ? "⏹️ Dừng & Lưu ghi âm" : "🎙️ Nhại lại & Ghi âm"}
+                  </button>
+                </div>
+              </div>
+              ${clip ? `
+                <div class="space-y-2">
+                  <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-900/50">
+                    <span class="text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300 shrink-0">🎧 Bản nhại của bạn (${clip.duration || 0}s)</span>
+                    <audio controls src="${clip.playUrl}" class="flex-1 h-8 min-w-[180px]"></audio>
+                    <button type="button" onclick="evaluateShadowingClipAI('${clipKey}', ${lesson.id}, '${block.kind}', ${lIdx}, false)" class="px-2.5 py-1 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-[11px] font-bold shrink-0">${_shdAiLoading.has(clipKey) ? "⏳ Đang chấm..." : (clip.aiFeedback ? "🔄 Chấm lại" : "🤖 AI chấm điểm")}</button>
+                    <button type="button" onclick="deleteShadowingClip('${clipKey}')" title="Xóa ghi âm" class="px-2.5 py-1 rounded-lg bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300 text-xs font-bold shrink-0">✕</button>
+                  </div>
+                  ${clip.aiFeedback ? `
+                    <div class="p-3 rounded-xl bg-purple-50/80 dark:bg-purple-950/30 border border-purple-200/80 dark:border-purple-900/50 text-xs text-slate-800 dark:text-slate-100 leading-relaxed space-y-1">
+                      <div class="text-[11px] font-extrabold text-purple-800 dark:text-purple-300">🤖 Nhận xét & chấm điểm AI</div>
+                      <div>${formatShadowingAiText(clip.aiFeedback)}</div>
+                    </div>
+                  ` : ""}
+                </div>
+              ` : ""}
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="space-y-2.5 pt-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">📝 Từng câu — ${escapeHtml(partTitle)}</h3>
+            ${linesHtml}
+          </div>
+        `;
+      }).join("");
+
+      container.innerHTML = lessonPickerHtml + hiddenAudioHosts + fullTextCardsHtml + sentenceSectionsHtml;
+      if (typeof syncAudioPlaybackRates === "function") syncAudioPlaybackRates();
     }
 
     function renderBusiness() {
@@ -10371,6 +10912,7 @@ ${lessonHomeworks.length === 0 ? `
       await loadAllAudiosFromDB();
       await loadAllHomeworksFromDB();
       await loadAllSpeakingFromDB();
+      await loadAllShadowingClipsFromDB();
       initEvents();
       initAutoSaveDrafts();
       startStudyTimeTracker();
