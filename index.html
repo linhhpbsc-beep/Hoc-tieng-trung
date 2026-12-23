@@ -3760,7 +3760,11 @@
         if (!json || !json.ok) throw new Error("Invalid response");
         const mergedDeletedSpkIds = Array.from(getDeletedSpeakingIdSet(json.data && Array.isArray(json.data.deletedSpeakingIds) ? json.data.deletedSpeakingIds : []));
         state.deletedSpeakingIds = mergedDeletedSpkIds;
-        await pruneDeletedSpeakingLocal();
+        const prunedSpk = await pruneDeletedSpeakingLocal();
+        if (prunedSpk > 0) {
+          saveState(true);
+          if (typeof renderWorksheet === "function") renderWorksheet();
+        }
         let hwDownloaded = 0;
         if (Array.isArray(json.homeworks) && json.homeworks.length) {
           hwDownloaded = await syncMissingHomeworksDown(json.homeworks);
