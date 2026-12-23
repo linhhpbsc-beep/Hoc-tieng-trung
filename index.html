@@ -1913,6 +1913,7 @@
       translateListenLimitMode: "unlimited",
       translateListenCounts: {},
       speakingCloudMeta: [],
+      deletedSpeakingIds: [],
       hwHtmlState: {}
     };
 
@@ -2177,15 +2178,23 @@
           });
         }
       } catch (e) {}
+      if (typeof markSpeakingDeleted === "function") {
+        markSpeakingDeleted(removed.id, removed.driveId);
+      }
       if (Array.isArray(state.speakingCloudMeta)) {
-        state.speakingCloudMeta = state.speakingCloudMeta.filter((m) => m.id !== recId);
-        saveState();
+        state.speakingCloudMeta = state.speakingCloudMeta.filter((m) => m.id !== recId && (!removed.driveId || m.driveId !== removed.driveId));
       }
-      if (typeof deleteHomeworkFromCloud === "function") {
-        deleteHomeworkFromCloud(removed.id, removed.driveId);
-      }
+      saveState();
       renderWorksheet();
-      showToast("Đã xóa bản ghi âm.");
+      let cloudDelOk = true;
+      if (typeof deleteHomeworkFromCloud === "function") {
+        cloudDelOk = await deleteHomeworkFromCloud(removed.id, removed.driveId);
+      }
+      if (cloudDelOk) {
+        showToast("Đã xóa bản ghi âm.");
+      } else {
+        showToast("Đã xóa bản ghi âm trên máy (đã chặn tải lại trên thiết bị khác).");
+      }
     }
 
     function ensureTeacherSpeakingTasks(lessonId, lessonCn = "") {
@@ -3092,16 +3101,61 @@
       await uploadHomeworkToCloud(hw, false);
     }
 
+    function getDeletedSpeakingIdSet(extraIds = []) {
+      const set = new Set();
+      (Array.isArray(state.deletedSpeakingIds) ? state.deletedSpeakingIds : []).forEach((x) => { if (x) set.add(String(x)); });
+      (Array.isArray(extraIds) ? extraIds : []).forEach((x) => { if (x) set.add(String(x)); });
+      return set;
+    }
+
+    function markSpeakingDeleted(recId, driveId) {
+      if (!Array.isArray(state.deletedSpeakingIds)) state.deletedSpeakingIds = [];
+      if (recId && !state.deletedSpeakingIds.includes(String(recId))) state.deletedSpeakingIds.push(String(recId));
+      if (driveId && !state.deletedSpeakingIds.includes(String(driveId))) state.deletedSpeakingIds.push(String(driveId));
+    }
+
+    async function pruneDeletedSpeakingLocal() {
+      const delSet = getDeletedSpeakingIdSet();
+      if (!delSet.size) return 0;
+      const toRemove = speakingRecords.filter((r) => (r.id && delSet.has(String(r.id))) || (r.driveId && delSet.has(String(r.driveId))));
+      if (!toRemove.length) return 0;
+      for (const r of toRemove) {
+        if (r.playUrl) URL.revokeObjectURL(r.playUrl);
+      }
+      speakingRecords = speakingRecords.filter((r) => !((r.id && delSet.has(String(r.id))) || (r.driveId && delSet.has(String(r.driveId)))));
+      try {
+        const db = speakingDb || await openSpeakingDB();
+        if (db) {
+          await new Promise((resolve) => {
+            const tx = db.transaction("recordings", "readwrite");
+            const store = tx.objectStore("recordings");
+            for (const r of toRemove) {
+              if (r.id) store.delete(r.id);
+            }
+            tx.oncomplete = resolve;
+            tx.onerror = resolve;
+          });
+        }
+      } catch (_) {}
+      return toRemove.length;
+    }
+
     async function deleteHomeworkFromCloud(hwId, driveId) {
       const url = getSyncUrl();
-      if (!url) return;
+      if (!url) return true;
       try {
-        await fetch(url, {
+        const res = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({ action: "deleteHomework", id: hwId, driveId })
         });
-      } catch (e) { console.warn("Homework cloud delete error:", e); }
+        if (!res.ok) return false;
+        const json = await res.json().catch(() => null);
+        return !!(json && json.ok !== false);
+      } catch (e) {
+        console.warn("Homework cloud delete error:", e);
+        return false;
+      }
     }
 
     function isSpeakingCloudEntry(rh) {
@@ -3116,6 +3170,7 @@
       return {
         id: rh.id || `spk_drv_${rh.driveId}`,
         lessonId: Number(rh.lessonId) || 1,
+        taskId: rh.taskId || null,
         duration,
         mimeType: rh.mimeType || "audio/webm",
         driveId: rh.driveId,
@@ -3154,6 +3209,7 @@
           const metaObj = {
             id: rec.id,
             lessonId: Number(rec.lessonId) || 1,
+            taskId: rec.taskId || null,
             duration: dur,
             mimeType: mime,
             driveId: json.driveId,
@@ -3202,13 +3258,15 @@
       await uploadSpeakingToCloud(rec, false);
     }
 
-    async function syncMissingSpeakingDown(remoteList) {
+    async function syncMissingSpeakingDown(remoteList, extraDeletedIds = []) {
       const url = getSyncUrl();
       if (!url || !Array.isArray(remoteList) || !remoteList.length) return 0;
+      const delSet = getDeletedSpeakingIdSet(extraDeletedIds);
       let downloaded = 0;
       for (const raw of remoteList) {
         if (!raw || !raw.driveId) continue;
         const meta = parseSpeakingMetaFromRemote(raw);
+        if (delSet.has(String(meta.id)) || delSet.has(String(meta.driveId))) continue;
         const exists = speakingRecords.some((r) => r.id === meta.id || r.driveId === meta.driveId);
         if (exists) continue;
         try {
@@ -3221,6 +3279,7 @@
           const rec = {
             id: meta.id,
             lessonId: meta.lessonId,
+            taskId: meta.taskId || null,
             duration: meta.duration,
             mimeType: mime,
             driveId: meta.driveId,
@@ -3699,16 +3758,19 @@
         const res = await fetch(url, { method: "GET" });
         const json = await res.json();
         if (!json || !json.ok) throw new Error("Invalid response");
+        const mergedDeletedSpkIds = Array.from(getDeletedSpeakingIdSet(json.data && Array.isArray(json.data.deletedSpeakingIds) ? json.data.deletedSpeakingIds : []));
+        state.deletedSpeakingIds = mergedDeletedSpkIds;
+        await pruneDeletedSpeakingLocal();
         let hwDownloaded = 0;
         if (Array.isArray(json.homeworks) && json.homeworks.length) {
           hwDownloaded = await syncMissingHomeworksDown(json.homeworks);
           const remoteSpk = json.homeworks.filter((x) => isSpeakingCloudEntry(x));
           if (remoteSpk.length) {
-            hwDownloaded += await syncMissingSpeakingDown(remoteSpk);
+            hwDownloaded += await syncMissingSpeakingDown(remoteSpk, mergedDeletedSpkIds);
           }
         }
         if (json.data && Array.isArray(json.data.speakingCloudMeta) && json.data.speakingCloudMeta.length) {
-          hwDownloaded += await syncMissingSpeakingDown(json.data.speakingCloudMeta);
+          hwDownloaded += await syncMissingSpeakingDown(json.data.speakingCloudMeta, mergedDeletedSpkIds);
         }
         if (!json.data) {
           if (!silent) {
@@ -3738,7 +3800,8 @@
             }
           }
         }
-        state = { ...state, ...json.data, hwHtmlState: mergedHwHtml, syncUrl: keepUrl, autoSync: keepAuto, localUpdatedAt: json.data.localUpdatedAt || json.updatedAt || state.localUpdatedAt, lastSyncedAt: json.updatedAt || new Date().toISOString() };
+        const filteredMeta = (Array.isArray(json.data.speakingCloudMeta) ? json.data.speakingCloudMeta : []).filter((m) => m && !mergedDeletedSpkIds.includes(String(m.id)) && (!m.driveId || !mergedDeletedSpkIds.includes(String(m.driveId))));
+        state = { ...state, ...json.data, deletedSpeakingIds: mergedDeletedSpkIds, speakingCloudMeta: filteredMeta, hwHtmlState: mergedHwHtml, syncUrl: keepUrl, autoSync: keepAuto, localUpdatedAt: json.data.localUpdatedAt || json.updatedAt || state.localUpdatedAt, lastSyncedAt: json.updatedAt || new Date().toISOString() };
         saveState(true);
         document.documentElement.classList.toggle("dark", !!state.darkMode);
         if (typeof applyFontScale === "function") applyFontScale();
