@@ -780,1108 +780,1428 @@
 
 
     const VOCAB_PATTERNS = {
-      "家常菜": [
-        {
-          "cn": "做几道家常菜",
-          "py": "zuò jǐ dào jiāchángcài",
-          "vi": "nấu vài món cơm nhà"
-        },
-        {
-          "cn": "来几个家常菜",
-          "py": "lái jǐ ge jiāchángcài",
-          "vi": "gọi vài món cơm nhà"
-        },
-        {
-          "cn": "地道的家常菜",
-          "py": "dìdao de jiāchángcài",
-          "vi": "món cơm nhà chuẩn vị"
-        }
-      ],
-      "下厨": [
-        {
-          "cn": "亲自下厨 + 做饭",
-          "py": "qīnzì xiàchú zuòfàn",
-          "vi": "đích thân vào bếp nấu ăn"
-        },
-        {
-          "cn": "很少下厨",
-          "py": "hěn shǎo xiàchú",
-          "vi": "ít khi vào bếp"
-        },
-        {
-          "cn": "轮流下厨",
-          "py": "lúnliú xiàchú",
-          "vi": "thay phiên nhau nấu nướng"
-        }
-      ],
-      "拿手菜": [
-        {
-          "cn": "一道拿手菜",
-          "py": "yī dào náshǒucài",
-          "vi": "một món tủ"
-        },
-        {
-          "cn": "最棒的拿手菜",
-          "py": "zuì bàng de náshǒucài",
-          "vi": "món sở trường ngon nhất"
-        },
-        {
-          "cn": "露一手拿手菜",
-          "py": "lòu yī shǒu náshǒucài",
-          "vi": "trổ tài món tủ"
-        }
-      ],
-      "胃口": [
-        {
-          "cn": "胃口很好 / 没胃口",
-          "py": "wèikǒu hěn hǎo / méi wèikǒu",
-          "vi": "ăn ngon miệng / không có khẩu vị"
-        },
-        {
-          "cn": "让人胃口大开",
-          "py": "ràng rén wèikǒu dàkāi",
-          "vi": "khiến người ta ăn ngon miệng hẳn lên"
-        },
-        {
-          "cn": "合胃口",
-          "py": "hé wèikǒu",
-          "vi": "hợp khẩu vị"
-        }
-      ],
-      "口福": [
-        {
-          "cn": "有口福",
-          "py": "yǒu kǒufú",
-          "vi": "có lộc ăn"
-        },
-        {
-          "cn": "大饱口福",
-          "py": "dà bǎo kǒufú",
-          "vi": "được một bữa no nê ngon miệng"
-        },
-        {
-          "cn": "真有口福",
-          "py": "zhēn yǒu kǒufú",
-          "vi": "thật có lộc ăn"
-        }
-      ],
-      "羡慕": [
-        {
-          "cn": "真让人羡慕",
-          "py": "zhēn ràng rén xiànmù",
-          "vi": "thật khiến người ta ngưỡng mộ"
-        },
-        {
-          "cn": "羡慕 + A + B",
-          "py": "xiànmù...",
-          "vi": "ngưỡng mộ ai về điều gì"
-        },
-        {
-          "cn": "用羡慕的眼光看",
-          "py": "yòng xiànmù de yǎnguāng kàn",
-          "vi": "nhìn bằng ánh mắt ngưỡng mộ"
-        }
-      ],
-      "传": [
-        {
-          "cn": "把……传到网上",
-          "py": "bǎ... chuán dào wǎngshàng",
-          "vi": "đăng tải cái gì lên mạng"
-        },
-        {
-          "cn": "一代代传下来",
-          "py": "yī dàidài chuán xiàlái",
-          "vi": "truyền từ đời này sang đời khác"
-        },
-        {
-          "cn": "传给朋友",
-          "py": "chuán gěi péngyou",
-          "vi": "gửi/truyền cho bạn bè"
-        }
-      ],
-      "抢": [
-        {
-          "cn": "抢着 + V (抢着吃)",
-          "py": "qiǎngzhe chī",
-          "vi": "tranh nhau làm gì (tranh nhau ăn)"
-        },
-        {
-          "cn": "被大家抢光了",
-          "py": "bèi dàjiā qiǎngguāng le",
-          "vi": "bị mọi người tranh/gắp sạch"
-        },
-        {
-          "cn": "抢票 / 抢红包",
-          "py": "qiǎngpiào / qiǎng hóngbāo",
-          "vi": "săn vé / giật lì xì"
-        }
-      ],
-      "甜品": [
-        {
-          "cn": "饭后甜品",
-          "py": "fànhòu tiánpǐn",
-          "vi": "món tráng miệng sau bữa ăn"
-        },
-        {
-          "cn": "点一份甜品",
-          "py": "diǎn yī fèn tiánpǐn",
-          "vi": "gọi một phần đồ ngọt"
-        },
-        {
-          "cn": "做甜品",
-          "py": "zuò tiánpǐn",
-          "vi": "làm bánh/đồ tráng miệng"
-        }
-      ],
-      "端": [
-        {
-          "cn": "把……端上桌",
-          "py": "bǎ... duān shàng zhuō",
-          "vi": "bưng món gì lên bàn"
-        },
-        {
-          "cn": "端茶倒水",
-          "py": "duānchá dàoshuǐ",
-          "vi": "bưng trà rót nước (tiếp đón chu đáo)"
-        },
-        {
-          "cn": "端过来 / 端上去",
-          "py": "duān guòlái / duān shàngqù",
-          "vi": "bưng lại đây / bưng lên"
-        }
-      ],
-      "聚": [
-        {
-          "cn": "聚一聚 / 聚聚",
-          "py": "jù yi jù / jùju",
-          "vi": "tụ họp một chút"
-        },
-        {
-          "cn": "聚在一起 + V",
-          "py": "jù zài yīqǐ...",
-          "vi": "tụ tập cùng nhau làm gì"
-        },
-        {
-          "cn": "朋友聚餐",
-          "py": "péngyou jùcān",
-          "vi": "bạn bè liên hoan ăn uống"
-        }
-      ],
-      "地道": [
-        {
-          "cn": "味道非常地道",
-          "py": "wèidao fēicháng dìdao",
-          "vi": "hương vị rất chuẩn gốc"
-        },
-        {
-          "cn": "说一口地道的汉语",
-          "py": "shuō yī kǒu dìdao de Hànyǔ",
-          "vi": "nói tiếng Trung chuẩn như người bản xứ"
-        },
-        {
-          "cn": "地道的当地菜",
-          "py": "dìdao de dāngdìcài",
-          "vi": "món đặc sản địa phương chuẩn vị"
-        }
-      ],
-      "拍": [
-        {
-          "cn": "拍几张照片",
-          "py": "pāi jǐ zhāng zhàopiàn",
-          "vi": "chụp vài tấm ảnh"
-        },
-        {
-          "cn": "把……拍下来",
-          "py": "bǎ... pāi xiàlái",
-          "vi": "chụp/quay lại cái gì"
-        },
-        {
-          "cn": "拍照留念",
-          "py": "pāizhào liúniàn",
-          "vi": "chụp ảnh kỷ niệm"
-        }
-      ],
-      "冰镇": [
-        {
-          "cn": "冰镇饮料 / 西瓜",
-          "py": "bīngzhèn yǐnliào / xīguā",
-          "vi": "đồ uống / dưa hấu ướp lạnh"
-        },
-        {
-          "cn": "喝一碗冰镇……",
-          "py": "hē yī wǎn bīngzhèn...",
-          "vi": "uống một bát ... ướp lạnh"
-        }
-      ],
-      "清淡": [
-        {
-          "cn": "吃得清淡一些",
-          "py": "chī de qīngdàn yīxiē",
-          "vi": "ăn thanh đạm một chút"
-        },
-        {
-          "cn": "饮食清淡",
-          "py": "yǐnshí qīngdàn",
-          "vi": "chế độ ăn thanh đạm"
-        },
-        {
-          "cn": "口味清淡",
-          "py": "kǒuwèi qīngdàn",
-          "vi": "khẩu vị nhẹ nhàng, ít gia vị"
-        }
-      ],
-      "消暑": [
-        {
-          "cn": "既消暑又解渴",
-          "py": "jì xiāoshǔ yòu jiěkě",
-          "vi": "vừa giải nhiệt vừa giải khát"
-        },
-        {
-          "cn": "夏季消暑佳品",
-          "py": "xiàjì xiāoshǔ jiāpǐn",
-          "vi": "món giải nhiệt tuyệt vời mùa hè"
-        }
-      ],
-      "解渴": [
-        {
-          "cn": "特别解渴",
-          "py": "tèbié jiěkě",
-          "vi": "đặc biệt giải khát"
-        },
-        {
-          "cn": "用来解渴",
-          "py": "yònglái jiěkě",
-          "vi": "dùng để giải khát"
-        }
-      ],
-      "季节": [
-        {
-          "cn": "顺应季节",
-          "py": "shùnyìng jìjié",
-          "vi": "thuận theo mùa"
-        },
-        {
-          "cn": "一年四个季节",
-          "py": "yī nián sì ge jìjié",
-          "vi": "một năm bốn mùa"
-        },
-        {
-          "cn": "……的季节",
-          "py": "...de jìjié",
-          "vi": "mùa của..."
-        }
-      ],
-      "火锅": [
-        {
-          "cn": "围在一起吃火锅",
-          "py": "wéi zài yīqǐ chī huǒguō",
-          "vi": "quây quần ăn lẩu"
-        },
-        {
-          "cn": "涮火锅",
-          "py": "shuàn huǒguō",
-          "vi": "nhúng lẩu"
-        },
-        {
-          "cn": "麻辣火锅",
-          "py": "málà huǒguō",
-          "vi": "lẩu cay tê"
-        }
-      ],
-      "饮食": [
-        {
-          "cn": "健康的饮食习惯",
-          "py": "jiànkāng de yǐnshí xíguàn",
-          "vi": "thói quen ăn uống lành mạnh"
-        },
-        {
-          "cn": "安排饮食",
-          "py": "ānpái yǐnshí",
-          "vi": "sắp xếp việc ăn uống"
-        },
-        {
-          "cn": "饮食文化",
-          "py": "yǐnshí wénhuà",
-          "vi": "văn hóa ẩm thực"
-        }
-      ],
-      "打车": [
-        {
-          "cn": "用软件打车",
-          "py": "yòng ruǎnjiàn dǎchē",
-          "vi": "dùng app gọi xe"
-        },
-        {
-          "cn": "在路边打车",
-          "py": "zài lùbiān dǎchē",
-          "vi": "bắt xe bên đường"
-        },
-        {
-          "cn": "打车去 + 地点",
-          "py": "dǎchē qù...",
-          "vi": "bắt xe đi đâu đó"
-        }
-      ],
-      "醒": [
-        {
-          "cn": "准时醒来",
-          "py": "zhǔnshí xǐnglái",
-          "vi": "tỉnh dậy đúng giờ"
-        },
-        {
-          "cn": "被吵醒",
-          "py": "bèi chǎoxǐng",
-          "vi": "bị làm ồn tỉnh giấc"
-        },
-        {
-          "cn": "醒酒 / 提醒",
-          "py": "xǐngjiǔ / tíxǐng",
-          "vi": "giải rượu / nhắc nhở"
-        }
-      ],
-      "面对面": [
-        {
-          "cn": "面对面交流 / 沟通",
-          "py": "miànduìmiàn jiāoliú / gōutōng",
-          "vi": "giao lưu / trao đổi trực tiếp"
-        },
-        {
-          "cn": "面对面坐着",
-          "py": "miànduìmiàn zuòzhe",
-          "vi": "ngồi đối diện nhau"
-        }
-      ],
-      "低头族": [
-        {
-          "cn": "成为低头族",
-          "py": "chéngwéi dītóuzú",
-          "vi": "trở thành hội cúi đầu"
-        },
-        {
-          "cn": "不做低头族",
-          "py": "bù zuò dītóuzú",
-          "vi": "không làm người nghiện điện thoại"
-        }
-      ],
-      "移动支付": [
-        {
-          "cn": "普及移动支付",
-          "py": "pǔjí yídòng zhīfù",
-          "vi": "phổ cập thanh toán di động"
-        },
-        {
-          "cn": "用移动支付结账",
-          "py": "yòng yídòng zhīfù jiézhàng",
-          "vi": "thanh toán bằng ví điện tử"
-        }
-      ],
-      "促销": [
-        {
-          "cn": "打折促销",
-          "py": "dǎzhé cùxiāo",
-          "vi": "giảm giá khuyến mãi"
-        },
-        {
-          "cn": "搞促销活动",
-          "py": "gǎo cùxiāo huódòng",
-          "vi": "tổ chức chương trình khuyến mãi"
-        }
-      ],
-      "尺寸": [
-        {
-          "cn": "尺寸合适 / 不合适",
-          "py": "chǐcùn héshì / bù héshì",
-          "vi": "kích cỡ vừa / không vừa"
-        },
-        {
-          "cn": "量一下尺寸",
-          "py": "liáng yīxià chǐcùn",
-          "vi": "đo kích thước một chút"
-        }
-      ],
-      "直播带货": [
-        {
-          "cn": "看直播带货",
-          "py": "kàn zhíbò dàihuò",
-          "vi": "xem livestream bán hàng"
-        },
-        {
-          "cn": "通过直播带货销售",
-          "py": "tōngguò zhíbò dàihuò xiāoshòu",
-          "vi": "bán hàng qua livestream"
-        }
-      ],
-      "消费者": [
-        {
-          "cn": "吸引消费者",
-          "py": "xīyǐn xiāofèizhě",
-          "vi": "thu hút người tiêu dùng"
-        },
-        {
-          "cn": "赢得消费者的信任",
-          "py": "yíngdé xiāofèizhě de xìnrèn",
-          "vi": "giành được lòng tin của khách hàng"
-        }
-      ],
-      "预防": [
-        {
-          "cn": "有效预防 + 疾病",
-          "py": "yǒuxiào yùfáng...",
-          "vi": "phòng ngừa hiệu quả bệnh gì"
-        },
-        {
-          "cn": "提前预防",
-          "py": "tíqián yùfáng",
-          "vi": "đề phòng từ trước"
-        }
-      ],
-      "心态": [
-        {
-          "cn": "保持乐观的心态",
-          "py": "bǎochí lèguān de xīntài",
-          "vi": "giữ tâm thế lạc quan"
-        },
-        {
-          "cn": "调整心态",
-          "py": "tiáozhěng xīntài",
-          "vi": "điều chỉnh tâm lý"
-        }
-      ],
-      "循序渐进": [
-        {
-          "cn": "循序渐进地 + V",
-          "py": "xúnxù jiànjìn de...",
-          "vi": "làm gì một cách tuần tự từng bước"
-        },
-        {
-          "cn": "讲究循序渐进",
-          "py": "jiǎngjiu xúnxù jiànjìn",
-          "vi": "coi trọng sự tiến bộ từng bước"
-        }
-      ],
-      "盲目": [
-        {
-          "cn": "盲目跟风",
-          "py": "mángmù gēnfēng",
-          "vi": "chạy theo phong trào mù quáng"
-        },
-        {
-          "cn": "不要盲目 + V",
-          "py": "bù yào mángmù...",
-          "vi": "đừng làm gì một cách mù quáng"
-        }
-      ],
-      "茶具": [
-        {
-          "cn": "一套茶具",
-          "py": "yī tào chájù",
-          "vi": "một bộ ấm chén"
-        },
-        {
-          "cn": "精美的紫砂茶具",
-          "py": "jīngměi de zǐshā chájù",
-          "vi": "bộ trà cụ tử sa tinh xảo"
-        }
-      ],
-      "悠闲": [
-        {
-          "cn": "过着悠闲的生活",
-          "py": "guòzhe yōuxián de shēnghuó",
-          "vi": "sống cuộc sống thảnh thơi"
-        },
-        {
-          "cn": "感觉十分悠闲",
-          "py": "gǎnjué shífēn yōuxián",
-          "vi": "cảm thấy vô cùng nhàn nhã"
-        }
-      ],
-      "叩指礼": [
-        {
-          "cn": "行叩指礼",
-          "py": "xíng kòuzhǐlǐ",
-          "vi": "làm lễ gõ ngón tay cảm ơn"
-        },
-        {
-          "cn": "茶桌上的叩指礼",
-          "py": "cházhuō shàng de kòuzhǐlǐ",
-          "vi": "nghi lễ gõ ngón tay trên bàn trà"
-        }
-      ],
-      "环保袋": [
-        {
-          "cn": "自带环保袋",
-          "py": "zìdài huánbǎodài",
-          "vi": "tự mang túi bảo vệ môi trường"
-        },
-        {
-          "cn": "使用环保袋",
-          "py": "shǐyòng huánbǎodài",
-          "vi": "sử dụng túi vải môi trường"
-        }
-      ],
-      "细节": [
-        {
-          "cn": "注意小细节",
-          "py": "zhùyì xiǎo xìjié",
-          "vi": "chú ý tiểu tiết"
-        },
-        {
-          "cn": "细节决定成败",
-          "py": "xìjié juédìng chéngbài",
-          "vi": "chi tiết quyết định thành bại"
-        }
-      ],
-      "循环利用": [
-        {
-          "cn": "得到循环利用",
-          "py": "dédào xúnhuán lìyòng",
-          "vi": "được tái sử dụng tuần hoàn"
-        },
-        {
-          "cn": "资源循环利用",
-          "py": "zīyuán xúnhuán lìyòng",
-          "vi": "tái sử dụng tài nguyên"
-        }
-      ],
-      "开阔": [
-        {
-          "cn": "开阔眼界",
-          "py": "kāikuò yǎnjiè",
-          "vi": "mở mang tầm mắt"
-        },
-        {
-          "cn": "视野开阔",
-          "py": "shìyě kāikuò",
-          "vi": "tầm nhìn rộng mở"
-        }
-      ],
-      "预订": [
-        {
-          "cn": "提前预订 + 机票/酒店",
-          "py": "tíqián yùdìng...",
-          "vi": "đặt trước vé máy bay / khách sạn"
-        },
-        {
-          "cn": "网上预订",
-          "py": "wǎngshàng yùdìng",
-          "vi": "đặt trực tuyến"
-        }
-      ],
-      "名胜古迹": [
-        {
-          "cn": "参观名胜古迹",
-          "py": "cānguān míngshèng gǔjì",
-          "vi": "tham quan danh lam thắng cảnh"
-        },
-        {
-          "cn": "著名的名胜古迹",
-          "py": "zhùmíng de míngshèng gǔjì",
-          "vi": "di tích danh thắng nổi tiếng"
-        }
-      ],
-      "着装": [
-        {
-          "cn": "着装得体 / 整洁",
-          "py": "zhuózhuāng détǐ / zhěngjié",
-          "vi": "ăn mặc chỉnh tề / gọn gàng"
-        },
-        {
-          "cn": "注意着装要求",
-          "py": "zhùyì zhuózhuāng yāoqiú",
-          "vi": "chú ý quy định trang phục"
-        }
-      ],
-      "坦诚": [
-        {
-          "cn": "坦诚沟通 / 回答",
-          "py": "tǎnchéng gōutōng / huídá",
-          "vi": "trao đổi / trả lời thẳng thắn"
-        },
-        {
-          "cn": "态度坦诚",
-          "py": "tàidù tǎnchéng",
-          "vi": "thái độ chân thành"
-        }
-      ],
-      "融入": [
-        {
-          "cn": "更快地融入团队",
-          "py": "gèng kuài de róngrù tuánduì",
-          "vi": "nhanh chóng hòa nhập đội ngũ"
-        },
-        {
-          "cn": "融入当地生活",
-          "py": "róngrù dāngdì shēnghuó",
-          "vi": "hòa nhập đời sống địa phương"
-        }
-      ],
-      "角度": [
-        {
-          "cn": "站在对方的角度",
-          "py": "zhàn zài duìfāng de jiǎodù",
-          "vi": "đứng từ góc độ đối phương"
-        },
-        {
-          "cn": "换个角度看问题",
-          "py": "huàn ge jiǎodù kàn wèntí",
-          "vi": "đổi góc độ nhìn vấn đề"
-        }
-      ],
-      "倾诉": [
-        {
-          "cn": "向朋友倾诉",
-          "py": "xiàng péngyou qīngsù",
-          "vi": "tâm sự với bạn bè"
-        },
-        {
-          "cn": "倾诉心声 / 烦恼",
-          "py": "qīngsù xīnshēng / fánnǎo",
-          "vi": "giãi bày nỗi lòng / phiền muộn"
-        }
-      ],
-      "赞美": [
-        {
-          "cn": "给予真诚的赞美",
-          "py": "jǐyǔ zhēnchéng de zànměi",
-          "vi": "dành lời khen chân thành"
-        },
-        {
-          "cn": "赞美别人",
-          "py": "zànměi biérén",
-          "vi": "khen ngợi người khác"
-        }
-      ],
-      "捷径": [
-        {
-          "cn": "走捷径",
-          "py": "zǒu jiéjìng",
-          "vi": "đi đường tắt"
-        },
-        {
-          "cn": "没有捷径可走",
-          "py": "méiyǒu jiéjìng kě zǒu",
-          "vi": "không có đường tắt nào để đi"
-        }
-      ],
-      "持之以恒": [
-        {
-          "cn": "持之以恒地 + V",
-          "py": "chízhī yǐhéng de...",
-          "vi": "làm gì kiên trì bền bỉ"
-        },
-        {
-          "cn": "唯有持之以恒",
-          "py": "wéiyǒu chízhī yǐhéng",
-          "vi": "duy chỉ có sự kiên trì bền bỉ"
-        }
-      ],
-      "教训": [
-        {
-          "cn": "从失败中吸取教训",
-          "py": "cóng shībài zhōng xīqǔ jiàoxun",
-          "vi": "rút ra bài học từ thất bại"
-        },
-        {
-          "cn": "深刻的教训",
-          "py": "shēnkè de jiàoxun",
-          "vi": "bài học sâu sắc"
-        }
-      ],
-      "说曹操，曹操到": [
-        {
-          "cn": "真是 / 正是 + 说曹操，曹操到",
-          "py": "zhēn shì / zhèng shì + shuō Cáo Cāo, Cáo Cāo dào",
-          "vi": "dùng khi người vừa nhắc tới xuất hiện",
-          "ex": "真是说曹操，曹操到！"
-        },
-        {
-          "cn": "正说到 + sb，sb + 就来了",
-          "py": "zhèng shuō dào + sb, sb + jiù lái le",
-          "vi": "cách nói khẩu ngữ tương đương",
-          "ex": "正说到你，你就来了。"
-        },
-        {
-          "cn": "哎呀，说曹操，曹操到",
-          "py": "āiyā, shuō Cáo Cāo, Cáo Cāo dào",
-          "vi": "thường mở đầu bằng thán từ",
-          "ex": "哎呀，说曹操，曹操到！"
-        }
-      ],
-      "眼前": [
-        {
-          "cn": "出现在 + sb + 眼前",
-          "py": "chūxiàn zài + sb + yǎnqián",
-          "vi": "xuất hiện trước mắt ai",
-          "ex": "他出现在我们眼前。"
-        },
-        {
-          "cn": "就在 + 眼前",
-          "py": "jiù zài + yǎnqián",
-          "vi": "ngay trước mắt",
-          "ex": "手机就在眼前。"
-        },
-        {
-          "cn": "眼前 + 的 + 问题 / 困难",
-          "py": "yǎnqián + de + wèntí / kùnnan",
-          "vi": "vấn đề / khó khăn trước mắt",
-          "ex": "先解决眼前的问题。"
-        },
-        {
-          "cn": "远在天边，近在眼前",
-          "py": "yuǎn zài tiānbiān, jìn zài yǎnqián",
-          "vi": "thành ngữ: tưởng xa hóa gần",
-          "ex": "眼前的人就是他。"
-        }
-      ],
-      "呗": [
-        {
-          "cn": "Câu trần thuật + 呗",
-          "py": "… + bei",
-          "vi": "hiển nhiên thôi mà",
-          "ex": "想你了呗！"
-        },
-        {
-          "cn": "V + 就 + V + 呗",
-          "py": "V + jiù + V + bei",
-          "vi": "làm thì làm thôi",
-          "ex": "去就去呗。"
-        },
-        {
-          "cn": "不……就别……呗",
-          "py": "bù… jiù bié… bei",
-          "vi": "không... thì đừng... thôi",
-          "ex": "不想去就别去呗。"
-        },
-        {
-          "cn": "Câu đề nghị + 呗",
-          "py": "… + bei",
-          "vi": "giọng thoải mái, khuyên nhẹ",
-          "ex": "你问问老师呗。"
-        }
-      ],
-      "参加": [
-        {
-          "cn": "参加 + 活动 / 比赛 / 会议",
-          "py": "cānjiā + huódòng / bǐsài / huìyì",
-          "vi": "tham gia hoạt động / cuộc thi / hội nghị",
-          "ex": "我参加了汉语比赛。"
-        },
-        {
-          "cn": "参加 + sb + 的 + 婚礼 / 生日聚会",
-          "py": "cānjiā + sb + de + hūnlǐ / shēngrì jùhuì",
-          "vi": "dự đám cưới / sinh nhật của ai",
-          "ex": "去参加朋友的婚礼。"
-        },
-        {
-          "cn": "参加 + 过",
-          "py": "cānjiā + guo",
-          "vi": "đã từng tham gia",
-          "ex": "你参加过读书会吗？"
-        },
-        {
-          "cn": "参加 (sự kiện) / 参观 (tham quan)",
-          "py": "cānjiā / cānguān",
-          "vi": "dễ nhầm",
-          "ex": "参加比赛，参观博物馆。"
-        }
-      ],
-      "婚礼": [
-        {
-          "cn": "参加 + 婚礼",
-          "py": "cānjiā + hūnlǐ",
-          "vi": "dự đám cưới",
-          "ex": "我去参加婚礼了。"
-        },
-        {
-          "cn": "举行 + 婚礼",
-          "py": "jǔxíng + hūnlǐ",
-          "vi": "tổ chức đám cưới",
-          "ex": "他们下个月举行婚礼。"
-        },
-        {
-          "cn": "中式 / 西式 + 婚礼",
-          "py": "zhōngshì / xīshì + hūnlǐ",
-          "vi": "đám cưới kiểu Trung / Tây",
-          "ex": "这是一场中式婚礼。"
-        },
-        {
-          "cn": "婚礼 + 上 / 服装",
-          "py": "hūnlǐ + shàng / fúzhuāng",
-          "vi": "trong đám cưới / trang phục cưới",
-          "ex": "在婚礼上，新郎很激动 (jīdòng)。"
-        },
-        {
-          "cn": "结婚：A 跟 B 结婚 / 结了三次婚 / 结过婚",
-          "py": "jiéhūn / A gēn B jiéhūn / jié le sān cì hūn / jiéguo hūn",
-          "vi": "ghi chú mở rộng cách dùng động từ ly hợp 结婚"
-        }
-      ],
-      "深刻": [
-        {
-          "cn": "留下 + 深刻的印象",
-          "py": "liúxià + shēnkè de yìnxiàng",
-          "vi": "để lại ấn tượng sâu sắc",
-          "ex": "这次旅行给我留下了深刻的印象。"
-        },
-        {
-          "cn": "对……印象深刻",
-          "py": "duì… yìnxiàng shēnkè",
-          "vi": "có ấn tượng sâu sắc với...",
-          "ex": "我对他印象很深刻。"
-        },
-        {
-          "cn": "深刻 + 地 + V：深刻地认识 / 明白",
-          "py": "shēnkè + de + V",
-          "vi": "hiểu rõ một cách sâu sắc",
-          "ex": "我深刻地认识到了问题。"
-        },
-        {
-          "cn": "深刻 + 的 + 道理 / 意思 / 感情 / 影响",
-          "py": "shēnkè + de + dàolǐ / yìsi / gǎnqíng / yǐngxiǎng",
-          "vi": "đạo lý / ý nghĩa / tình cảm / ảnh hưởng sâu sắc",
-          "ex": "这句话有深刻的道理。"
-        }
-      ],
-      "服装": [
-        {
-          "cn": "N + 服装",
-          "py": "N + fúzhuāng",
-          "vi": "trang phục loại gì",
-          "ex": "婚礼服装、民族服装。"
-        },
-        {
-          "cn": "服装 + 店 / 设计",
-          "py": "fúzhuāng + diàn / shèjì",
-          "vi": "cửa hàng / thiết kế thời trang",
-          "ex": "她开了一家服装店。"
-        },
-        {
-          "cn": "穿 + ……的服装",
-          "py": "chuān + … de fúzhuāng",
-          "vi": "mặc trang phục...",
-          "ex": "穿传统服装。"
-        },
-        {
-          "cn": "服装 (trang trọng, chung) / 衣服",
-          "py": "fúzhuāng / yīfu",
-          "vi": "phân biệt mức độ trang trọng",
-          "ex": "买衣服 vs 服装设计。"
-        },
-        {
-          "cn": "服装店 / 冬装 / 夏装 / 服装设计师 / 传统服装",
-          "py": "fúzhuāngdiàn / dōngzhuāng / xiàzhuāng / fúzhuāng shèjìshī / chuántǒng fúzhuāng",
-          "vi": "từ mở rộng cô giáo ghi chú thêm"
-        }
-      ],
-      "式": [
-        {
-          "cn": "中 / 西 / 新 / 老 + 式",
-          "py": "zhōng / xī / xīn / lǎo + shì",
-          "vi": "kiểu Trung / Tây / mới / cũ",
-          "ex": "中式服装、西式早餐。"
-        },
-        {
-          "cn": "男 / 女 + 式",
-          "py": "nán / nǚ + shì",
-          "vi": "kiểu nam / nữ",
-          "ex": "这是女式手表。"
-        },
-        {
-          "cn": "N + 式 + 的",
-          "py": "N + shì + de",
-          "vi": "làm định ngữ",
-          "ex": "一座中式的房子。"
-        },
-        {
-          "cn": "法式建筑 / 男式西装 / 女式西装",
-          "py": "fǎshì jiànzhù / nánshì xīzhuāng / nǚshì xīzhuāng",
-          "vi": "ví dụ mở rộng cô giáo ghi chú thêm"
-        }
-      ],
-      "西装": [
-        {
-          "cn": "一套 + 西装",
-          "py": "yī tào + xīzhuāng",
-          "vi": "lượng từ: một bộ",
-          "ex": "买了一套西装。"
-        },
-        {
-          "cn": "穿 + 西装 + 打领带",
-          "py": "chuān + xīzhuāng + dǎ lǐngdài",
-          "vi": "mặc com-lê thắt cà vạt",
-          "ex": "他穿西装打领带。"
-        },
-        {
-          "cn": "黑色 / 正式 + 西装",
-          "py": "hēisè / zhèngshì + xīzhuāng",
-          "vi": "com-lê đen / trang trọng",
-          "ex": "面试要穿正式西装。"
-        }
-      ],
-      "中西合璧": [
-        {
-          "cn": "A + 是 + 中西合璧(的)",
-          "py": "A + shì + zhōngxī-hébì (de)",
-          "vi": "A là sự kết hợp Trung – Tây",
-          "ex": "他们的婚礼是中西合璧的。"
-        },
-        {
-          "cn": "中西合璧 + 的 + N",
-          "py": "zhōngxī-hébì + de + N",
-          "vi": "làm định ngữ",
-          "ex": "中西合璧的建筑。"
-        },
-        {
-          "cn": "中 + 西 + 合璧",
-          "py": "zhōng + xī + hébì",
-          "vi": "hiểu nghĩa gốc: 合璧 = hai nửa ngọc ghép lại"
-        }
-      ],
-      "合并": [
-        {
-          "cn": "A + 和 + B + 合并",
-          "py": "A + hé + B + hébìng",
-          "vi": "A và B sáp nhập",
-          "ex": "两家公司合并了。"
-        },
-        {
-          "cn": "把 + A + 和 + B + 合并 + 成 + N",
-          "py": "bǎ + A + hé + B + hébìng + chéng + N",
-          "vi": "gộp A và B thành...",
-          "ex": "把两个班合并成一个班。"
-        },
-        {
-          "cn": "合并 + 起来",
-          "py": "hébìng + qǐlái",
-          "vi": "gộp lại",
-          "ex": "把这些文件合并起来。"
-        },
-        {
-          "cn": "合并 ≠ 合璧",
-          "py": "hébìng ≠ hébì",
-          "vi": "dễ nhầm trong bài khóa",
-          "ex": "中西合璧，不是中西合并。"
-        }
-      ],
-      "成语": [
-        {
-          "cn": "一个 / 条 + 成语",
-          "py": "yī gè / tiáo + chéngyǔ",
-          "vi": "lượng từ",
-          "ex": "这是一个成语。"
-        },
-        {
-          "cn": "成语 + 词典 / 故事",
-          "py": "chéngyǔ + cídiǎn / gùshi",
-          "vi": "từ điển / câu chuyện thành ngữ",
-          "ex": "我买了一本成语词典。"
-        },
-        {
-          "cn": "学 / 用 + 成语",
-          "py": "xué / yòng + chéngyǔ",
-          "vi": "học / dùng thành ngữ",
-          "ex": "写作文要会用成语。"
-        },
-        {
-          "cn": "成语 + 一般 + 由四个字组成",
-          "py": "chéngyǔ + yībān + yóu sì gè zì zǔchéng",
-          "vi": "đặc điểm thành ngữ",
-          "ex": "成语一般是四个字。"
-        }
-      ],
-      "俗语": [
-        {
-          "cn": "一句 + 俗语",
-          "py": "yī jù + súyǔ",
-          "vi": "lượng từ: một câu",
-          "ex": "中国有句俗语……"
-        },
-        {
-          "cn": "……是 + 俗语",
-          "py": "… shì + súyǔ",
-          "vi": "xác định loại từ",
-          "ex": "“说曹操，曹操到”是俗语。"
-        },
-        {
-          "cn": "常用 + 俗语",
-          "py": "chángyòng + súyǔ",
-          "vi": "tục ngữ thường dùng",
-          "ex": "学一些常用俗语。"
-        }
-      ],
-      "特殊": [
-        {
-          "cn": "比较 / 很 + 特殊",
-          "py": "bǐjiào / hěn + tèshū",
-          "vi": "khá / rất đặc biệt",
-          "ex": "他的情况比较特殊。"
-        },
-        {
-          "cn": "特殊 + 的 + N",
-          "py": "tèshū + de + N",
-          "vi": "làm định ngữ",
-          "ex": "今天是特殊的日子。"
-        },
-        {
-          "cn": "特殊 + 情况",
-          "py": "tèshū + qíngkuàng",
-          "vi": "trường hợp đặc biệt",
-          "ex": "有特殊情况请告诉老师。"
-        },
-        {
-          "cn": "特殊 (khác thường) / 特别 (đặc biệt, rất)",
-          "py": "tèshū / tèbié",
-          "vi": "phân biệt",
-          "ex": "特别好吃 ≠ 特殊好吃 (×)"
-        }
-      ],
-      "执子之手，与子偕老": [
-        {
-          "cn": "对 + sb + 说：“执子之手，与子偕老”",
-          "py": "duì + sb + shuō: zhí zǐ zhī shǒu, yǔ zǐ xiélǎo",
-          "vi": "lời thề nguyện trong hôn nhân",
-          "ex": "新郎对新娘说“执子之手，与子偕老”。"
-        },
-        {
-          "cn": "来自《诗经》",
-          "py": "láizì Shījīng",
-          "vi": "xuất xứ từ thơ cổ",
-          "ex": "这句话来自古代诗歌。"
-        },
-        {
-          "cn": "口语 = 跟你相爱到老",
-          "py": "gēn nǐ xiāng'ài dào lǎo",
-          "vi": "cách nói khẩu ngữ",
-          "ex": "一直相爱到老。"
-        }
-      ],
-      "广泛": [
-        {
-          "cn": "广泛 + 使用 / 应用",
-          "py": "guǎngfàn + shǐyòng / yìngyòng",
-          "vi": "sử dụng / ứng dụng rộng rãi",
-          "ex": "手机支付使用得很广泛。"
-        },
-        {
-          "cn": "(兴趣 / 范围) + 很广泛",
-          "py": "(xìngqù / fànwéi) + hěn guǎngfàn",
-          "vi": "sở thích / phạm vi rộng",
-          "ex": "他的兴趣很广泛。"
-        },
-        {
-          "cn": "广泛 + 地 + V",
-          "py": "guǎngfàn + de + V",
-          "vi": "làm trạng ngữ",
-          "ex": "这个说法被广泛地使用。"
-        },
-        {
-          "cn": "广泛 + 的 + N",
-          "py": "guǎngfàn + de + N",
-          "vi": "làm định ngữ",
-          "ex": "广泛的兴趣。"
-        }
-      ]
-    };;
+  "家常菜": [
+    {
+      "cn": "做 / 吃 / 点 + 家常菜",
+      "py": "zuò / chī / diǎn + jiāchángcài",
+      "vi": "nấu / ăn / gọi món cơm nhà",
+      "ex": "今天我们点几个家常菜。"
+    },
+    {
+      "cn": "几个 / 一个 + 家常菜",
+      "py": "jǐ gè / yí gè + jiāchángcài",
+      "vi": "lượng từ: 个 / 道",
+      "ex": "来几个家常菜吧。"
+    },
+    {
+      "cn": "sb + 的 + 拿手家常菜",
+      "py": "sb + de + náshǒu jiāchángcài",
+      "vi": "món cơm nhà sở trường của ai",
+      "ex": "这是妈妈的拿手家常菜。"
+    },
+    {
+      "cn": "家常菜 >< 大菜",
+      "py": "jiāchángcài >< dàcài",
+      "vi": "món thường ngày >< món tiệc",
+      "ex": "我不会做大菜，只会做几个家常菜。"
+    }
+  ],
+  "下厨": [
+    {
+      "cn": "sb + 亲自 + 下厨",
+      "py": "sb + qīnzì + xiàchú",
+      "vi": "ai đó tự tay vào bếp",
+      "ex": "今晚我亲自下厨。"
+    },
+    {
+      "cn": "下厨 + 做 / 给 + sb + 做饭",
+      "py": "xiàchú + zuò / gěi + sb + zuòfàn",
+      "vi": "vào bếp nấu cho ai",
+      "ex": "他常下厨给家人做饭。"
+    },
+    {
+      "cn": "很少 / 不常 + 下厨",
+      "py": "hěn shǎo / bù cháng + xiàchú",
+      "vi": "ít khi vào bếp",
+      "ex": "爸爸很少下厨。"
+    },
+    {
+      "cn": "下厨 + 的 + 机会 / 时间",
+      "py": "xiàchú + de + jīhuì / shíjiān",
+      "vi": "dịp / thời gian vào bếp",
+      "ex": "周末是我下厨的时间。"
+    }
+  ],
+  "拿手菜": [
+    {
+      "cn": "sb + 的 + 拿手菜",
+      "py": "sb + de + náshǒucài",
+      "vi": "món tủ của ai",
+      "ex": "这是我的拿手菜。"
+    },
+    {
+      "cn": "尝 / 做 + 拿手菜",
+      "py": "cháng / zuò + náshǒucài",
+      "vi": "nếm / nấu món tủ",
+      "ex": "今天能尝到你的拿手菜。"
+    },
+    {
+      "cn": "……是 + sb + 的拿手菜",
+      "py": "...shì + sb + de náshǒucài",
+      "vi": "... là món tủ của ai",
+      "ex": "红烧肉是爸爸的拿手菜。"
+    },
+    {
+      "cn": "拿手 + 好戏 / 拿手的工作",
+      "py": "náshǒu + hǎoxì / náshǒu de gōngzuò",
+      "vi": "mở rộng: sở trường nói chung",
+      "ex": "唱歌是她的拿手好戏。"
+    }
+  ],
+  "胃口": [
+    {
+      "cn": "有 / 没（有）+ 胃口",
+      "py": "yǒu / méi (yǒu) + wèikǒu",
+      "vi": "có / không có cảm giác thèm ăn",
+      "ex": "天太热，我没胃口。"
+    },
+    {
+      "cn": "胃口 + 好 / 不好 / 大",
+      "py": "wèikǒu + hǎo / bù hǎo / dà",
+      "vi": "ăn ngon miệng / không ngon / ăn khỏe",
+      "ex": "他今天胃口很好。"
+    },
+    {
+      "cn": "让 + sb + 有胃口",
+      "py": "ràng + sb + yǒu wèikǒu",
+      "vi": "khiến ai muốn ăn",
+      "ex": "这道菜让人很有胃口。"
+    },
+    {
+      "cn": "没什么胃口 / 一点儿胃口都没有",
+      "py": "méi shénme wèikǒu / yìdiǎnr wèikǒu dōu méiyǒu",
+      "vi": "nhấn mạnh: chẳng muốn ăn chút nào",
+      "ex": "我一点儿胃口都没有。"
+    }
+  ],
+  "口福": [
+    {
+      "cn": "有 + 口福",
+      "py": "yǒu + kǒufú",
+      "vi": "có lộc ăn",
+      "ex": "今天有口福了！"
+    },
+    {
+      "cn": "sb + 真有口福",
+      "py": "sb + zhēn yǒu kǒufú",
+      "vi": "khen ai có lộc ăn",
+      "ex": "你真有口福，正好赶上吃饭。"
+    },
+    {
+      "cn": "饱 + 口福",
+      "py": "bǎo + kǒufú",
+      "vi": "được ăn thỏa thích",
+      "ex": "这次旅行让我饱了口福。"
+    },
+    {
+      "cn": "So sánh: 眼福 (lộc xem), 耳福",
+      "py": "yǎnfú, ěrfú",
+      "vi": "cùng cấu tạo với 口福",
+      "ex": "看了这么美的风景，真有眼福。"
+    }
+  ],
+  "羡慕": [
+    {
+      "cn": "羡慕 + sb",
+      "py": "xiànmù + sb",
+      "vi": "ngưỡng mộ ai",
+      "ex": "我很羡慕你。"
+    },
+    {
+      "cn": "羡慕 + sb + 能 / 有 + ……",
+      "py": "xiànmù + sb + néng / yǒu + ...",
+      "vi": "ngưỡng mộ ai vì có thể / có ...",
+      "ex": "大家都羡慕她能去中国。"
+    },
+    {
+      "cn": "让 / 叫 + sb + 羡慕",
+      "py": "ràng / jiào + sb + xiànmù",
+      "vi": "làm ai ngưỡng mộ",
+      "ex": "让朋友们羡慕羡慕。"
+    },
+    {
+      "cn": "（很 / 非常）+ 羡慕",
+      "py": "(hěn / fēicháng) + xiànmù",
+      "vi": "mức độ ngưỡng mộ",
+      "ex": "我真羡慕你的好身材。"
+    }
+  ],
+  "传": [
+    {
+      "cn": "把 + O + 传到 + 网上",
+      "py": "bǎ + O + chuán dào + wǎngshàng",
+      "vi": "đưa cái gì lên mạng",
+      "ex": "把照片传到网上。"
+    },
+    {
+      "cn": "传 + 给 + sb",
+      "py": "chuán + gěi + sb",
+      "vi": "gửi / truyền cho ai",
+      "ex": "我把文件传给你了。"
+    },
+    {
+      "cn": "上传 / 下载",
+      "py": "shàngchuán / xiàzài",
+      "vi": "tải lên / tải xuống",
+      "ex": "视频已经上传了。"
+    },
+    {
+      "cn": "传 + 球 / 话 / 消息",
+      "py": "chuán + qiú / huà / xiāoxi",
+      "vi": "chuyền bóng / truyền lời / truyền tin",
+      "ex": "请帮我传句话。"
+    }
+  ],
+  "抢": [
+    {
+      "cn": "跟 + sb + 抢 + O",
+      "py": "gēn + sb + qiǎng + O",
+      "vi": "tranh cái gì với ai",
+      "ex": "别跟我抢水煮鱼。"
+    },
+    {
+      "cn": "抢 + 着 + V",
+      "py": "qiǎng + zhe + V",
+      "vi": "tranh nhau làm gì",
+      "ex": "大家都抢着付钱。"
+    },
+    {
+      "cn": "抢 + 东西 / 时间",
+      "py": "qiǎng + dōngxi / shíjiān",
+      "vi": "giành đồ / tranh thủ thời gian",
+      "ex": "我们要抢时间。"
+    },
+    {
+      "cn": "被 + sb + 抢 + 了",
+      "py": "bèi + sb + qiǎng + le",
+      "vi": "bị ai cướp mất",
+      "ex": "我的包被人抢了。"
+    }
+  ],
+  "甜品": [
+    {
+      "cn": "一道 / 一份 + 甜品",
+      "py": "yí dào / yí fèn + tiánpǐn",
+      "vi": "lượng từ",
+      "ex": "还有一道甜品。"
+    },
+    {
+      "cn": "吃 / 做 + 甜品",
+      "py": "chī / zuò + tiánpǐn",
+      "vi": "ăn / làm đồ ngọt",
+      "ex": "她很会做甜品。"
+    },
+    {
+      "cn": "甜品 + 店",
+      "py": "tiánpǐn + diàn",
+      "vi": "tiệm đồ ngọt",
+      "ex": "附近有一家甜品店。"
+    },
+    {
+      "cn": "饭后 + 甜品",
+      "py": "fànhòu + tiánpǐn",
+      "vi": "tráng miệng sau bữa ăn",
+      "ex": "饭后来点甜品吧。"
+    }
+  ],
+  "端": [
+    {
+      "cn": "端 + 起来",
+      "py": "duān + qǐlái",
+      "vi": "nâng lên",
+      "ex": "杯子端起来！"
+    },
+    {
+      "cn": "端 + 上来 / 过去",
+      "py": "duān + shànglái / guòqù",
+      "vi": "bưng lên / bưng sang",
+      "ex": "服务员把菜端上来了。"
+    },
+    {
+      "cn": "端 + 菜 / 汤 / 杯子",
+      "py": "duān + cài / tāng / bēizi",
+      "vi": "bưng món ăn / canh / cốc",
+      "ex": "请帮我端一下汤。"
+    },
+    {
+      "cn": "So sánh: 端 (hai tay, đồ ăn) / 拿 (cầm)",
+      "py": "duān / ná",
+      "vi": "phân biệt cách cầm",
+      "ex": "端菜、拿笔"
+    }
+  ],
+  "聚": [
+    {
+      "cn": "聚一聚 / 聚聚",
+      "py": "jù yi jù / jùju",
+      "vi": "tụ họp một chút"
+    },
+    {
+      "cn": "聚在一起 + V",
+      "py": "jù zài yīqǐ...",
+      "vi": "tụ tập cùng nhau làm gì"
+    },
+    {
+      "cn": "朋友聚餐",
+      "py": "péngyou jùcān",
+      "vi": "bạn bè liên hoan ăn uống"
+    }
+  ],
+  "地道": [
+    {
+      "cn": "味道非常地道",
+      "py": "wèidao fēicháng dìdao",
+      "vi": "hương vị rất chuẩn gốc"
+    },
+    {
+      "cn": "说一口地道的汉语",
+      "py": "shuō yī kǒu dìdao de Hànyǔ",
+      "vi": "nói tiếng Trung chuẩn như người bản xứ"
+    },
+    {
+      "cn": "地道的当地菜",
+      "py": "dìdao de dāngdìcài",
+      "vi": "món đặc sản địa phương chuẩn vị"
+    }
+  ],
+  "拍": [
+    {
+      "cn": "拍几张照片",
+      "py": "pāi jǐ zhāng zhàopiàn",
+      "vi": "chụp vài tấm ảnh"
+    },
+    {
+      "cn": "把……拍下来",
+      "py": "bǎ... pāi xiàlái",
+      "vi": "chụp/quay lại cái gì"
+    },
+    {
+      "cn": "拍照留念",
+      "py": "pāizhào liúniàn",
+      "vi": "chụp ảnh kỷ niệm"
+    }
+  ],
+  "冰镇": [
+    {
+      "cn": "冰镇饮料 / 西瓜",
+      "py": "bīngzhèn yǐnliào / xīguā",
+      "vi": "đồ uống / dưa hấu ướp lạnh"
+    },
+    {
+      "cn": "喝一碗冰镇……",
+      "py": "hē yī wǎn bīngzhèn...",
+      "vi": "uống một bát ... ướp lạnh"
+    }
+  ],
+  "清淡": [
+    {
+      "cn": "吃得清淡一些",
+      "py": "chī de qīngdàn yīxiē",
+      "vi": "ăn thanh đạm một chút"
+    },
+    {
+      "cn": "饮食清淡",
+      "py": "yǐnshí qīngdàn",
+      "vi": "chế độ ăn thanh đạm"
+    },
+    {
+      "cn": "口味清淡",
+      "py": "kǒuwèi qīngdàn",
+      "vi": "khẩu vị nhẹ nhàng, ít gia vị"
+    }
+  ],
+  "消暑": [
+    {
+      "cn": "既消暑又解渴",
+      "py": "jì xiāoshǔ yòu jiěkě",
+      "vi": "vừa giải nhiệt vừa giải khát"
+    },
+    {
+      "cn": "夏季消暑佳品",
+      "py": "xiàjì xiāoshǔ jiāpǐn",
+      "vi": "món giải nhiệt tuyệt vời mùa hè"
+    }
+  ],
+  "解渴": [
+    {
+      "cn": "特别解渴",
+      "py": "tèbié jiěkě",
+      "vi": "đặc biệt giải khát"
+    },
+    {
+      "cn": "用来解渴",
+      "py": "yònglái jiěkě",
+      "vi": "dùng để giải khát"
+    }
+  ],
+  "季节": [
+    {
+      "cn": "顺应季节",
+      "py": "shùnyìng jìjié",
+      "vi": "thuận theo mùa"
+    },
+    {
+      "cn": "一年四个季节",
+      "py": "yī nián sì ge jìjié",
+      "vi": "một năm bốn mùa"
+    },
+    {
+      "cn": "……的季节",
+      "py": "...de jìjié",
+      "vi": "mùa của..."
+    }
+  ],
+  "火锅": [
+    {
+      "cn": "围在一起吃火锅",
+      "py": "wéi zài yīqǐ chī huǒguō",
+      "vi": "quây quần ăn lẩu"
+    },
+    {
+      "cn": "涮火锅",
+      "py": "shuàn huǒguō",
+      "vi": "nhúng lẩu"
+    },
+    {
+      "cn": "麻辣火锅",
+      "py": "málà huǒguō",
+      "vi": "lẩu cay tê"
+    }
+  ],
+  "饮食": [
+    {
+      "cn": "健康的饮食习惯",
+      "py": "jiànkāng de yǐnshí xíguàn",
+      "vi": "thói quen ăn uống lành mạnh"
+    },
+    {
+      "cn": "安排饮食",
+      "py": "ānpái yǐnshí",
+      "vi": "sắp xếp việc ăn uống"
+    },
+    {
+      "cn": "饮食文化",
+      "py": "yǐnshí wénhuà",
+      "vi": "văn hóa ẩm thực"
+    }
+  ],
+  "打车": [
+    {
+      "cn": "用软件打车",
+      "py": "yòng ruǎnjiàn dǎchē",
+      "vi": "dùng app gọi xe"
+    },
+    {
+      "cn": "在路边打车",
+      "py": "zài lùbiān dǎchē",
+      "vi": "bắt xe bên đường"
+    },
+    {
+      "cn": "打车去 + 地点",
+      "py": "dǎchē qù...",
+      "vi": "bắt xe đi đâu đó"
+    }
+  ],
+  "醒": [
+    {
+      "cn": "准时醒来",
+      "py": "zhǔnshí xǐnglái",
+      "vi": "tỉnh dậy đúng giờ"
+    },
+    {
+      "cn": "被吵醒",
+      "py": "bèi chǎoxǐng",
+      "vi": "bị làm ồn tỉnh giấc"
+    },
+    {
+      "cn": "醒酒 / 提醒",
+      "py": "xǐngjiǔ / tíxǐng",
+      "vi": "giải rượu / nhắc nhở"
+    }
+  ],
+  "面对面": [
+    {
+      "cn": "面对面交流 / 沟通",
+      "py": "miànduìmiàn jiāoliú / gōutōng",
+      "vi": "giao lưu / trao đổi trực tiếp"
+    },
+    {
+      "cn": "面对面坐着",
+      "py": "miànduìmiàn zuòzhe",
+      "vi": "ngồi đối diện nhau"
+    }
+  ],
+  "低头族": [
+    {
+      "cn": "成为低头族",
+      "py": "chéngwéi dītóuzú",
+      "vi": "trở thành hội cúi đầu"
+    },
+    {
+      "cn": "不做低头族",
+      "py": "bù zuò dītóuzú",
+      "vi": "không làm người nghiện điện thoại"
+    }
+  ],
+  "移动支付": [
+    {
+      "cn": "普及移动支付",
+      "py": "pǔjí yídòng zhīfù",
+      "vi": "phổ cập thanh toán di động"
+    },
+    {
+      "cn": "用移动支付结账",
+      "py": "yòng yídòng zhīfù jiézhàng",
+      "vi": "thanh toán bằng ví điện tử"
+    }
+  ],
+  "促销": [
+    {
+      "cn": "打折促销",
+      "py": "dǎzhé cùxiāo",
+      "vi": "giảm giá khuyến mãi"
+    },
+    {
+      "cn": "搞促销活动",
+      "py": "gǎo cùxiāo huódòng",
+      "vi": "tổ chức chương trình khuyến mãi"
+    }
+  ],
+  "尺寸": [
+    {
+      "cn": "尺寸合适 / 不合适",
+      "py": "chǐcùn héshì / bù héshì",
+      "vi": "kích cỡ vừa / không vừa"
+    },
+    {
+      "cn": "量一下尺寸",
+      "py": "liáng yīxià chǐcùn",
+      "vi": "đo kích thước một chút"
+    }
+  ],
+  "直播带货": [
+    {
+      "cn": "看直播带货",
+      "py": "kàn zhíbò dàihuò",
+      "vi": "xem livestream bán hàng"
+    },
+    {
+      "cn": "通过直播带货销售",
+      "py": "tōngguò zhíbò dàihuò xiāoshòu",
+      "vi": "bán hàng qua livestream"
+    }
+  ],
+  "消费者": [
+    {
+      "cn": "吸引消费者",
+      "py": "xīyǐn xiāofèizhě",
+      "vi": "thu hút người tiêu dùng"
+    },
+    {
+      "cn": "赢得消费者的信任",
+      "py": "yíngdé xiāofèizhě de xìnrèn",
+      "vi": "giành được lòng tin của khách hàng"
+    }
+  ],
+  "预防": [
+    {
+      "cn": "有效预防 + 疾病",
+      "py": "yǒuxiào yùfáng...",
+      "vi": "phòng ngừa hiệu quả bệnh gì"
+    },
+    {
+      "cn": "提前预防",
+      "py": "tíqián yùfáng",
+      "vi": "đề phòng từ trước"
+    }
+  ],
+  "心态": [
+    {
+      "cn": "保持乐观的心态",
+      "py": "bǎochí lèguān de xīntài",
+      "vi": "giữ tâm thế lạc quan"
+    },
+    {
+      "cn": "调整心态",
+      "py": "tiáozhěng xīntài",
+      "vi": "điều chỉnh tâm lý"
+    }
+  ],
+  "循序渐进": [
+    {
+      "cn": "循序渐进地 + V",
+      "py": "xúnxù jiànjìn de...",
+      "vi": "làm gì một cách tuần tự từng bước"
+    },
+    {
+      "cn": "讲究循序渐进",
+      "py": "jiǎngjiu xúnxù jiànjìn",
+      "vi": "coi trọng sự tiến bộ từng bước"
+    }
+  ],
+  "盲目": [
+    {
+      "cn": "盲目跟风",
+      "py": "mángmù gēnfēng",
+      "vi": "chạy theo phong trào mù quáng"
+    },
+    {
+      "cn": "不要盲目 + V",
+      "py": "bù yào mángmù...",
+      "vi": "đừng làm gì một cách mù quáng"
+    }
+  ],
+  "茶具": [
+    {
+      "cn": "一套茶具",
+      "py": "yī tào chájù",
+      "vi": "một bộ ấm chén"
+    },
+    {
+      "cn": "精美的紫砂茶具",
+      "py": "jīngměi de zǐshā chájù",
+      "vi": "bộ trà cụ tử sa tinh xảo"
+    }
+  ],
+  "悠闲": [
+    {
+      "cn": "过着悠闲的生活",
+      "py": "guòzhe yōuxián de shēnghuó",
+      "vi": "sống cuộc sống thảnh thơi"
+    },
+    {
+      "cn": "感觉十分悠闲",
+      "py": "gǎnjué shífēn yōuxián",
+      "vi": "cảm thấy vô cùng nhàn nhã"
+    }
+  ],
+  "叩指礼": [
+    {
+      "cn": "行叩指礼",
+      "py": "xíng kòuzhǐlǐ",
+      "vi": "làm lễ gõ ngón tay cảm ơn"
+    },
+    {
+      "cn": "茶桌上的叩指礼",
+      "py": "cházhuō shàng de kòuzhǐlǐ",
+      "vi": "nghi lễ gõ ngón tay trên bàn trà"
+    }
+  ],
+  "环保袋": [
+    {
+      "cn": "自带环保袋",
+      "py": "zìdài huánbǎodài",
+      "vi": "tự mang túi bảo vệ môi trường"
+    },
+    {
+      "cn": "使用环保袋",
+      "py": "shǐyòng huánbǎodài",
+      "vi": "sử dụng túi vải môi trường"
+    }
+  ],
+  "细节": [
+    {
+      "cn": "注意小细节",
+      "py": "zhùyì xiǎo xìjié",
+      "vi": "chú ý tiểu tiết"
+    },
+    {
+      "cn": "细节决定成败",
+      "py": "xìjié juédìng chéngbài",
+      "vi": "chi tiết quyết định thành bại"
+    }
+  ],
+  "循环利用": [
+    {
+      "cn": "得到循环利用",
+      "py": "dédào xúnhuán lìyòng",
+      "vi": "được tái sử dụng tuần hoàn"
+    },
+    {
+      "cn": "资源循环利用",
+      "py": "zīyuán xúnhuán lìyòng",
+      "vi": "tái sử dụng tài nguyên"
+    }
+  ],
+  "开阔": [
+    {
+      "cn": "开阔眼界",
+      "py": "kāikuò yǎnjiè",
+      "vi": "mở mang tầm mắt"
+    },
+    {
+      "cn": "视野开阔",
+      "py": "shìyě kāikuò",
+      "vi": "tầm nhìn rộng mở"
+    }
+  ],
+  "预订": [
+    {
+      "cn": "提前预订 + 机票/酒店",
+      "py": "tíqián yùdìng...",
+      "vi": "đặt trước vé máy bay / khách sạn"
+    },
+    {
+      "cn": "网上预订",
+      "py": "wǎngshàng yùdìng",
+      "vi": "đặt trực tuyến"
+    }
+  ],
+  "名胜古迹": [
+    {
+      "cn": "参观名胜古迹",
+      "py": "cānguān míngshèng gǔjì",
+      "vi": "tham quan danh lam thắng cảnh"
+    },
+    {
+      "cn": "著名的名胜古迹",
+      "py": "zhùmíng de míngshèng gǔjì",
+      "vi": "di tích danh thắng nổi tiếng"
+    }
+  ],
+  "着装": [
+    {
+      "cn": "着装得体 / 整洁",
+      "py": "zhuózhuāng détǐ / zhěngjié",
+      "vi": "ăn mặc chỉnh tề / gọn gàng"
+    },
+    {
+      "cn": "注意着装要求",
+      "py": "zhùyì zhuózhuāng yāoqiú",
+      "vi": "chú ý quy định trang phục"
+    }
+  ],
+  "坦诚": [
+    {
+      "cn": "坦诚沟通 / 回答",
+      "py": "tǎnchéng gōutōng / huídá",
+      "vi": "trao đổi / trả lời thẳng thắn"
+    },
+    {
+      "cn": "态度坦诚",
+      "py": "tàidù tǎnchéng",
+      "vi": "thái độ chân thành"
+    }
+  ],
+  "融入": [
+    {
+      "cn": "更快地融入团队",
+      "py": "gèng kuài de róngrù tuánduì",
+      "vi": "nhanh chóng hòa nhập đội ngũ"
+    },
+    {
+      "cn": "融入当地生活",
+      "py": "róngrù dāngdì shēnghuó",
+      "vi": "hòa nhập đời sống địa phương"
+    }
+  ],
+  "角度": [
+    {
+      "cn": "站在对方的角度",
+      "py": "zhàn zài duìfāng de jiǎodù",
+      "vi": "đứng từ góc độ đối phương"
+    },
+    {
+      "cn": "换个角度看问题",
+      "py": "huàn ge jiǎodù kàn wèntí",
+      "vi": "đổi góc độ nhìn vấn đề"
+    }
+  ],
+  "倾诉": [
+    {
+      "cn": "向朋友倾诉",
+      "py": "xiàng péngyou qīngsù",
+      "vi": "tâm sự với bạn bè"
+    },
+    {
+      "cn": "倾诉心声 / 烦恼",
+      "py": "qīngsù xīnshēng / fánnǎo",
+      "vi": "giãi bày nỗi lòng / phiền muộn"
+    }
+  ],
+  "赞美": [
+    {
+      "cn": "给予真诚的赞美",
+      "py": "jǐyǔ zhēnchéng de zànměi",
+      "vi": "dành lời khen chân thành"
+    },
+    {
+      "cn": "赞美别人",
+      "py": "zànměi biérén",
+      "vi": "khen ngợi người khác"
+    }
+  ],
+  "捷径": [
+    {
+      "cn": "走捷径",
+      "py": "zǒu jiéjìng",
+      "vi": "đi đường tắt"
+    },
+    {
+      "cn": "没有捷径可走",
+      "py": "méiyǒu jiéjìng kě zǒu",
+      "vi": "không có đường tắt nào để đi"
+    }
+  ],
+  "持之以恒": [
+    {
+      "cn": "持之以恒地 + V",
+      "py": "chízhī yǐhéng de...",
+      "vi": "làm gì kiên trì bền bỉ"
+    },
+    {
+      "cn": "唯有持之以恒",
+      "py": "wéiyǒu chízhī yǐhéng",
+      "vi": "duy chỉ có sự kiên trì bền bỉ"
+    }
+  ],
+  "教训": [
+    {
+      "cn": "从失败中吸取教训",
+      "py": "cóng shībài zhōng xīqǔ jiàoxun",
+      "vi": "rút ra bài học từ thất bại"
+    },
+    {
+      "cn": "深刻的教训",
+      "py": "shēnkè de jiàoxun",
+      "vi": "bài học sâu sắc"
+    }
+  ],
+  "说曹操，曹操到": [
+    {
+      "cn": "真是 / 正是 + 说曹操，曹操到",
+      "py": "zhēn shì / zhèng shì + shuō Cáo Cāo, Cáo Cāo dào",
+      "vi": "dùng khi người vừa nhắc tới xuất hiện",
+      "ex": "真是说曹操，曹操到！"
+    },
+    {
+      "cn": "正说到 + sb，sb + 就来了",
+      "py": "zhèng shuō dào + sb, sb + jiù lái le",
+      "vi": "cách nói khẩu ngữ tương đương",
+      "ex": "正说到你，你就来了。"
+    },
+    {
+      "cn": "哎呀，说曹操，曹操到",
+      "py": "āiyā, shuō Cáo Cāo, Cáo Cāo dào",
+      "vi": "thường mở đầu bằng thán từ",
+      "ex": "哎呀，说曹操，曹操到！"
+    }
+  ],
+  "眼前": [
+    {
+      "cn": "出现在 + sb + 眼前",
+      "py": "chūxiàn zài + sb + yǎnqián",
+      "vi": "xuất hiện trước mắt ai",
+      "ex": "他出现在我们眼前。"
+    },
+    {
+      "cn": "就在 + 眼前",
+      "py": "jiù zài + yǎnqián",
+      "vi": "ngay trước mắt",
+      "ex": "手机就在眼前。"
+    },
+    {
+      "cn": "眼前 + 的 + 问题 / 困难",
+      "py": "yǎnqián + de + wèntí / kùnnan",
+      "vi": "vấn đề / khó khăn trước mắt",
+      "ex": "先解决眼前的问题。"
+    },
+    {
+      "cn": "远在天边，近在眼前",
+      "py": "yuǎn zài tiānbiān, jìn zài yǎnqián",
+      "vi": "thành ngữ: tưởng xa hóa gần",
+      "ex": "眼前的人就是他。"
+    }
+  ],
+  "呗": [
+    {
+      "cn": "Câu trần thuật + 呗",
+      "py": "… + bei",
+      "vi": "hiển nhiên thôi mà",
+      "ex": "想你了呗！"
+    },
+    {
+      "cn": "V + 就 + V + 呗",
+      "py": "V + jiù + V + bei",
+      "vi": "làm thì làm thôi",
+      "ex": "去就去呗。"
+    },
+    {
+      "cn": "不……就别……呗",
+      "py": "bù… jiù bié… bei",
+      "vi": "không... thì đừng... thôi",
+      "ex": "不想去就别去呗。"
+    },
+    {
+      "cn": "Câu đề nghị + 呗",
+      "py": "… + bei",
+      "vi": "giọng thoải mái, khuyên nhẹ",
+      "ex": "你问问老师呗。"
+    }
+  ],
+  "参加": [
+    {
+      "cn": "参加 + 活动 / 比赛 / 会议",
+      "py": "cānjiā + huódòng / bǐsài / huìyì",
+      "vi": "tham gia hoạt động / cuộc thi / hội nghị",
+      "ex": "我参加了汉语比赛。"
+    },
+    {
+      "cn": "参加 + sb + 的 + 婚礼 / 生日聚会",
+      "py": "cānjiā + sb + de + hūnlǐ / shēngrì jùhuì",
+      "vi": "dự đám cưới / sinh nhật của ai",
+      "ex": "去参加朋友的婚礼。"
+    },
+    {
+      "cn": "参加 + 过",
+      "py": "cānjiā + guo",
+      "vi": "đã từng tham gia",
+      "ex": "你参加过读书会吗？"
+    },
+    {
+      "cn": "参加 (sự kiện) / 参观 (tham quan)",
+      "py": "cānjiā / cānguān",
+      "vi": "dễ nhầm",
+      "ex": "参加比赛，参观博物馆。"
+    }
+  ],
+  "婚礼": [
+    {
+      "cn": "参加 + 婚礼",
+      "py": "cānjiā + hūnlǐ",
+      "vi": "dự đám cưới",
+      "ex": "我去参加婚礼了。"
+    },
+    {
+      "cn": "举行 + 婚礼",
+      "py": "jǔxíng + hūnlǐ",
+      "vi": "tổ chức đám cưới",
+      "ex": "他们下个月举行婚礼。"
+    },
+    {
+      "cn": "中式 / 西式 + 婚礼",
+      "py": "zhōngshì / xīshì + hūnlǐ",
+      "vi": "đám cưới kiểu Trung / Tây",
+      "ex": "这是一场中式婚礼。"
+    },
+    {
+      "cn": "婚礼 + 上 / 服装",
+      "py": "hūnlǐ + shàng / fúzhuāng",
+      "vi": "trong đám cưới / trang phục cưới",
+      "ex": "在婚礼上，新郎很激动 (jīdòng)。"
+    },
+    {
+      "cn": "结婚：A 跟 B 结婚 / 结了三次婚 / 结过婚",
+      "py": "jiéhūn / A gēn B jiéhūn / jié le sān cì hūn / jiéguo hūn",
+      "vi": "ghi chú mở rộng cách dùng động từ ly hợp 结婚"
+    }
+  ],
+  "深刻": [
+    {
+      "cn": "留下 + 深刻的印象",
+      "py": "liúxià + shēnkè de yìnxiàng",
+      "vi": "để lại ấn tượng sâu sắc",
+      "ex": "这次旅行给我留下了深刻的印象。"
+    },
+    {
+      "cn": "对……印象深刻",
+      "py": "duì… yìnxiàng shēnkè",
+      "vi": "có ấn tượng sâu sắc với...",
+      "ex": "我对他印象很深刻。"
+    },
+    {
+      "cn": "深刻 + 地 + V：深刻地认识 / 明白",
+      "py": "shēnkè + de + V",
+      "vi": "hiểu rõ một cách sâu sắc",
+      "ex": "我深刻地认识到了问题。"
+    },
+    {
+      "cn": "深刻 + 的 + 道理 / 意思 / 感情 / 影响",
+      "py": "shēnkè + de + dàolǐ / yìsi / gǎnqíng / yǐngxiǎng",
+      "vi": "đạo lý / ý nghĩa / tình cảm / ảnh hưởng sâu sắc",
+      "ex": "这句话有深刻的道理。"
+    }
+  ],
+  "服装": [
+    {
+      "cn": "N + 服装",
+      "py": "N + fúzhuāng",
+      "vi": "trang phục loại gì",
+      "ex": "婚礼服装、民族服装。"
+    },
+    {
+      "cn": "服装 + 店 / 设计",
+      "py": "fúzhuāng + diàn / shèjì",
+      "vi": "cửa hàng / thiết kế thời trang",
+      "ex": "她开了一家服装店。"
+    },
+    {
+      "cn": "穿 + ……的服装",
+      "py": "chuān + … de fúzhuāng",
+      "vi": "mặc trang phục...",
+      "ex": "穿传统服装。"
+    },
+    {
+      "cn": "服装 (trang trọng, chung) / 衣服",
+      "py": "fúzhuāng / yīfu",
+      "vi": "phân biệt mức độ trang trọng",
+      "ex": "买衣服 vs 服装设计。"
+    },
+    {
+      "cn": "服装店 / 冬装 / 夏装 / 服装设计师 / 传统服装",
+      "py": "fúzhuāngdiàn / dōngzhuāng / xiàzhuāng / fúzhuāng shèjìshī / chuántǒng fúzhuāng",
+      "vi": "từ mở rộng cô giáo ghi chú thêm"
+    }
+  ],
+  "式": [
+    {
+      "cn": "中 / 西 / 新 / 老 + 式",
+      "py": "zhōng / xī / xīn / lǎo + shì",
+      "vi": "kiểu Trung / Tây / mới / cũ",
+      "ex": "中式服装、西式早餐。"
+    },
+    {
+      "cn": "男 / 女 + 式",
+      "py": "nán / nǚ + shì",
+      "vi": "kiểu nam / nữ",
+      "ex": "这是女式手表。"
+    },
+    {
+      "cn": "N + 式 + 的",
+      "py": "N + shì + de",
+      "vi": "làm định ngữ",
+      "ex": "一座中式的房子。"
+    },
+    {
+      "cn": "法式建筑 / 男式西装 / 女式西装",
+      "py": "fǎshì jiànzhù / nánshì xīzhuāng / nǚshì xīzhuāng",
+      "vi": "ví dụ mở rộng cô giáo ghi chú thêm"
+    }
+  ],
+  "西装": [
+    {
+      "cn": "一套 + 西装",
+      "py": "yī tào + xīzhuāng",
+      "vi": "lượng từ: một bộ",
+      "ex": "买了一套西装。"
+    },
+    {
+      "cn": "穿 + 西装 + 打领带",
+      "py": "chuān + xīzhuāng + dǎ lǐngdài",
+      "vi": "mặc com-lê thắt cà vạt",
+      "ex": "他穿西装打领带。"
+    },
+    {
+      "cn": "黑色 / 正式 + 西装",
+      "py": "hēisè / zhèngshì + xīzhuāng",
+      "vi": "com-lê đen / trang trọng",
+      "ex": "面试要穿正式西装。"
+    }
+  ],
+  "中西合璧": [
+    {
+      "cn": "A + 是 + 中西合璧(的)",
+      "py": "A + shì + zhōngxī-hébì (de)",
+      "vi": "A là sự kết hợp Trung – Tây",
+      "ex": "他们的婚礼是中西合璧的。"
+    },
+    {
+      "cn": "中西合璧 + 的 + N",
+      "py": "zhōngxī-hébì + de + N",
+      "vi": "làm định ngữ",
+      "ex": "中西合璧的建筑。"
+    },
+    {
+      "cn": "中 + 西 + 合璧",
+      "py": "zhōng + xī + hébì",
+      "vi": "hiểu nghĩa gốc: 合璧 = hai nửa ngọc ghép lại"
+    }
+  ],
+  "合并": [
+    {
+      "cn": "A + 和 + B + 合并",
+      "py": "A + hé + B + hébìng",
+      "vi": "A và B sáp nhập",
+      "ex": "两家公司合并了。"
+    },
+    {
+      "cn": "把 + A + 和 + B + 合并 + 成 + N",
+      "py": "bǎ + A + hé + B + hébìng + chéng + N",
+      "vi": "gộp A và B thành...",
+      "ex": "把两个班合并成一个班。"
+    },
+    {
+      "cn": "合并 + 起来",
+      "py": "hébìng + qǐlái",
+      "vi": "gộp lại",
+      "ex": "把这些文件合并起来。"
+    },
+    {
+      "cn": "合并 ≠ 合璧",
+      "py": "hébìng ≠ hébì",
+      "vi": "dễ nhầm trong bài khóa",
+      "ex": "中西合璧，不是中西合并。"
+    }
+  ],
+  "成语": [
+    {
+      "cn": "一个 / 条 + 成语",
+      "py": "yī gè / tiáo + chéngyǔ",
+      "vi": "lượng từ",
+      "ex": "这是一个成语。"
+    },
+    {
+      "cn": "成语 + 词典 / 故事",
+      "py": "chéngyǔ + cídiǎn / gùshi",
+      "vi": "từ điển / câu chuyện thành ngữ",
+      "ex": "我买了一本成语词典。"
+    },
+    {
+      "cn": "学 / 用 + 成语",
+      "py": "xué / yòng + chéngyǔ",
+      "vi": "học / dùng thành ngữ",
+      "ex": "写作文要会用成语。"
+    },
+    {
+      "cn": "成语 + 一般 + 由四个字组成",
+      "py": "chéngyǔ + yībān + yóu sì gè zì zǔchéng",
+      "vi": "đặc điểm thành ngữ",
+      "ex": "成语一般是四个字。"
+    }
+  ],
+  "俗语": [
+    {
+      "cn": "一句 + 俗语",
+      "py": "yī jù + súyǔ",
+      "vi": "lượng từ: một câu",
+      "ex": "中国有句俗语……"
+    },
+    {
+      "cn": "……是 + 俗语",
+      "py": "… shì + súyǔ",
+      "vi": "xác định loại từ",
+      "ex": "“说曹操，曹操到”是俗语。"
+    },
+    {
+      "cn": "常用 + 俗语",
+      "py": "chángyòng + súyǔ",
+      "vi": "tục ngữ thường dùng",
+      "ex": "学一些常用俗语。"
+    }
+  ],
+  "特殊": [
+    {
+      "cn": "比较 / 很 + 特殊",
+      "py": "bǐjiào / hěn + tèshū",
+      "vi": "khá / rất đặc biệt",
+      "ex": "他的情况比较特殊。"
+    },
+    {
+      "cn": "特殊 + 的 + N",
+      "py": "tèshū + de + N",
+      "vi": "làm định ngữ",
+      "ex": "今天是特殊的日子。"
+    },
+    {
+      "cn": "特殊 + 情况",
+      "py": "tèshū + qíngkuàng",
+      "vi": "trường hợp đặc biệt",
+      "ex": "有特殊情况请告诉老师。"
+    },
+    {
+      "cn": "特殊 (khác thường) / 特别 (đặc biệt, rất)",
+      "py": "tèshū / tèbié",
+      "vi": "phân biệt",
+      "ex": "特别好吃 ≠ 特殊好吃 (×)"
+    }
+  ],
+  "执子之手，与子偕老": [
+    {
+      "cn": "对 + sb + 说：“执子之手，与子偕老”",
+      "py": "duì + sb + shuō: zhí zǐ zhī shǒu, yǔ zǐ xiélǎo",
+      "vi": "lời thề nguyện trong hôn nhân",
+      "ex": "新郎对新娘说“执子之手，与子偕老”。"
+    },
+    {
+      "cn": "来自《诗经》",
+      "py": "láizì Shījīng",
+      "vi": "xuất xứ từ thơ cổ",
+      "ex": "这句话来自古代诗歌。"
+    },
+    {
+      "cn": "口语 = 跟你相爱到老",
+      "py": "gēn nǐ xiāng'ài dào lǎo",
+      "vi": "cách nói khẩu ngữ",
+      "ex": "一直相爱到老。"
+    }
+  ],
+  "广泛": [
+    {
+      "cn": "广泛 + 使用 / 应用",
+      "py": "guǎngfàn + shǐyòng / yìngyòng",
+      "vi": "sử dụng / ứng dụng rộng rãi",
+      "ex": "手机支付使用得很广泛。"
+    },
+    {
+      "cn": "(兴趣 / 范围) + 很广泛",
+      "py": "(xìngqù / fànwéi) + hěn guǎngfàn",
+      "vi": "sở thích / phạm vi rộng",
+      "ex": "他的兴趣很广泛。"
+    },
+    {
+      "cn": "广泛 + 地 + V",
+      "py": "guǎngfàn + de + V",
+      "vi": "làm trạng ngữ",
+      "ex": "这个说法被广泛地使用。"
+    },
+    {
+      "cn": "广泛 + 的 + N",
+      "py": "guǎngfàn + de + N",
+      "vi": "làm định ngữ",
+      "ex": "广泛的兴趣。"
+    }
+  ],
+  "糟毛豆": [
+    {
+      "cn": "一盘 / 一碗 + 糟毛豆",
+      "py": "yì pán / yì wǎn + zāomáodòu",
+      "vi": "lượng từ: một đĩa / một bát",
+      "ex": "来一盘糟毛豆。"
+    },
+    {
+      "cn": "糟 + N (cách chế biến)",
+      "py": "zāo + N",
+      "vi": "ngâm rượu: 糟鱼、糟鸡",
+      "ex": "上海人爱吃糟毛豆、糟鸡。"
+    },
+    {
+      "cn": "毛豆 / 黄豆 / 绿豆",
+      "py": "máodòu / huángdòu / lǜdòu",
+      "vi": "các loại đậu",
+      "ex": "糟毛豆是用毛豆做的。"
+    }
+  ],
+  "西红柿炒蛋": [
+    {
+      "cn": "炒 + N",
+      "py": "chǎo + N",
+      "vi": "xào món gì: 炒菜、炒饭、炒蛋",
+      "ex": "我会做西红柿炒蛋。"
+    },
+    {
+      "cn": "N1 + 炒 + N2",
+      "py": "N1 + chǎo + N2",
+      "vi": "tên món: nguyên liệu + 炒 + nguyên liệu",
+      "ex": "西红柿炒蛋、青椒炒肉"
+    },
+    {
+      "cn": "一盘 / 一个 + 西红柿炒蛋",
+      "py": "yì pán / yí gè + xīhóngshì chǎodàn",
+      "vi": "lượng từ",
+      "ex": "晚饭做了一个西红柿炒蛋。"
+    },
+    {
+      "cn": "西红柿 = 番茄",
+      "py": "xīhóngshì = fānqié",
+      "vi": "hai cách gọi cà chua",
+      "ex": "番茄炒蛋就是西红柿炒蛋。"
+    }
+  ],
+  "炒三丝": [
+    {
+      "cn": "N + 丝",
+      "py": "N + sī",
+      "vi": "thái sợi: 肉丝、土豆丝、青椒丝",
+      "ex": "炒三丝有肉丝和土豆丝。"
+    },
+    {
+      "cn": "炒 + 数量 + 丝",
+      "py": "chǎo + shùliàng + sī",
+      "vi": "xào mấy loại sợi",
+      "ex": "炒三丝、炒两丝"
+    },
+    {
+      "cn": "一盘 + 炒三丝",
+      "py": "yì pán + chǎosānsī",
+      "vi": "lượng từ: một đĩa",
+      "ex": "再来一盘炒三丝。"
+    }
+  ],
+  "辣": [
+    {
+      "cn": "吃 + 辣的",
+      "py": "chī + là de",
+      "vi": "ăn đồ cay",
+      "ex": "我喜欢吃辣的。"
+    },
+    {
+      "cn": "怕 / 不怕 + 辣",
+      "py": "pà / bù pà + là",
+      "vi": "sợ / không sợ cay",
+      "ex": "湖南人不怕辣。"
+    },
+    {
+      "cn": "太 / 很 + 辣 + 了",
+      "py": "tài / hěn + là + le",
+      "vi": "cay quá",
+      "ex": "这个菜太辣了。"
+    },
+    {
+      "cn": "辣 + 得 + 结果",
+      "py": "là + de + jiéguǒ",
+      "vi": "cay đến mức...",
+      "ex": "辣得我直喝水。"
+    }
+  ],
+  "水煮鱼": [
+    {
+      "cn": "水煮 + N",
+      "py": "shuǐzhǔ + N",
+      "vi": "cách nấu: 水煮鱼、水煮牛肉",
+      "ex": "水煮鱼是四川菜。"
+    },
+    {
+      "cn": "煮 + 饭 / 面 / 咖啡 / 蛋",
+      "py": "zhǔ + fàn / miàn / kāfēi / dàn",
+      "vi": "nấu, luộc",
+      "ex": "我在煮咖啡。"
+    },
+    {
+      "cn": "一份 / 一盆 + 水煮鱼",
+      "py": "yí fèn / yì pén + shuǐzhǔyú",
+      "vi": "lượng từ",
+      "ex": "我们点一份水煮鱼。"
+    }
+  ],
+  "绿豆汤": [
+    {
+      "cn": "喝 + 汤",
+      "py": "hē + tāng",
+      "vi": "tiếng Trung nói 喝汤 (uống canh)",
+      "ex": "喝一碗绿豆汤。"
+    },
+    {
+      "cn": "一碗 + 汤",
+      "py": "yì wǎn + tāng",
+      "vi": "lượng từ: một bát",
+      "ex": "来一碗绿豆汤。"
+    },
+    {
+      "cn": "N + 汤",
+      "py": "N + tāng",
+      "vi": "các loại canh: 鸡汤、鱼汤",
+      "ex": "夏天喝绿豆汤，冬天喝鸡汤。"
+    },
+    {
+      "cn": "煮 + 绿豆汤",
+      "py": "zhǔ + lǜdòutāng",
+      "vi": "nấu chè đậu xanh",
+      "ex": "妈妈在煮绿豆汤。"
+    }
+  ],
+  "柠檬茶": [
+    {
+      "cn": "一杯 + 柠檬茶",
+      "py": "yì bēi + níngméngchá",
+      "vi": "lượng từ: một cốc",
+      "ex": "来一杯柠檬茶。"
+    },
+    {
+      "cn": "N + 茶",
+      "py": "N + chá",
+      "vi": "các loại trà: 绿茶、奶茶、花茶",
+      "ex": "我喜欢柠檬茶和奶茶。"
+    },
+    {
+      "cn": "自己 + 做的 + 柠檬茶",
+      "py": "zìjǐ + zuò de + níngméngchá",
+      "vi": "trà chanh tự làm",
+      "ex": "这是我自己做的柠檬茶。"
+    }
+  ],
+  "糟": [
+    {
+      "cn": "糟了！+ chuyện xảy ra",
+      "py": "zāo le!",
+      "vi": "thán từ: thôi chết, gay rồi",
+      "ex": "糟了，我忘带钥匙了！"
+    },
+    {
+      "cn": "太 / 真 + 糟 + 了",
+      "py": "tài / zhēn + zāo + le",
+      "vi": "tệ quá",
+      "ex": "天气真糟。"
+    },
+    {
+      "cn": "糟糕",
+      "py": "zāogāo",
+      "vi": "cùng nghĩa, khẩu ngữ",
+      "ex": "糟糕！我把钱包丢了。"
+    },
+    {
+      "cn": "越来越 + 糟",
+      "py": "yuèláiyuè + zāo",
+      "vi": "ngày càng tệ",
+      "ex": "情况越来越糟了。"
+    }
+  ],
+  "婚纱": [
+    {
+      "cn": "穿 + 婚纱",
+      "py": "chuān + hūnshā",
+      "vi": "mặc váy cưới",
+      "ex": "她穿上婚纱真漂亮。"
+    },
+    {
+      "cn": "白色 + 的 + 婚纱",
+      "py": "báisè + de + hūnshā",
+      "vi": "váy cưới màu trắng",
+      "ex": "白色的婚纱"
+    },
+    {
+      "cn": "婚纱 + 照",
+      "py": "hūnshā + zhào",
+      "vi": "ảnh cưới",
+      "ex": "我们去拍婚纱照吧。"
+    }
+  ],
+  "平时": [
+    {
+      "cn": "平时 + V",
+      "py": "píngshí + V",
+      "vi": "ngày thường làm gì",
+      "ex": "我平时七点起床。"
+    },
+    {
+      "cn": "不像 / 跟 + 平时 + 一样",
+      "py": "bú xiàng / gēn + píngshí + yíyàng",
+      "vi": "không giống / giống ngày thường",
+      "ex": "今天他不像平时。"
+    },
+    {
+      "cn": "平时……，（可是）今天……",
+      "py": "píngshí..., (kěshì) jīntiān...",
+      "vi": "đối chiếu ngày thường và hôm nay",
+      "ex": "平时很安静，今天很热闹。"
+    },
+    {
+      "cn": "平时 >< 周末 / 假期",
+      "py": "píngshí >< zhōumò / jiàqī",
+      "vi": "ngày thường >< cuối tuần",
+      "ex": "平时上课，周末休息。"
+    }
+  ]
+};;
 
     function getVocabPatterns(w) {
       if (w.patterns && w.patterns.length) return w.patterns;
@@ -4881,25 +5201,62 @@
     const GRAMMAR_TABLE_BY_LESSON = {
   "1": [
     {
-      "point": "宾语前置 (Tân ngữ đặt trước)",
+      "point": "宾语前置 (Đưa tân ngữ lên trước)",
       "lessonRef": "Quyển 1 • Bài 1 (tr. 3)",
       "rows": [
         {
-          "definition": "Trong tiếng Trung thông thường trật tự là S + V + O. Tuy nhiên khi muốn nhấn mạnh, nêu chủ đề hoặc đối chiếu tân ngữ (O), có thể đưa tân ngữ lên đầu câu (trước chủ ngữ) hoặc đặt giữa chủ ngữ và động từ.",
-          "structure": "1) O + S + V (+ Thành phần khác)\n2) S + O + V (+ Thành phần khác)",
+          "definition": "Tân ngữ đặt đầu câu làm chủ đề, nhấn mạnh tân ngữ, khẩu ngữ hay dùng (so sánh với câu thường S + V + O).",
+          "structure": "O + S + V\nSo sánh: S + V + O",
           "examples": [
             {
-              "cn": "糟了！忙着做菜，米饭我忘了煮了。",
-              "py": "Zāo le! Mángzhe zuòcài, mǐfàn wǒ wàngle zhǔ le.",
-              "vi": "Hỏng rồi! Mải làm đồ ăn, cơm tôi quên chưa nấu mất rồi."
+              "cn": "喝的我来带！",
+              "py": "Hē de wǒ lái dài!",
+              "vi": "Đồ uống để tôi mang!"
             },
             {
-              "cn": "菜单我看过了，点几个家常菜吧。",
-              "py": "Càidān wǒ kànguò le, diǎn jǐ gè jiāchángcài ba.",
-              "vi": "Thực đơn tôi xem qua rồi, gọi mấy món cơm nhà đi."
+              "cn": "米饭我忘了煮了。",
+              "py": "Mǐfàn wǒ wàngle zhǔ le.",
+              "vi": "Cơm tôi quên nấu mất rồi."
+            },
+            {
+              "cn": "妈妈的话你一定要听。",
+              "py": "Māma de huà nǐ yídìng yào tīng.",
+              "vi": "Lời mẹ bạn nhất định phải nghe."
             }
           ],
-          "note": "Tân ngữ đưa lên trước thường là đối tượng xác định (đã nhắc tới hoặc cả hai đều biết). Cuối câu thường có 了, 过, động từ năng nguyện hoặc thành phần bổ sung, không để động từ đứng trơ một mình."
+          "note": "Tân ngữ đưa lên trước thường là đối tượng xác định (đã nhắc tới hoặc cả hai đều biết). Cuối câu thường có 了, 过, động từ năng nguyện hoặc thành phần bổ sung."
+        },
+        {
+          "definition": "Lược chủ ngữ: Có khi không cần chủ ngữ, đưa thẳng tân ngữ lên trước động từ + bổ ngữ.",
+          "structure": "O + V + (BN)\nThường gặp: 端起来 · 拿起来 · 看完了 · 丢了 · 买来了",
+          "examples": [
+            {
+              "cn": "杯子端起来，筷子拿起来，美味的晚餐吃起来！",
+              "py": "Bēizi duān qǐlái, kuàizi ná qǐlái, měiwèi de wǎncān chī qǐlái!",
+              "vi": "Nâng cốc lên, cầm đũa lên, bắt đầu thưởng thức bữa tối ngon lành nào!"
+            },
+            {
+              "cn": "那本书看完了。",
+              "py": "Nà běn shū kàn wán le.",
+              "vi": "Cuốn sách đó xem xong rồi."
+            },
+            {
+              "cn": "我的手机丢了。",
+              "py": "Wǒ de shǒujī diū le.",
+              "vi": "Điện thoại của tôi mất rồi."
+            },
+            {
+              "cn": "生日蛋糕买来了。",
+              "py": "Shēngrì dàngāo mǎi lái le.",
+              "vi": "Bánh sinh nhật mua về rồi."
+            },
+            {
+              "cn": "作业都做了吗？",
+              "py": "Zuòyè dōu zuò le ma?",
+              "vi": "Bài tập đã làm hết chưa?"
+            }
+          ],
+          "note": "Không lặp lại tân ngữ ở sau động từ nữa (trừ khi dùng đại từ thay thế)."
         },
         {
           "definition": "Dùng trong câu đối chiếu hai đối tượng hoặc kèm phó từ nhấn mạnh 也 / 都 (một chút cũng không / cái gì cũng...).",
@@ -4916,32 +5273,37 @@
               "vi": "Anh ấy một chút thịt cũng không ăn."
             }
           ],
-          "note": "Khi tân ngữ đã đưa lên trước động từ thì không lặp lại tân ngữ đó ở sau động từ nữa (trừ khi dùng đại từ thay thế)."
+          "note": "Dạng đối chiếu và nhấn mạnh 也/都 dùng rất phổ biến trong giao tiếp."
         }
       ]
     }
   ],
   "2": [
     {
-      "point": "书面语与口语 (Văn viết và Văn nói)",
+      "point": "书面语与口语 (Ngôn ngữ viết và khẩu ngữ)",
       "lessonRef": "Quyển 1 • Bài 2",
       "rows": [
         {
-          "definition": "Tiếng Trung phân biệt rõ từ vựng và cách diễn đạt giữa khẩu ngữ (dùng trong giao tiếp hằng ngày, tự nhiên, thân mật) và thư mặt ngữ / văn viết (dùng trong báo chí, bài phát biểu, văn bản trang trọng, thường dùng từ 2 âm tiết gốc Hán cổ hoặc kết cấu rút gọn).",
-          "structure": "Khẩu ngữ (1–2 âm tiết đời thường) ↔ Văn viết (từ Hán cổ / trang trọng)\nVD: 说话 ↔ 发言 | 刚才 ↔ 刚刚/方才 | 跟 ↔ 与 | 觉得 ↔ 认为",
+          "definition": "书面语 (ngôn ngữ viết): trang trọng, ngắn gọn.\n口语 (khẩu ngữ): tự nhiên, dùng khi giao tiếp.\n成语、俗语: dùng được cả hai; 成语 chủ yếu dùng trong văn viết.",
+          "structure": "A 书面语 ↔ B 口语\nVD: 说话 ↔ 发言 | 刚才 ↔ 刚刚/方才 | 跟 ↔ 与 | 觉得 ↔ 认为",
           "examples": [
             {
-              "cn": "我们正说到你呢，真是说曹操，曹操到！",
-              "py": "Wǒmen zhèng shuōdào nǐ ne, zhēn shì shuō Cáo Cāo, Cáo Cāo dào!",
-              "vi": "(Khẩu ngữ) Chúng tôi đang nhắc đến bạn đấy, đúng là nhắc Tào Tháo, Tào Tháo đến ngay!"
+              "cn": "A. 说曹操，曹操到。\nB. 说到他，他就出现了。",
+              "py": "A. Shuō Cáo Cāo, Cáo Cāo dào.\nB. Shuōdào tā, tā jiù chūxiàn le.",
+              "vi": "A (Thành/tục ngữ): Nhắc Tào Tháo, Tào Tháo đến. ↔ B (Khẩu ngữ): Nhắc đến anh ấy là anh ấy xuất hiện ngay."
             },
             {
-              "cn": "该婚礼融合了中式与西式元素，可谓中西合璧。",
-              "py": "Gāi hūnlǐ rónghé le zhōngshì yǔ xīshì yuánsù, kěwèi zhōngxī hébì.",
-              "vi": "(Văn viết) Đám cưới kết hợp yếu tố Trung Hoa và phương Tây, có thể gọi là Trung Tây kết hợp."
+              "cn": "A. 执子之手，与子偕老。\nB. 跟你相爱结婚了，就要相爱相守到老。",
+              "py": "A. Zhí zǐ zhī shǒu, yǔ zǐ xiélǎo.\nB. Gēn nǐ xiāng'ài jiéhūn le, jiù yào xiāng'ài xiāngshǒu dào lǎo.",
+              "vi": "A (Văn viết/Thành ngữ): Nắm tay người, cùng người đến già. ↔ B (Khẩu ngữ): Yêu và cưới em rồi thì sẽ yêu thương bên nhau đến già."
+            },
+            {
+              "cn": "A. 此话怎讲？\nB. 这话是什么意思？",
+              "py": "A. Cǐ huà zěn jiǎng?\nB. Zhè huà shì shénme yìsi?",
+              "vi": "A (Văn viết): Lời này nói sao vậy? ↔ B (Khẩu ngữ): Câu này có nghĩa là gì?"
             }
           ],
-          "note": "Tránh trộn lẫn từ văn viết quá trang trọng vào hội thoại đời thường (VD: không nói 甚好 thay cho 很好 khi tán gẫu) và ngược lại, tránh dùng khẩu ngữ suồng sã trong văn bản chính thức."
+          "note": "Tránh trộn lẫn từ văn viết quá trang trọng vào hội thoại đời thường và ngược lại, tránh dùng khẩu ngữ suồng sã trong văn bản chính thức."
         },
         {
           "definition": "Khác biệt về hư từ và liên từ thường gặp giữa hai phong cách.",
