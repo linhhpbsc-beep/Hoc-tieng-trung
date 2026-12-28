@@ -7504,19 +7504,165 @@
       renderVocabReview();
     }
 
+    function selectReviewPyOption(lessonId, cn, opt) {
+      if (!state.reviewPyChoice) state.reviewPyChoice = {};
+      state.reviewPyChoice[`${lessonId}_${cn}`] = opt;
+      saveState();
+      renderVocabReview();
+    }
+
+    function _shdHashStr(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function generateHardPinyinOptions(expectedPy, seedStr) {
+      const target = String(expectedPy || "").trim();
+      if (!target) return [];
+      const toneMap = {
+        a: ["ā", "á", "ǎ", "à"], e: ["ē", "é", "ě", "è"],
+        i: ["ī", "í", "ǐ", "ì"], o: ["ō", "ó", "ǒ", "ò"],
+        u: ["ū", "ú", "ǔ", "ù"], "ü": ["ǖ", "ǘ", "ǚ", "ǜ"],
+        A: ["Ā", "Á", "Ǎ", "À"], E: ["Ē", "É", "Ě", "È"],
+        I: ["Ī", "Í", "Ǐ", "Ì"], O: ["Ō", "Ó", "Ǒ", "Ò"],
+        U: ["Ū", "Ú", "Ǔ", "Ù"], "Ü": ["Ǖ", "Ǘ", "Ǚ", "Ǜ"]
+      };
+      const charToBaseTone = {};
+      for (const [base, arr] of Object.entries(toneMap)) {
+        arr.forEach((ch, idx) => { charToBaseTone[ch] = { base, tone: idx }; });
+      }
+      // Find all toned vowel positions in the target string
+      const tonedPos = [];
+      for (let i = 0; i < target.length; i++) {
+        if (charToBaseTone[target[i]]) {
+          tonedPos.push({ pos: i, ...charToBaseTone[target[i]] });
+        }
+      }
+      const shiftToneAt = (str, posInfo, newToneIdx) => {
+        const replacement = toneMap[posInfo.base][newToneIdx];
+        return str.slice(0, posInfo.pos) + replacement + str.slice(posInfo.pos + 1);
+      };
+
+      const seed = _shdHashStr(String(seedStr || target));
+      const rng = (step) => _shdHashStr(seed + "_" + step);
+
+      const candidates = new Set();
+
+      // Strategy A: Pure single-syllable tone shifts (hardest visual similarity!)
+      const toneVariants = [];
+      for (let ti = 0; ti < tonedPos.length; ti++) {
+        const p = tonedPos[ti];
+        for (let nt = 0; nt < 4; nt++) {
+          if (nt === p.tone) continue;
+          const v = shiftToneAt(target, p, nt);
+          if (v !== target) toneVariants.push(v);
+        }
+      }
+
+      // Strategy B: Multi-syllable simultaneous tone swaps
+      const doubleToneVariants = [];
+      if (tonedPos.length >= 2) {
+        for (let i = 0; i < tonedPos.length; i++) {
+          for (let j = i + 1; j < tonedPos.length; j++) {
+            const p1 = tonedPos[i], p2 = tonedPos[j];
+            for (const d1 of [1, 2, 3]) {
+              const s1 = shiftToneAt(target, p1, (p1.tone + d1) % 4);
+              const s2 = shiftToneAt(s1, p2, (p2.tone + d1) % 4);
+              if (s2 !== target) doubleToneVariants.push(s2);
+            }
+          }
+        }
+      }
+
+      // Strategy C: Subtle spelling confusables (preserving tones!)
+      const spellingRules = [
+        [/([iīíǐì][aāáǎà]n)g(?=$|[\s'’])/g, "$1"],
+        [/([iīíǐì][aāáǎà]n)(?=$|[\s'’])/g, "$1g"],
+        [/([uūúǔù][aāáǎà]n)g(?=$|[\s'’])/g, "$1"],
+        [/([uūúǔù][aāáǎà]n)(?=$|[\s'’])/g, "$1g"],
+        [/([iīíǐì]n)g(?=$|[\s'’])/g, "$1"],
+        [/([iīíǐì]n)(?=$|[\s'’])/g, "$1g"],
+        [/([eēéěè]n)g(?=$|[\s'’])/g, "$1"],
+        [/([eēéěè]n)(?=$|[\s'’])/g, "$1g"],
+        [/([aāáǎà]n)g(?=$|[\s'’])/g, "$1"],
+        [/([aāáǎà]n)(?=$|[\s'’])/g, "$1g"],
+        [/zh(?=[aāáǎàoōóǒòeēéěèiīíǐìuūúǔù])/g, "z"],
+        [/ch(?=[aāáǎàoōóǒòeēéěèiīíǐìuūúǔù])/g, "c"],
+        [/sh(?=[aāáǎàoōóǒòeēéěèiīíǐìuūúǔù])/g, "s"],
+        [/(^|\s)z(?=[aāáǎàoōóǒòeēéěèiīíǐìuūúǔù])/g, "$1zh"],
+        [/(^|\s)c(?=[aāáǎàoōóǒòeēéěèiīíǐìuūúǔù])/g, "$1ch"],
+        [/(^|\s)s(?=[aāáǎàoōóǒòeēéěèiīíǐìuūúǔù])/g, "$1sh"],
+        [/(^|\s)j(?=[iīíǐìuūúǔùüǖǘǚǜ])/g, "$1q"],
+        [/(^|\s)q(?=[iīíǐìuūúǔùüǖǘǚǜ])/g, "$1x"],
+        [/(^|\s)x(?=[iīíǐìuūúǔùüǖǘǚǜ])/g, "$1q"],
+        [/(^|\s)b(?=[aāáǎàoōóǒòeēéěèiīíǐìuūúǔù])/g, "$1p"],
+        [/(^|\s)d(?=[aāáǎàoōóǒòeēéěèiīíǐìuūúǔù])/g, "$1t"],
+        [/(^|\s)g(?=[aāáǎàoōóǒòeēéěèuūúǔù])/g, "$1k"],
+        [/(^|\s)n(?=[aāáǎàoōóǒòeēéěèiīíǐìuūúǔùüǖǘǚǜ])/g, "$1l"],
+        [/(^|\s)l(?=[aāáǎàoōóǒòeēéěèiīíǐìuūúǔùüǖǘǚǜ])/g, "$1n"]
+      ];
+      const spellVariants = [];
+      for (const [re, rep] of spellingRules) {
+        if (re.test(target)) {
+          re.lastIndex = 0;
+          const v = target.replace(re, rep);
+          if (v !== target && v.length > 0) spellVariants.push(v);
+        }
+      }
+
+      // Build deterministic shuffled pick from toneVariants (2–3 items) + 1 subtle spelling confusable if available
+      const pickShuffled = (arr, salt) =>
+        arr.slice().sort((a, b) => rng(salt + a) - rng(salt + b));
+
+      const sTone = pickShuffled(toneVariants, "t");
+      const sDouble = pickShuffled(doubleToneVariants, "d");
+      const sSpell = pickShuffled(spellVariants, "s");
+
+      // Prefer 2 tone shifts (same letters, different tones) + 1 subtle spelling/double-tone variant
+      for (const v of sTone) {
+        if (candidates.size >= 2) break;
+        candidates.add(v);
+      }
+      if (sSpell.length > 0 && candidates.size < 3) {
+        // Put 1 subtle spelling confusable ~60% of the time, else another tone shift
+        if ((seed % 10) < 6) {
+          candidates.add(sSpell[0]);
+        } else if (sDouble.length > 0) {
+          candidates.add(sDouble[0]);
+        }
+      }
+      for (const v of [...sTone, ...sDouble, ...sSpell]) {
+        if (candidates.size >= 3) break;
+        candidates.add(v);
+      }
+
+      // Fallback if target has no toned vowels
+      const fallbackSuffix = ["ā", "á", "ǎ", "à"];
+      let fi = 0;
+      while (candidates.size < 3 && fi < fallbackSuffix.length) {
+        const fb = target + fallbackSuffix[fi++];
+        if (fb !== target) candidates.add(fb);
+      }
+
+      return [target, ...Array.from(candidates).slice(0, 3)].sort((a, b) => rng("ord_" + a) - rng("ord_" + b));
+    }
+
     function checkReviewFlashcard(lessonId, cn, mode) {
       const lesson = LESSONS.find((l) => l.id === lessonId) || getCurrentLesson();
       const allWords = getVocabTabWords(lesson, "all");
       const word = allWords.find((w) => w.cn === cn);
       if (!word) return;
 
-      const pyInputEl = document.getElementById("rv-input-py");
       const cnInputEl = document.getElementById("rv-input-cn");
-      const userPy = pyInputEl ? pyInputEl.value.trim() : "";
       const userCn = cnInputEl ? cnInputEl.value.trim() : "";
+      const chosenPy = (state.reviewPyChoice || {})[`${lessonId}_${cn}`] || "";
 
       const expectedPy = word.py || (typeof getAutoPinyin === "function" ? getAutoPinyin(word.cn) : "");
-      const pyOk = expectedPy ? normalizePinyinStr(userPy) === normalizePinyinStr(expectedPy) : userPy.length > 0;
+      const pyOk = expectedPy ? chosenPy === expectedPy : Boolean(chosenPy);
 
       let passed = false;
       let detail = {};
@@ -7524,7 +7670,7 @@
       if (mode === "vi_to_cn_py") {
         const cnOk = normalizeChineseStr(userCn) === normalizeChineseStr(word.cn);
         passed = cnOk && pyOk;
-        detail = { mode, userCn, userPy, cnOk, pyOk, expectedCn: word.cn, expectedPy, passed };
+        detail = { mode, userCn, chosenPy, cnOk, pyOk, expectedCn: word.cn, expectedPy, passed };
       } else if (mode === "listen_to_mc") {
         const chosenCn = (state.reviewCnChoice || {})[`${lessonId}_${cn}`] || "";
         const chosenVi = (state.reviewMcChoice || {})[`${lessonId}_${cn}`] || "";
@@ -7536,7 +7682,7 @@
         const chosenVi = (state.reviewMcChoice || {})[`${lessonId}_${cn}`] || "";
         const viOk = chosenVi === word.vi;
         passed = pyOk && viOk;
-        detail = { mode, userPy, chosenVi, pyOk, viOk, expectedPy, expectedVi: word.vi, passed };
+        detail = { mode, chosenPy, chosenVi, pyOk, viOk, expectedPy, expectedVi: word.vi, passed };
       }
 
       if (!state.reviewCardResults) state.reviewCardResults = {};
@@ -7556,6 +7702,7 @@
       if (state.reviewCardResults) delete state.reviewCardResults[`${lessonId}_${mode}_${cn}`];
       if (state.reviewMcChoice) delete state.reviewMcChoice[`${lessonId}_${cn}`];
       if (state.reviewCnChoice) delete state.reviewCnChoice[`${lessonId}_${cn}`];
+      if (state.reviewPyChoice) delete state.reviewPyChoice[`${lessonId}_${cn}`];
       saveState();
       renderVocabReview();
     }
@@ -7591,6 +7738,16 @@
             const cn = k.slice(`${lesson.id}_`.length);
             if (partFilter === "all" || wordSet.has(cn)) {
               delete state.reviewCnChoice[k];
+            }
+          }
+        }
+      }
+      if (state.reviewPyChoice) {
+        for (const k of Object.keys(state.reviewPyChoice)) {
+          if (k.startsWith(`${lesson.id}_`)) {
+            const cn = k.slice(`${lesson.id}_`.length);
+            if (partFilter === "all" || wordSet.has(cn)) {
+              delete state.reviewPyChoice[k];
             }
           }
         }
@@ -7653,6 +7810,27 @@
         const cnOpts = [card.cn, ...cnDistractors].sort((a, b) => a.localeCompare(b, "zh-CN"));
         const chosenCn = (state.reviewCnChoice || {})[`${lesson.id}_${card.cn}`] || "";
 
+        // Deterministic 4-option look-alike Pinyin choices (high difficulty)
+        const pyOpts = generateHardPinyinOptions(expectedPy, `${lesson.id}_${card.cn}`);
+        const chosenPy = (state.reviewPyChoice || {})[`${lesson.id}_${card.cn}`] || "";
+        const renderPyMcHtml = (titleLabel) => `
+              <div>
+                <div class="text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">${titleLabel}</div>
+                <div class="grid grid-cols-2 gap-2">
+                  ${pyOpts.map((opt) => {
+                    const escOpt = escapeHtml(opt).replace(/'/g, "\\'");
+                    let cls = "bg-stone-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-red-400 text-slate-900 dark:text-slate-100";
+                    if (res) {
+                      if (opt === expectedPy) cls = "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-800 dark:text-emerald-300 font-extrabold";
+                      else if (chosenPy === opt) cls = "bg-red-50 dark:bg-red-950/40 border-red-500 text-red-700 dark:text-red-300";
+                    } else if (chosenPy === opt) {
+                      cls = "bg-red-50 dark:bg-red-950/40 border-red-600 text-red-800 dark:text-amber-300 font-extrabold";
+                    }
+                    return `<button type="button" onclick="selectReviewPyOption(${lesson.id}, '${escCn}', '${escOpt}')" class="px-3 py-2.5 rounded-xl border text-sm sm:text-base font-bold text-center tracking-wide transition ${cls}">${escapeHtml(opt)}</button>`;
+                  }).join("")}
+                </div>
+              </div>`;
+
         cardHtml = `
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-6 border-2 ${res ? (res.passed ? "border-emerald-400" : "border-amber-400") : "border-red-200 dark:border-slate-700"} shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
@@ -7672,15 +7850,12 @@
                 <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Nghĩa tiếng Việt</div>
                 <div class="text-lg sm:text-xl font-black text-slate-900 dark:text-white">${escapeHtml(card.vi)}</div>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="space-y-3">
                 <div>
                   <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">1. Viết Chữ Hán</label>
                   <input id="rv-input-cn" type="text" value="${res ? escapeHtml(res.userCn || "") : ""}" placeholder="Gõ chữ Hán..." class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-cn text-base focus:outline-none focus:border-red-500" />
                 </div>
-                <div>
-                  <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">2. Viết Pinyin</label>
-                  <input id="rv-input-py" type="text" value="${res ? escapeHtml(res.userPy || "") : ""}" placeholder="Gõ pinyin có dấu hoặc số 1-4 (vd: wei4kou3, lv3you2; ü→v)" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-red-500" />
-                </div>
+                ${renderPyMcHtml("2. Trắc nghiệm chọn Pinyin đúng")}
               </div>
               ${res ? `
                 <div class="p-3 rounded-xl ${res.passed ? "bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200" : "bg-amber-50 dark:bg-amber-950/30 border border-amber-200"} space-y-1 text-xs">
@@ -7744,13 +7919,10 @@
               ` : ""}
             ` : `
               <div class="text-center py-2 space-y-1">
-                <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Nhìn chữ Hán — Viết Pinyin &amp; Chọn nghĩa</div>
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Nhìn chữ Hán — Chọn Pinyin &amp; Nghĩa</div>
                 <div class="font-cn text-3xl sm:text-4xl font-black text-red-800 dark:text-amber-300 tracking-wide">${escapeHtml(card.cn)}</div>
               </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">1. Viết Pinyin</label>
-                <input id="rv-input-py" type="text" value="${res ? escapeHtml(res.userPy || "") : ""}" placeholder="Gõ pinyin có dấu hoặc số 1-4 (vd: wei4kou3, lv3you2; ü→v)" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-red-500" />
-              </div>
+              ${renderPyMcHtml("1. Trắc nghiệm chọn Pinyin đúng")}
               <div>
                 <div class="text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">2. Trắc nghiệm chọn nghĩa tiếng Việt</div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
