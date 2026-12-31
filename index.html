@@ -3122,6 +3122,7 @@
       if (el) {
         clearAudioSegStopper(el);
         pauseAllPageAudios(el);
+        el.defaultPlaybackRate = Number(state.speechRate) || 0.92;
         el.playbackRate = Number(state.speechRate) || 0.92;
         if (el.paused) {
           el.play().catch(() => {
@@ -3150,6 +3151,7 @@
       }
       clearAudioSegStopper(el);
       pauseAllPageAudios(el);
+      el.defaultPlaybackRate = Number(state.speechRate) || 0.92;
       el.playbackRate = Number(state.speechRate) || 0.92;
       el.dataset.activeSeg = segKey;
 
@@ -3179,6 +3181,7 @@
       if (!track || !track.playUrl) return;
       pauseAllPageAudios(null);
       const audio = new Audio(track.playUrl);
+      audio.defaultPlaybackRate = Number(state.speechRate) || 0.92;
       audio.playbackRate = Number(state.speechRate) || 0.92;
       activeSentenceAudio = audio;
       audio.play().catch(() => showToast("Không thể phát file MP3 này."));
@@ -3186,10 +3189,27 @@
 
     function syncAllAudioRates() {
       const rate = Number(state.speechRate) || 0.92;
-      document.querySelectorAll("audio[data-sync-rate='true']").forEach((el) => {
+      document.querySelectorAll("audio").forEach((el) => {
+        el.defaultPlaybackRate = rate;
         el.playbackRate = rate;
       });
+      if (activeSentenceAudio) {
+        activeSentenceAudio.defaultPlaybackRate = rate;
+        activeSentenceAudio.playbackRate = rate;
+      }
     }
+
+    // Ensure every <audio> element (including dynamically rendered ones or those without speaker icons)
+    // always respects the currently selected speed when metadata loads or playback starts.
+    ["loadedmetadata", "play"].forEach((evtName) => {
+      document.addEventListener(evtName, (e) => {
+        if (e.target && e.target.tagName === "AUDIO") {
+          const rate = Number(state.speechRate) || 0.92;
+          e.target.defaultPlaybackRate = rate;
+          e.target.playbackRate = rate;
+        }
+      }, true);
+    });
 
     function seekAudioTrack(audioElId, deltaSec) {
       const el = document.getElementById(audioElId);
@@ -9302,7 +9322,7 @@
                           ${r.driveId
                             ? `<span class="px-1.5 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 text-[10px] font-bold shrink-0">☁️ Đã đồng bộ</span>`
                             : `<button type="button" onclick="retryUploadSpeaking('${r.id}')" class="px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-bold shrink-0">⏳ Đẩy Drive</button>`}
-                          <audio controls src="${r.playUrl}" class="flex-1 h-8 min-w-[180px]"></audio>
+                          <audio data-sync-rate="true" controls src="${r.playUrl}" onloadedmetadata="this.playbackRate = Number(state.speechRate) || 0.92" onplay="this.playbackRate = Number(state.speechRate) || 0.92" class="flex-1 h-8 min-w-[180px]"></audio>
                           <a href="${r.playUrl}" download="ghi_am_bai_${lesson.id}_${tIdx + 1}_${rIdx + 1}.webm" class="px-2 py-1 rounded-lg bg-stone-100 dark:bg-slate-800 text-[11px] font-bold">⬇️</a>
                           <button type="button" onclick="deleteSpeakingRecord('${r.id}')" class="px-2 py-1 rounded-lg bg-red-50 dark:bg-red-950/60 text-red-700 text-[11px] font-bold">✕</button>
                         </div>
@@ -10081,7 +10101,7 @@ ${lessonHomeworks.length === 0 ? `
               </div>
             </div>
             ${partMatch && partMatch.track && partMatch.track.playUrl ? `
-              <audio id="shd-full-audio-${lesson.id}-${block.kind}" controls controlsList="nodownload noplaybackrate" data-sync-rate="true" src="${partMatch.track.playUrl}" class="w-full h-9"></audio>
+              <audio id="shd-full-audio-${lesson.id}-${block.kind}" controls controlsList="nodownload noplaybackrate" data-sync-rate="true" src="${partMatch.track.playUrl}" onloadedmetadata="this.playbackRate = Number(state.speechRate) || 0.92" onplay="this.playbackRate = Number(state.speechRate) || 0.92" class="w-full h-9"></audio>
             ` : `<p class="text-[11px] text-slate-500 italic">Chưa có file MP3 cho phần này.</p>`}
             <details class="bg-white/75 dark:bg-slate-900/60 rounded-xl border border-amber-200/60 dark:border-slate-700 p-3">
               <summary class="text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer select-none">📄 Xem toàn bộ nội dung bài khóa (không tách câu)</summary>
@@ -10099,7 +10119,7 @@ ${lessonHomeworks.length === 0 ? `
               <div class="space-y-2">
                 <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-900/50">
                   <span class="text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300 shrink-0">🎧 Bản nhại toàn bài (${clip.duration || 0}s)</span>
-                  <audio controls src="${clip.playUrl}" class="flex-1 h-8 min-w-[180px]"></audio>
+                  <audio data-sync-rate="true" controls src="${clip.playUrl}" onloadedmetadata="this.playbackRate = Number(state.speechRate) || 0.92" onplay="this.playbackRate = Number(state.speechRate) || 0.92" class="flex-1 h-8 min-w-[180px]"></audio>
                   <button type="button" onclick="evaluateShadowingClipAI('${fullKey}', ${lesson.id}, '${block.kind}', null, true)" class="px-2.5 py-1 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-[11px] font-bold shrink-0">${_shdAiLoading.has(fullKey) ? "⏳ Đang chấm..." : (clip.aiFeedback ? "🔄 Chấm lại" : "🤖 AI chấm điểm")}</button>
                   <button type="button" onclick="deleteShadowingClip('${fullKey}')" title="Xóa ghi âm" class="px-2.5 py-1 rounded-lg bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300 text-xs font-bold shrink-0">✕</button>
                 </div>
@@ -10119,7 +10139,7 @@ ${lessonHomeworks.length === 0 ? `
       const hiddenAudioHosts = blocks.map((block) => {
         const partMatch = findShadowingTrack(lesson.id, block.kind, null);
         if (!partMatch || !partMatch.track || !partMatch.track.playUrl) return "";
-        return `<audio id="shd-part-audio-${lesson.id}-${block.kind}" src="${partMatch.track.playUrl}" preload="metadata" data-sync-rate="true" class="hidden"></audio>`;
+        return `<audio id="shd-part-audio-${lesson.id}-${block.kind}" src="${partMatch.track.playUrl}" preload="metadata" data-sync-rate="true" onloadedmetadata="this.playbackRate = Number(state.speechRate) || 0.92" onplay="this.playbackRate = Number(state.speechRate) || 0.92" class="hidden"></audio>`;
       }).join("");
 
       // Sentence-by-sentence shadowing cards
@@ -10161,7 +10181,7 @@ ${lessonHomeworks.length === 0 ? `
                 <div class="space-y-2">
                   <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-900/50">
                     <span class="text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300 shrink-0">🎧 Bản nhại của bạn (${clip.duration || 0}s)</span>
-                    <audio controls src="${clip.playUrl}" class="flex-1 h-8 min-w-[180px]"></audio>
+                    <audio data-sync-rate="true" controls src="${clip.playUrl}" onloadedmetadata="this.playbackRate = Number(state.speechRate) || 0.92" onplay="this.playbackRate = Number(state.speechRate) || 0.92" class="flex-1 h-8 min-w-[180px]"></audio>
                     <button type="button" onclick="evaluateShadowingClipAI('${clipKey}', ${lesson.id}, '${block.kind}', ${lIdx}, false)" class="px-2.5 py-1 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-[11px] font-bold shrink-0">${_shdAiLoading.has(clipKey) ? "⏳ Đang chấm..." : (clip.aiFeedback ? "🔄 Chấm lại" : "🤖 AI chấm điểm")}</button>
                     <button type="button" onclick="deleteShadowingClip('${clipKey}')" title="Xóa ghi âm" class="px-2.5 py-1 rounded-lg bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300 text-xs font-bold shrink-0">✕</button>
                   </div>
@@ -10186,7 +10206,7 @@ ${lessonHomeworks.length === 0 ? `
       }).join("");
 
       container.innerHTML = lessonPickerHtml + hiddenAudioHosts + fullTextCardsHtml + sentenceSectionsHtml;
-      if (typeof syncAudioPlaybackRates === "function") syncAudioPlaybackRates();
+      if (typeof syncAllAudioRates === "function") syncAllAudioRates();
     }
 
     function renderBusiness() {
@@ -11067,6 +11087,7 @@ ${lessonHomeworks.length === 0 ? `
         rateSelect.addEventListener("change", () => {
           state.speechRate = Number(rateSelect.value);
           saveState();
+          syncHeaderControlsUI();
           syncAllAudioRates();
         });
       }
@@ -11344,6 +11365,7 @@ ${lessonHomeworks.length === 0 ? `
       if (rateSel) rateSel.value = String(state.speechRate);
       saveState();
       syncHeaderControlsUI();
+      syncAllAudioRates();
       closeAllMobileHeaderDropdowns();
     }
 
