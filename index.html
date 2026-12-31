@@ -7467,16 +7467,62 @@
       });
     }
 
+    function getReviewModeKey(mode) {
+      return mode || state.reviewMode || "vi_to_cn_py";
+    }
+
+    function getReviewModeMastery(lessonId, mode) {
+      const m = getReviewModeKey(mode);
+      if (!state.reviewMasteryByMode) state.reviewMasteryByMode = {};
+      if (!state.reviewMasteryByMode[m]) state.reviewMasteryByMode[m] = {};
+      if (!state.reviewMasteryByMode[m][lessonId]) state.reviewMasteryByMode[m][lessonId] = {};
+      return state.reviewMasteryByMode[m][lessonId];
+    }
+
+    function getReviewModeCardIdx(lessonId, mode) {
+      const m = getReviewModeKey(mode);
+      if (!state.reviewCardIdxByMode) state.reviewCardIdxByMode = {};
+      if (!state.reviewCardIdxByMode[m]) state.reviewCardIdxByMode[m] = {};
+      return Number(state.reviewCardIdxByMode[m][lessonId] || 0);
+    }
+
+    function setReviewModeCardIdx(lessonId, mode, val) {
+      const m = getReviewModeKey(mode);
+      if (!state.reviewCardIdxByMode) state.reviewCardIdxByMode = {};
+      if (!state.reviewCardIdxByMode[m]) state.reviewCardIdxByMode[m] = {};
+      state.reviewCardIdxByMode[m][lessonId] = val;
+    }
+
+    function getReviewModeFilter(mode) {
+      const m = getReviewModeKey(mode);
+      return (state.reviewFilterByMode && state.reviewFilterByMode[m]) || "all";
+    }
+
+    function getReviewModePartFilter(mode) {
+      const m = getReviewModeKey(mode);
+      return (state.reviewPartFilterByMode && state.reviewPartFilterByMode[m]) || "all";
+    }
+
+    function getReviewChoiceKey(lessonId, cn, mode) {
+      return `${lessonId}_${getReviewModeKey(mode)}_${cn}`;
+    }
+
     function setReviewPartFilter(pf) {
-      state.reviewPartFilter = pf;
-      state.reviewCardIdx = 0;
+      const mode = getReviewModeKey();
+      const lesson = getCurrentLesson();
+      if (!state.reviewPartFilterByMode) state.reviewPartFilterByMode = {};
+      state.reviewPartFilterByMode[mode] = pf;
+      setReviewModeCardIdx(lesson.id, mode, 0);
       saveState();
       renderVocabReview();
     }
 
     function setReviewFilter(f) {
-      state.reviewFilter = f;
-      state.reviewCardIdx = 0;
+      const mode = getReviewModeKey();
+      const lesson = getCurrentLesson();
+      if (!state.reviewFilterByMode) state.reviewFilterByMode = {};
+      state.reviewFilterByMode[mode] = f;
+      setReviewModeCardIdx(lesson.id, mode, 0);
       saveState();
       renderVocabReview();
     }
@@ -7487,46 +7533,48 @@
       renderVocabReview();
     }
 
-    function stepReviewCard(delta, total) {
+    function stepReviewCard(delta, total, mode) {
       if (!total) return;
-      const cur = Number(state.reviewCardIdx || 0);
-      state.reviewCardIdx = (cur + delta + total) % total;
+      const m = getReviewModeKey(mode);
+      const lesson = getCurrentLesson();
+      const cur = getReviewModeCardIdx(lesson.id, m);
+      setReviewModeCardIdx(lesson.id, m, (cur + delta + total) % total);
       saveState();
       renderVocabReview();
     }
 
-    function shuffleReviewCards(lessonId, total) {
+    function shuffleReviewCards(lessonId, total, mode) {
       if (!total) return;
-      state.reviewCardIdx = Math.floor(Math.random() * total);
+      const m = getReviewModeKey(mode);
+      setReviewModeCardIdx(lessonId, m, Math.floor(Math.random() * total));
       saveState();
       renderVocabReview();
     }
 
-    function toggleWordMastery(lessonId, cn, status) {
-      if (!state.fcMastered) state.fcMastered = {};
-      if (!state.fcMastered[lessonId]) state.fcMastered[lessonId] = {};
-      state.fcMastered[lessonId][cn] = state.fcMastered[lessonId][cn] === status ? "" : status;
+    function toggleWordMastery(lessonId, cn, status, mode) {
+      const mastery = getReviewModeMastery(lessonId, mode);
+      mastery[cn] = mastery[cn] === status ? "" : status;
       saveState();
       renderVocabReview();
     }
 
-    function selectReviewMcOption(lessonId, cn, opt) {
+    function selectReviewMcOption(lessonId, cn, opt, mode) {
       if (!state.reviewMcChoice) state.reviewMcChoice = {};
-      state.reviewMcChoice[`${lessonId}_${cn}`] = opt;
+      state.reviewMcChoice[getReviewChoiceKey(lessonId, cn, mode)] = opt;
       saveState();
       renderVocabReview();
     }
 
-    function selectReviewCnOption(lessonId, cn, opt) {
+    function selectReviewCnOption(lessonId, cn, opt, mode) {
       if (!state.reviewCnChoice) state.reviewCnChoice = {};
-      state.reviewCnChoice[`${lessonId}_${cn}`] = opt;
+      state.reviewCnChoice[getReviewChoiceKey(lessonId, cn, mode)] = opt;
       saveState();
       renderVocabReview();
     }
 
-    function selectReviewPyOption(lessonId, cn, opt) {
+    function selectReviewPyOption(lessonId, cn, opt, mode) {
       if (!state.reviewPyChoice) state.reviewPyChoice = {};
-      state.reviewPyChoice[`${lessonId}_${cn}`] = opt;
+      state.reviewPyChoice[getReviewChoiceKey(lessonId, cn, mode)] = opt;
       saveState();
       renderVocabReview();
     }
@@ -7677,9 +7725,11 @@
       const word = allWords.find((w) => w.cn === cn);
       if (!word) return;
 
+      const m = getReviewModeKey(mode);
+      const choiceKey = getReviewChoiceKey(lessonId, cn, m);
       const cnInputEl = document.getElementById("rv-input-cn");
       const userCn = cnInputEl ? cnInputEl.value.trim() : "";
-      const chosenPy = (state.reviewPyChoice || {})[`${lessonId}_${cn}`] || "";
+      const chosenPy = (state.reviewPyChoice || {})[choiceKey] || "";
 
       const expectedPy = word.py || (typeof getAutoPinyin === "function" ? getAutoPinyin(word.cn) : "");
       const pyOk = expectedPy ? chosenPy === expectedPy : Boolean(chosenPy);
@@ -7687,106 +7737,93 @@
       let passed = false;
       let detail = {};
 
-      if (mode === "vi_to_cn_py") {
+      if (m === "vi_to_cn_py") {
         const cnOk = normalizeChineseStr(userCn) === normalizeChineseStr(word.cn);
         passed = cnOk && pyOk;
-        detail = { mode, userCn, chosenPy, cnOk, pyOk, expectedCn: word.cn, expectedPy, passed };
-      } else if (mode === "listen_to_mc") {
-        const chosenCn = (state.reviewCnChoice || {})[`${lessonId}_${cn}`] || "";
-        const chosenVi = (state.reviewMcChoice || {})[`${lessonId}_${cn}`] || "";
+        detail = { mode: m, userCn, chosenPy, cnOk, pyOk, expectedCn: word.cn, expectedPy, passed };
+      } else if (m === "listen_to_mc") {
+        const chosenCn = (state.reviewCnChoice || {})[choiceKey] || "";
+        const chosenVi = (state.reviewMcChoice || {})[choiceKey] || "";
         const cnOk = chosenCn === word.cn;
         const viOk = chosenVi === word.vi;
         passed = cnOk && viOk;
-        detail = { mode, chosenCn, chosenVi, cnOk, viOk, expectedCn: word.cn, expectedPy, expectedVi: word.vi, passed };
+        detail = { mode: m, chosenCn, chosenVi, cnOk, viOk, expectedCn: word.cn, expectedPy, expectedVi: word.vi, passed };
       } else {
-        const chosenVi = (state.reviewMcChoice || {})[`${lessonId}_${cn}`] || "";
+        const chosenVi = (state.reviewMcChoice || {})[choiceKey] || "";
         const viOk = chosenVi === word.vi;
         passed = pyOk && viOk;
-        detail = { mode, chosenPy, chosenVi, pyOk, viOk, expectedPy, expectedVi: word.vi, passed };
+        detail = { mode: m, chosenPy, chosenVi, pyOk, viOk, expectedPy, expectedVi: word.vi, passed };
       }
 
       if (!state.reviewCardResults) state.reviewCardResults = {};
-      state.reviewCardResults[`${lessonId}_${mode}_${cn}`] = detail;
+      state.reviewCardResults[choiceKey] = detail;
 
-      if (!state.fcMastered) state.fcMastered = {};
-      if (!state.fcMastered[lessonId]) state.fcMastered[lessonId] = {};
-      state.fcMastered[lessonId][cn] = passed ? "known" : "review";
+      const mastery = getReviewModeMastery(lessonId, m);
+      mastery[cn] = passed ? "known" : "review";
 
       if (typeof recordStudyActivity === "function") recordStudyActivity("vocab");
       saveState();
       renderVocabReview();
-      showToast(passed ? "✓ Chính xác! Đã đánh dấu Đã thuộc." : "Chưa khớp hoàn toàn — đã lưu vào Cần ôn.");
+      showToast(passed ? "✓ Chính xác! Đã đánh dấu Đã thuộc ở phần này." : "Chưa khớp hoàn toàn — đã lưu vào Cần ôn của phần này.");
     }
 
     function clearReviewCardResult(lessonId, cn, mode) {
-      if (state.reviewCardResults) delete state.reviewCardResults[`${lessonId}_${mode}_${cn}`];
-      if (state.reviewMcChoice) delete state.reviewMcChoice[`${lessonId}_${cn}`];
-      if (state.reviewCnChoice) delete state.reviewCnChoice[`${lessonId}_${cn}`];
-      if (state.reviewPyChoice) delete state.reviewPyChoice[`${lessonId}_${cn}`];
+      const key = getReviewChoiceKey(lessonId, cn, mode);
+      if (state.reviewCardResults) delete state.reviewCardResults[key];
+      if (state.reviewMcChoice) delete state.reviewMcChoice[key];
+      if (state.reviewCnChoice) delete state.reviewCnChoice[key];
+      if (state.reviewPyChoice) delete state.reviewPyChoice[key];
       saveState();
       renderVocabReview();
     }
 
-    function resetReviewRound(lessonId) {
+    function resetReviewRound(lessonId, mode) {
+      const m = getReviewModeKey(mode);
       const lesson = LESSONS.find((l) => l.id === lessonId) || getCurrentLesson();
-      const partFilter = state.reviewPartFilter || "all";
+      const partFilter = getReviewModePartFilter(m);
       const words = getVocabTabWords(lesson, partFilter);
       const wordSet = new Set(words.map((w) => w.cn));
-      if (state.reviewCardResults) {
-        for (const k of Object.keys(state.reviewCardResults)) {
-          if (k.startsWith(`${lesson.id}_`)) {
-            const cn = k.replace(new RegExp(`^${lesson.id}_(vi_to_cn_py|cn_to_py_mc|listen_to_mc)_`), "");
+      const prefix = `${lesson.id}_${m}_`;
+
+      const clearMap = (mapObj) => {
+        if (!mapObj) return;
+        for (const k of Object.keys(mapObj)) {
+          if (k.startsWith(prefix)) {
+            const cn = k.slice(prefix.length);
             if (partFilter === "all" || wordSet.has(cn)) {
-              delete state.reviewCardResults[k];
+              delete mapObj[k];
             }
           }
         }
+      };
+
+      clearMap(state.reviewCardResults);
+      clearMap(state.reviewMcChoice);
+      clearMap(state.reviewCnChoice);
+      clearMap(state.reviewPyChoice);
+
+      const mastery = getReviewModeMastery(lesson.id, m);
+      if (partFilter === "all") {
+        state.reviewMasteryByMode[m][lesson.id] = {};
+      } else {
+        for (const cn of wordSet) delete mastery[cn];
       }
-      if (state.reviewMcChoice) {
-        for (const k of Object.keys(state.reviewMcChoice)) {
-          if (k.startsWith(`${lesson.id}_`)) {
-            const cn = k.slice(`${lesson.id}_`.length);
-            if (partFilter === "all" || wordSet.has(cn)) {
-              delete state.reviewMcChoice[k];
-            }
-          }
-        }
-      }
-      if (state.reviewCnChoice) {
-        for (const k of Object.keys(state.reviewCnChoice)) {
-          if (k.startsWith(`${lesson.id}_`)) {
-            const cn = k.slice(`${lesson.id}_`.length);
-            if (partFilter === "all" || wordSet.has(cn)) {
-              delete state.reviewCnChoice[k];
-            }
-          }
-        }
-      }
-      if (state.reviewPyChoice) {
-        for (const k of Object.keys(state.reviewPyChoice)) {
-          if (k.startsWith(`${lesson.id}_`)) {
-            const cn = k.slice(`${lesson.id}_`.length);
-            if (partFilter === "all" || wordSet.has(cn)) {
-              delete state.reviewPyChoice[k];
-            }
-          }
-        }
-      }
-      state.reviewCardIdx = 0;
+
+      setReviewModeCardIdx(lesson.id, m, 0);
       saveState();
       renderVocabReview();
-      showToast("🔄 Đã làm mới lượt ôn từ! Bắt đầu lại từ thẻ 1.");
+      showToast("🔄 Đã làm mới riêng phần ôn này! Bắt đầu lại từ thẻ 1.");
     }
 
     function renderVocabReview() {
       const container = document.getElementById("lesson-review-container");
       if (!container) return;
       const lesson = getCurrentLesson();
-      const partFilter = state.reviewPartFilter || "all";
-      const allWords = getVocabTabWords(lesson, partFilter);
-      const mastery = (state.fcMastered && state.fcMastered[lesson.id]) || {};
-      const filter = state.reviewFilter || "all";
       const mode = state.reviewMode || "vi_to_cn_py";
+      const partFilter = getReviewModePartFilter(mode);
+      const allWords = getVocabTabWords(lesson, partFilter);
+      const mastery = getReviewModeMastery(lesson.id, mode);
+      const filter = getReviewModeFilter(mode);
 
       const filtered = allWords.filter((w) => {
         const st = mastery[w.cn] || "";
@@ -7799,14 +7836,15 @@
       const knownCount = allWords.filter((w) => mastery[w.cn] === "known").length;
       const reviewCount = allWords.filter((w) => mastery[w.cn] === "review").length;
       const total = filtered.length;
-      let idx = Number(state.reviewCardIdx || 0);
+      let idx = getReviewModeCardIdx(lesson.id, mode);
       if (idx >= total) idx = 0;
       const card = total ? filtered[idx] : null;
 
       let cardHtml = `<p class="text-xs text-slate-400 text-center py-8">Không có từ nào trong mục lọc này.</p>`;
       if (card) {
         const st = mastery[card.cn] || "";
-        const res = (state.reviewCardResults || {})[`${lesson.id}_${mode}_${card.cn}`];
+        const choiceKey = getReviewChoiceKey(lesson.id, card.cn, mode);
+        const res = (state.reviewCardResults || {})[choiceKey];
         const expectedPy = card.py || (typeof getAutoPinyin === "function" ? getAutoPinyin(card.cn) : "");
         const escCn = escapeHtml(card.cn).replace(/'/g, "\\'");
 
@@ -7818,7 +7856,7 @@
           if (pick && pick.vi !== card.vi && !distractors.includes(pick.vi)) distractors.push(pick.vi);
         }
         const mcOpts = [card.vi, ...distractors].sort((a, b) => a.localeCompare(b));
-        const chosenVi = (state.reviewMcChoice || {})[`${lesson.id}_${card.cn}`] || "";
+        const chosenVi = (state.reviewMcChoice || {})[choiceKey] || "";
 
         // Deterministic 4-option Chinese choices for mode listen_to_mc
         const cnPool = allWords.filter((x) => x.cn && x.cn !== card.cn);
@@ -7828,11 +7866,11 @@
           if (pick && pick.cn !== card.cn && !cnDistractors.includes(pick.cn)) cnDistractors.push(pick.cn);
         }
         const cnOpts = [card.cn, ...cnDistractors].sort((a, b) => a.localeCompare(b, "zh-CN"));
-        const chosenCn = (state.reviewCnChoice || {})[`${lesson.id}_${card.cn}`] || "";
+        const chosenCn = (state.reviewCnChoice || {})[choiceKey] || "";
 
         // Deterministic 4-option look-alike Pinyin choices (high difficulty)
-        const pyOpts = generateHardPinyinOptions(expectedPy, `${lesson.id}_${card.cn}`);
-        const chosenPy = (state.reviewPyChoice || {})[`${lesson.id}_${card.cn}`] || "";
+        const pyOpts = generateHardPinyinOptions(expectedPy, `${lesson.id}_${mode}_${card.cn}`);
+        const chosenPy = (state.reviewPyChoice || {})[choiceKey] || "";
         const renderPyMcHtml = (titleLabel) => `
               <div>
                 <div class="text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">${titleLabel}</div>
@@ -7846,7 +7884,7 @@
                     } else if (chosenPy === opt) {
                       cls = "bg-red-50 dark:bg-red-950/40 border-red-600 text-red-800 dark:text-amber-300 font-extrabold";
                     }
-                    return `<button type="button" onclick="selectReviewPyOption(${lesson.id}, '${escCn}', '${escOpt}')" class="px-3 py-2.5 rounded-xl border text-sm sm:text-base font-bold text-center tracking-wide transition ${cls}">${escapeHtml(opt)}</button>`;
+                    return `<button type="button" onclick="selectReviewPyOption(${lesson.id}, '${escCn}', '${escOpt}', '${mode}')" class="px-3 py-2.5 rounded-xl border text-sm sm:text-base font-bold text-center tracking-wide transition ${cls}">${escapeHtml(opt)}</button>`;
                   }).join("")}
                 </div>
               </div>`;
@@ -7861,7 +7899,7 @@
               </div>
               <div class="flex items-center gap-1.5">
                 <button type="button" onclick="speakChinese('${escCn}')" class="px-2.5 py-1 rounded-xl bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-amber-300 text-xs font-bold">🔊 Nghe từ</button>
-                <button type="button" onclick="shuffleReviewCards(${lesson.id}, ${total})" class="px-2.5 py-1 rounded-xl bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold">🔀 Xáo trộn</button>
+                <button type="button" onclick="shuffleReviewCards(${lesson.id}, ${total}, '${mode}')" class="px-2.5 py-1 rounded-xl bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold">🔀 Xáo trộn</button>
               </div>
             </div>
 
@@ -7910,7 +7948,7 @@
                     } else if (chosenCn === opt) {
                       cls = "bg-red-50 dark:bg-red-950/40 border-red-600 text-red-800 dark:text-amber-300";
                     }
-                    return `<button type="button" onclick="selectReviewCnOption(${lesson.id}, '${escCn}', '${escOpt}')" class="px-3 py-3 rounded-xl border font-cn text-xl sm:text-2xl font-bold text-center transition ${cls}">${escapeHtml(opt)}</button>`;
+                    return `<button type="button" onclick="selectReviewCnOption(${lesson.id}, '${escCn}', '${escOpt}', '${mode}')" class="px-3 py-3 rounded-xl border font-cn text-xl sm:text-2xl font-bold text-center transition ${cls}">${escapeHtml(opt)}</button>`;
                   }).join("")}
                 </div>
               </div>
@@ -7926,7 +7964,7 @@
                     } else if (chosenVi === opt) {
                       cls = "bg-red-50 dark:bg-red-950/40 border-red-600 text-red-800 dark:text-amber-300 font-bold";
                     }
-                    return `<button type="button" onclick="selectReviewMcOption(${lesson.id}, '${escCn}', '${escOpt}')" class="text-left px-3 py-2.5 rounded-xl border text-xs transition ${cls}">${escapeHtml(opt)}</button>`;
+                    return `<button type="button" onclick="selectReviewMcOption(${lesson.id}, '${escCn}', '${escOpt}', '${mode}')" class="text-left px-3 py-2.5 rounded-xl border text-xs transition ${cls}">${escapeHtml(opt)}</button>`;
                   }).join("")}
                 </div>
               </div>
@@ -7955,7 +7993,7 @@
                     } else if (chosenVi === opt) {
                       cls = "bg-red-50 dark:bg-red-950/40 border-red-600 text-red-800 dark:text-amber-300 font-bold";
                     }
-                    return `<button type="button" onclick="selectReviewMcOption(${lesson.id}, '${escCn}', '${escOpt}')" class="text-left px-3 py-2.5 rounded-xl border text-xs transition ${cls}">${escapeHtml(opt)}</button>`;
+                    return `<button type="button" onclick="selectReviewMcOption(${lesson.id}, '${escCn}', '${escOpt}', '${mode}')" class="text-left px-3 py-2.5 rounded-xl border text-xs transition ${cls}">${escapeHtml(opt)}</button>`;
                   }).join("")}
                 </div>
               </div>
@@ -7969,8 +8007,8 @@
 
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
               <div class="flex items-center gap-2">
-                <button type="button" onclick="stepReviewCard(-1, ${total})" class="px-3 py-2 rounded-xl bg-stone-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200">← Thẻ trước</button>
-                <button type="button" onclick="stepReviewCard(1, ${total})" class="px-3 py-2 rounded-xl bg-stone-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200">Thẻ sau →</button>
+                <button type="button" onclick="stepReviewCard(-1, ${total}, '${mode}')" class="px-3 py-2 rounded-xl bg-stone-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200">← Thẻ trước</button>
+                <button type="button" onclick="stepReviewCard(1, ${total}, '${mode}')" class="px-3 py-2 rounded-xl bg-stone-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200">Thẻ sau →</button>
               </div>
               <div class="flex items-center gap-2">
                 ${res ? `<button type="button" onclick="clearReviewCardResult(${lesson.id}, '${escCn}', '${mode}')" class="px-3 py-2 rounded-xl bg-stone-200 dark:bg-slate-700 text-xs font-bold text-slate-800 dark:text-slate-200">🔄 Thử lại thẻ</button>` : ""}
@@ -7986,13 +8024,13 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="font-extrabold text-sm text-red-800 dark:text-amber-300">🧠 Ôn từ mới (Flashcard Kiểm tra) — ${escapeHtml(lesson.badge)}</h3>
-              <p class="text-xs text-slate-500">Nguồn đồng bộ từ tab <b>📖 Từ vựng</b> · Đã thuộc: <b>${knownCount}/${allWords.length}</b> · Cần ôn: <b>${reviewCount}</b></p>
+              <p class="text-xs text-slate-500">Nguồn đồng bộ từ tab <b>📖 Từ vựng</b> · Tiến độ riêng phần này — Đã thuộc: <b>${knownCount}/${allWords.length}</b> · Cần ôn: <b>${reviewCount}</b></p>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               <button type="button" onclick="setReviewMode('vi_to_cn_py')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${mode === "vi_to_cn_py" ? "bg-red-700 text-white shadow-sm" : "bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"}">🇻🇳 Nghĩa → Hán &amp; Pinyin</button>
               <button type="button" onclick="setReviewMode('cn_to_py_mc')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${mode === "cn_to_py_mc" ? "bg-red-700 text-white shadow-sm" : "bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"}">🀄 Hán → Pinyin &amp; Trắc nghiệm</button>
               <button type="button" onclick="setReviewMode('listen_to_mc')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${mode === "listen_to_mc" ? "bg-red-700 text-white shadow-sm" : "bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"}">🎧 Nghe → Nghĩa &amp; Hán tự</button>
-              <button type="button" onclick="resetReviewRound(${lesson.id})" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">🔄 Làm lại lượt mới</button>
+              <button type="button" onclick="resetReviewRound(${lesson.id}, '${mode}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">🔄 Làm lại phần này</button>
             </div>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
